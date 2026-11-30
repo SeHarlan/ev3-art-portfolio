@@ -8,10 +8,10 @@ import { imageConfigDefault } from "next/dist/shared/lib/image-config";
 import { ImageConfigContext } from "next/dist/shared/lib/image-config-context.shared-runtime";
 import { ZEUMS, ZeumsItem, ZeumsKey } from "../../data/zeums";
 import { WINDOWS } from "../../data/windows";
-import { activeWindowOf } from "../../context/WindowsProvider";
+import { WindowsContext, activeWindowOf } from "../../context/WindowsProvider";
 import MediaWindow, { WorkMedia } from "../MediaWindow";
 import DUETWindow from "./DUET";
-import { groupsFor } from "../../data/groups";
+import { DEFAULT_GROUP_BY, groupsFor } from "../../data/groups";
 import FindWindow from "./Find";
 import FolderWindow from "./Folder";
 import InTheBeginningWindow from "./InTheBeginning";
@@ -225,4 +225,20 @@ test("SCOTT-1055: minimizing the top window makes the next open window down acti
 
 test("SCOTT-1055: with every window closed, none is active", () => {
   assert.equal(activeWindowOf(["Welcome", "2026"], { Welcome: false, "2026": false }, {}), undefined);
+});
+
+test("SCOTT-1055: a minimized window is inert, so none of its content takes the pointer or Tab focus", () => {
+  const minimized = { [WINDOWS.FIND]: true };
+  const context = {
+    orderState: [[WINDOWS.FIND], () => null] as [string[], () => null],
+    minimizedState: [minimized, () => null] as [typeof minimized, () => null],
+    openState: [{ [WINDOWS.FIND]: true }, () => null] as [typeof minimized, () => null],
+    handleOpen: () => null,
+    groupBy: DEFAULT_GROUP_BY,
+    setGroupBy: () => null,
+    ready: true,
+  };
+  const markup = html(<WindowsContext.Provider value={context}><FindWindow /></WindowsContext.Provider>);
+  const container = markup.match(/^<div [^>]*>/)![0];
+  assert.match(container, /\binert=""/, container);
 });

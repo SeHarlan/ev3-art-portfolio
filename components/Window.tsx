@@ -111,6 +111,11 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
         zIndex: orderIndex + 5
       }}
       onMouseDown={changeOrder}
+      // Win95 activates a window when focus moves into it, e.g. by Tab, so only the active window takes keys.
+      onFocusCapture={changeOrder}
+      // A minimized window only fades out (`flex` outranks `hidden`): inert keeps all of its content,
+      // pointer-events-auto included, from the pointer and from Tab. React 18 doesn't type `inert`.
+      {...{ inert: isMin ? "" : undefined }}
       className={clsx(
         "absolute flex flex-col",
         "bg-windowsGray classic-border",
