@@ -37,7 +37,7 @@ const STEV3_Window: FC = () => {
   const isActiveRef = useRef(false)
 
   useEffect(() => {
-    isActiveRef.current = activeWindow === WINDOWS.R3MIX
+    isActiveRef.current = activeWindow === WINDOWS.GP
   }, [activeWindow])
 
 

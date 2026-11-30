@@ -76,6 +76,7 @@ Repro facts, checked in the browser on `main`:
 - 2026-11-30 step 2: activeWindow derived by exported activeWindowOf (topmost open, not minimized); Footer reads it; 3 tests added to windows.test.tsx; check 4 passes, tsc clean (browser check 3 runs after step 3)
 - 2026-11-30 step 3: inactive content takes clicks (iframes excepted via .ev3-window-inactive), focus blurs on deactivate; checks 1, 3, 4 pass (browser on :3055: after Sk3tch close, 2026 highlighted, one click selects "on being human", option pointer-events auto with p95-paint-styles present; from behind Welcome one click selects + activates, double-click opens Sk3tch; close and minimize hand active + pressed taskbar to Welcome; minimize run on 2025, as the desktop double-click opened 2025); check 2 runs after step 4
 - 2026-11-30 step 3 fix: minimized windows ignore the pointer (see Decisions); browser: 2025 listbox focused then minimized → focus BODY, Welcome active + pressed, desktop double-click on 2026 under the faded 2025 opens 2026; checks 3, 4 pass
+- 2026-11-30 step 4: 3xGP key gate checks WINDOWS.GP; checks 2, 4 pass (browser: 2026 techtonic + Enter → focus BODY, two → presses leave techtonic selected; window keydown listener after p5's: `c` defaultPrevented true ×2 with 3xGP active on "that which blooms", false with 2024 active, false with R3MIX active)
 
 ## Decisions
 
