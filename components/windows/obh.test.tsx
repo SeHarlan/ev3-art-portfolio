@@ -50,6 +50,13 @@ test("F3: the About view keeps its 16px padding", () => {
   assert.ok(!root.includes("classic-inset"), "nothing overrides that padding");
 });
 
+test("the About view uses the Welcome window's paper background, so it follows the palette", () => {
+  const html = renderToStaticMarkup(<About visible onBack={() => {}} />);
+  const root = html.match(/^<div class="([^"]*)"/)![1].split(" ");
+  assert.ok(root.includes("bg-windowsPaper"), "the About root uses bg-windowsPaper");
+  assert.ok(!root.some(c => c.startsWith("bg-amber")), "no hard-coded amber");
+});
+
 test("B7: the About copy is the series line, then the five lettered titles", () => {
   const html = renderToStaticMarkup(<About visible onBack={() => {}} />);
   const text = Array.from(html.matchAll(/<p[^>]*>([^<]*)<\/p>/g), (m) => m[1]);
