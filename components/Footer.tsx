@@ -13,7 +13,7 @@ const Footer: FC = () => {
   const [time, setTime] = useState<Date>()
   const { orderState, minimizedState, openState, activeWindow } = useWindowsContext()
   const [orderList, setOrderList] = orderState
-  const [minimizedMap, setMinimizedMap] = minimizedState
+  const [, setMinimizedMap] = minimizedState
   const [openMap, setOpenMap] = openState
 
   const { isMdScreen } = useWindowSize()
