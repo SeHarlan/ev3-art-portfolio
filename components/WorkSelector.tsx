@@ -71,7 +71,7 @@ const WorkSelector: FC<WorkSelectorProps> = ({ works, selectedId, onOpen }) => {
             aria-activedescendant={selected ? `work-${selected}` : undefined}
             tabIndex={0}
             onKeyDown={onKeyDown}
-            className="p95-icon-grid outline-none flex flex-wrap content-start gap-y-3 p-2"
+            className="ev3-icon-grid outline-none flex flex-wrap content-start gap-y-3 p-2"
           >
             {works.map((work) => {
               const isSelected = work.id === selected;
@@ -83,19 +83,19 @@ const WorkSelector: FC<WorkSelectorProps> = ({ works, selectedId, onOpen }) => {
                   aria-selected={isSelected}
                   onClick={() => setSelected(work.id)}
                   onDoubleClick={() => onOpen(work.id)}
-                  className="p95-icon w-[112px] flex flex-col items-center gap-1"
+                  className="ev3-icon w-[112px] flex flex-col items-center gap-1"
                 >
                   {/* Thumbs keep their work's aspect ratio, centered in the 96px
                       icon area; the dither covers the image only. */}
                   <div className="w-24 h-24 flex-none flex items-center justify-center">
                     <div className="relative">
                       <img src={work.thumb} alt="" draggable={false} className="block max-w-[96px] max-h-[96px]" />
-                      {isSelected && <div className="p95-icon-dither absolute inset-0" />}
+                      {isSelected && <div className="ev3-icon-dither absolute inset-0" />}
                     </div>
                   </div>
                   <span
                     className={clsx(
-                      "p95-icon-label max-w-full px-0.5 py-px text-center break-words",
+                      "ev3-icon-label max-w-full px-0.5 py-px text-center break-words",
                       isSelected && "bg-windowsSelect text-windowsSelectText"
                     )}
                   >

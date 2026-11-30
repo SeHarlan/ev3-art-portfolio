@@ -72,6 +72,7 @@ Repro facts, checked in the browser on `main`:
 ## Progress
 
 - 2026-11-30 plan written
+- 2026-11-30 step 1: selector classes renamed to ev3-icon*; sk3tchStyles.test seen failing on main WorkSelector (shared [p95-icon]), passes after; check 4 passes (browser check 1 runs after step 3)
 
 ## Decisions
 
