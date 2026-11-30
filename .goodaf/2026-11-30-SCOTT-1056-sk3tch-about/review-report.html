@@ -51,9 +51,9 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 <h1>SCOTT-1056 Sk3tch About section</h1>
 <div class="status">
   <p class="verdict ok">Ready for your check</p>
-  <p>Built on <code>goodaf/SCOTT-1056-sk3tch-about</code>, not merged · reviewed commit <code>ac11a24</code>, final <code>ac11a24</code> · ticket In Review</p>
-  <p>Sk3tch side: branch <code>goodaf/SCOTT-1056-sk3tch-about</code> at <code>a1bcafd2</code> in the sk3tch repo, not merged (merging it is your call, outside this task's wrap)</p>
-  <p>Review: general reviewer; no Codex pass: visual or device diff · 0 fix rounds</p>
+  <p>Built on <code>goodaf/SCOTT-1056-sk3tch-about</code>, not merged · reviewed commit <code>ac11a24</code>, final <code>ac11a24</code>; follow-up 1 head <code>956182f</code> · ticket In Review</p>
+  <p>Sk3tch side: branch <code>goodaf/SCOTT-1056-sk3tch-about</code> at <code>0c5f9718</code> in the sk3tch repo, not merged (merging it is your call, outside this task's wrap)</p>
+  <p>Review: general reviewer; no Codex pass: visual or device diff · 0 fix rounds (follow-up 1: general reviewer, 0 findings)</p>
   <p>Running at <a href="http://localhost:3056">http://localhost:3056</a></p>
 </div>
 
@@ -63,7 +63,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 
 <h2>Worth checking by hand</h2>
 <ul>
-  <li>Open Sk3tch from the 2026 folder, click About, then click the <code>sk3tch.ev3.art</code> link yourself → a new tab opens at https://sk3tch.ev3.art and the portfolio tab stays (the review's browser pane blocks agent-opened tabs, so it saw only the page's attempt)</li>
+  <li>Open Sk3tch from the 2026 folder, click About, then click "here" in "View the full standalone app here." yourself → a new tab opens at https://sk3tch.ev3.art and the portfolio tab stays (the browser pane blocks agent-opened tabs, so the follow-up read the link's attributes but didn't click it)</li>
 </ul>
 
 <h2>Outcome</h2>
@@ -72,9 +72,10 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   <tr><td>1</td><td>About opens a dialog with the description; link opens sk3tch.ev3.art in a new tab</td><td class="pass">pass</td><td><code>bun test packages/sketch-engine/src/engine/ui/paint/mount.about.test.ts</code> → exit 0, 3 pass. Browser at 1280x800: About right after Help; dialog reads "An interactive glitchy painting app by EV3"; link <code>sk3tch.ev3.art</code>, <code>href="https://sk3tch.ev3.art"</code>, <code>target="_blank"</code>, <code>rel="noopener noreferrer"</code>; clicking it made the page open a tab at sk3tch.ev3.art (blocked by the pane), portfolio tab stayed; only the known hydration warning in the console</td></tr>
   <tr><td>2</td><td>Sk3tch's keys do nothing while About is open</td><td class="pass">pass</td><td>Same test → exit 0. Browser: with About open, <code>c</code> left Round Brush pressed, and <code>z</code> left Square Brush pressed</td></tr>
   <tr><td>3</td><td>Closing shows the same drawing; keys work again</td><td class="pass">pass</td><td>Browser: title <code>486d14d4 · Sk3tch</code> unchanged after OK and after Esc; paused canvas hash unchanged across open and close; <code>c</code> → Square Brush after closing</td></tr>
-  <tr><td>—</td><td>Full check, sk3tch</td><td class="pass">pass</td><td><code>bun test ./src ./packages ./scripts</code> → exit 0, 1469 pass; typecheck → exit 0; <code>bun run lint</code> → exit 0 (3 warnings, 0 errors)</td></tr>
-  <tr><td>—</td><td>Full check, portfolio</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0, 7 pass; <code>npx tsc --noEmit</code> → exit 0; <code>yarn build</code> → exit 0</td></tr>
-  <tr><td>—</td><td>Vendored bundle matches the sk3tch branch</td><td class="pass">pass</td><td>Rebuilt at <code>a1bcafd2</code>, body <code>cmp</code>-identical to <code>public/sk3tch/app.js</code>; bake drift check → exit 0</td></tr>
+  <tr><td>B1</td><td>About links "here" in "View the full standalone app here." (follow-up 1)</td><td class="pass">pass</td><td><code>mount.about.test.ts</code> → exit 0, 4 pass (repro failed before the fix: link read <code>sk3tch.ev3.art</code>). Browser: dialog reads the description, then "View the full standalone app here."; link text <code>here</code>, <code>href="https://sk3tch.ev3.art"</code>, <code>target="_blank"</code>, <code>rel="noopener noreferrer"</code></td></tr>
+  <tr><td>—</td><td>Full check, sk3tch</td><td class="pass">pass</td><td><code>bun test ./src ./packages ./scripts</code> → exit 0, 1470 pass after follow-up 1 (1469 at review); typecheck → exit 0; <code>bun run lint</code> → exit 0 (3 warnings, 0 errors)</td></tr>
+  <tr><td>—</td><td>Full check, portfolio</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0, 7 pass; <code>npx tsc --noEmit</code> → exit 0; <code>yarn build</code> → exit 0 (again after follow-up 1)</td></tr>
+  <tr><td>—</td><td>Vendored bundle matches the sk3tch branch</td><td class="pass">pass</td><td>Rebuilt at <code>0c5f9718</code> (follow-up 1, clean tree), body <code>cmp</code>-identical to <code>public/sk3tch/app.js</code>; bake drift check → exit 0</td></tr>
 </table></div>
 
 <h2>Deviations from the spec</h2>
@@ -95,9 +96,10 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 </div>
 
 <h2>Decided for you</h2>
-<details><summary>6 decisions</summary>
+<details><summary>7 decisions</summary>
 <ul>
-  <li>Option shape: <code>about?: { text: string; url: string }</code>, link labeled with the URL's host</li>
+  <li>Option shape: <code>about?: { text: string; url: string }</code>, link labeled with the URL's host (replaced by B1 in follow-up 1)</li>
+  <li>Follow-up 1: the "View the full standalone app here." line lives in Sk3tch's About dialog, not in the option, so <code>Sk3tch.tsx</code> is unchanged</li>
   <li>About is a menubar button right after Help, not a Help dropdown</li>
   <li>No keyboard shortcut for About</li>
   <li>About reuses Sk3tch's dialog box (title, OK, X), so it gets key blocking, inert and Esc close</li>
@@ -110,12 +112,13 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 <ul>
   <li>The new tab itself in this review: the browser pane blocks agent-opened tabs, so the review saw only the page's attempt to open sk3tch.ev3.art. The executor verified the tab opening at <code>https://sk3tch.ev3.art/</code> in Playwright; it's listed under Worth checking by hand.</li>
   <li>The stroke by eye: Sk3tch's noisy canvas made a drawn stroke hard to see in screenshots, so "same drawing" rests on the unchanged title and an unchanged canvas hash while paused.</li>
+  <li>After follow-up 1, the "here" link wasn't clicked and check 3 (same drawing after closing) wasn't rerun in the browser; the link attributes and the close path are unchanged by it, and the key-blocking and Esc tests pass.</li>
   <li>Portfolio lint: none in this repo (<code>next lint</code> starts interactive setup).</li>
 </ul>
 
 <h2>Review</h2>
 <p>0 fixed · 0 tracked · 0 dropped · 0 asks</p>
-<p class="muted">The general reviewer read both diffs (portfolio and sk3tch) and found nothing.</p>
+<p class="muted">The general reviewer read both diffs (portfolio and sk3tch) and found nothing. Follow-up 1 (B1): a general reviewer on <code>f90b6d4..956182f</code> and sk3tch <code>a1bcafd2..0c5f9718</code> found nothing.</p>
 
 <h2>Tracked follow-ups</h2>
 <p class="muted">Not done unless you pull one in. They don't become tickets.</p>
