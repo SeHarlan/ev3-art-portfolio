@@ -23,7 +23,7 @@ export const About: FC<AboutProps> = ({ visible, onBack }) => (
   // Fills the window's content box, inside its inset bevel, as the selector does.
   <div
     className={clsx(
-      "p-4 absolute top-0 left-0 h-full w-full overflow-auto bg-amber-50",
+      "p-4 absolute top-0 left-0 h-full w-full overflow-auto bg-windowsPaper",
       visible ? "block" : "hidden"
     )}
   >
