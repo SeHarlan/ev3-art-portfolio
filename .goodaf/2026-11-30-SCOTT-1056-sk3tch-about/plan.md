@@ -51,6 +51,7 @@ Portfolio (this worktree):
 
 - 2026-11-30 plan written
 - 2026-11-30 step 1: sk3tch worktree created on goodaf/SCOTT-1056-sk3tch-about from sk3tch main 4a242a96, bun install, ignored env files linked; no checks
+- 2026-11-30 step 2: sk3tch `about` option, command, dialog id, About dialog and CSS, `mount.about.test.ts` (3 pass), `SPEC_COMMAND_IDS` gains `about`; sk3tch full check: `bun test ./src ./packages ./scripts` 1469 pass 0 fail, typecheck exit 0, lint exit 0 (3 pre-existing warnings in an untouched file); `vendor:bake` regenerated `server/src/vendor/bake/sketch-engine-bundle.js`, drift check exit 0 after commit; sk3tch commit 1695d5c3; checks 1, 2 (test half) pass
 
 ## Decisions
 
@@ -59,6 +60,10 @@ Portfolio (this worktree):
 - Normal: no keyboard shortcut for About; Help and Properties' keys aren't extended. Reverse: add a KEYMAP entry and a help row.
 - Normal: the About dialog reuses `dialogBox` (title About, an OK button, the X), so it inherits key blocking, inert and Esc close. Reverse: a custom overlay.
 - Elevated: the sk3tch change lives on its own branch in its own worktree in the sk3tch repo, while the portfolio vendors a bundle built from that branch. Options: commit on sk3tch main; a sk3tch branch. Chose the branch, since nothing lands on a main before the user's check. Reverse: delete the sk3tch branch and worktree, and restore `public/sk3tch/app.js` from main.
+
+- Normal: the shell's `dialogs` map became `Partial<Record<DialogId, DialogBox>>` holding `about` only when the option is set, so no hidden About dialog exists without it; its readers use `?.`. Reverse: always build the About dialog and keep the full Record.
+- Normal: About link styled `color: inherit; text-decoration: underline` so it reads in every theme (1-Bit too), not browser blue. Reverse: drop the `.p95-about-link` rule.
+- Normal: sk3tch's `server/` has its own `bun.lock`; ran `bun install --frozen-lockfile` there (lockfile matches main) so the full check's server tests could load `hono`.
 
 ## Parked asks
 
