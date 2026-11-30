@@ -13,7 +13,7 @@ const FolderWindow: FC<{ group: Group }> = ({ group }) => {
   const { handleOpen } = useWindowsContext()
 
   return (
-    <Window windowKey={group.name} initSize={initSize} initPosition={initPos}>
+    <Window windowKey={group.name} initSize={initSize} initPosition={initPos} inset={false}>
       <WorkSelector works={selectorWorks(group.keys)} onOpen={id => handleOpen(windowFromId(id))} />
     </Window>
   )

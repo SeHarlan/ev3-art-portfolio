@@ -25,7 +25,7 @@ const FindWindow: FC = () => {
   const works = selectorWorks(ART_KEYS.filter(key => matchesSearch(key, query)))
 
   return (
-    <Window windowKey={WINDOWS.FIND} initSize={initSize} initPosition={initPos}>
+    <Window windowKey={WINDOWS.FIND} initSize={initSize} initPosition={initPos} inset={false}>
       <div className="p95-chrome absolute inset-0 flex flex-col bg-windowsGray text-windowsText">
         {/* Randomize at the window's left, at x 0: every work opens at x 60 or more, so the work it opens can't cover it. */}
         <div className="flex items-center gap-2 p-1.5">
