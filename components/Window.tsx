@@ -114,7 +114,8 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
       className={clsx(
         "absolute flex flex-col",
         "bg-windowsGray classic-border",
-        isMin ? "animate-exit" : "animate-enter"
+        // A minimized window only fades out (`flex` outranks `hidden`), so it must not take clicks.
+        isMin ? "animate-exit pointer-events-none" : "animate-enter"
       )}
     >
       <div

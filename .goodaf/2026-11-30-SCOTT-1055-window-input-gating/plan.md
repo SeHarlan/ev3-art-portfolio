@@ -75,12 +75,14 @@ Repro facts, checked in the browser on `main`:
 - 2026-11-30 step 1: selector classes renamed to ev3-icon*; sk3tchStyles.test seen failing on main WorkSelector (shared [p95-icon]), passes after; check 4 passes (browser check 1 runs after step 3)
 - 2026-11-30 step 2: activeWindow derived by exported activeWindowOf (topmost open, not minimized); Footer reads it; 3 tests added to windows.test.tsx; check 4 passes, tsc clean (browser check 3 runs after step 3)
 - 2026-11-30 step 3: inactive content takes clicks (iframes excepted via .ev3-window-inactive), focus blurs on deactivate; checks 1, 3, 4 pass (browser on :3055: after Sk3tch close, 2026 highlighted, one click selects "on being human", option pointer-events auto with p95-paint-styles present; from behind Welcome one click selects + activates, double-click opens Sk3tch; close and minimize hand active + pressed taskbar to Welcome; minimize run on 2025, as the desktop double-click opened 2025); check 2 runs after step 4
+- 2026-11-30 step 3 fix: minimized windows ignore the pointer (see Decisions); browser: 2025 listbox focused then minimized → focus BODY, Welcome active + pressed, desktop double-click on 2026 under the faded 2025 opens 2026; checks 3, 4 pass
 
 ## Decisions
 
 - Normal: how to remove the collision. Rename the site's classes to `ev3-icon*` rather than patch or scope the vendored bundle, which another task re-vendors. Reverse: rename back.
 - Normal: the active-window source. Derive it from order plus open and minimized state, instead of reordering on close and minimize. `Footer`'s minimize already moves its window to the front of the order, so both paths agree. Reverse: restore `orderList[orderList.length - 1]`.
 - Normal: iframes in an inactive window stay non-interactive, so the first click on one only activates the window. A cross-origin iframe can't take a forwarded click. Reverse: drop the `ev3-window-inactive iframe` rule.
+- Normal: a minimized window's container gets `pointer-events-none`. Found in the browser after step 3: a minimized window only fades out (`opacity:0`, since the `flex` class outranks the `hidden` attribute), and once inactive content took clicks, its invisible selector caught a desktop double-click and opened CEASEFIRE. Reverse: drop `pointer-events-none` from the `isMin` branch in `Window.tsx`.
 - Normal: leave the redundant `&& !isMin` in `Sk3tch.tsx:39` and `usePieceFocus.tsx:13` as is. It's harmless under the new derivation. Reverse: n/a.
 
 ## Parked asks
