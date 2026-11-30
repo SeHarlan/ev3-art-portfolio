@@ -110,7 +110,8 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
         left: position.x,
         zIndex: orderIndex + 5
       }}
-      onMouseDown={changeOrder}
+      // Capture: content that cancels its pointerdown (Sk3tch's menus, dialogs, scrollbars) still activates the window.
+      onPointerDownCapture={changeOrder}
       // Win95 activates a window when focus moves into it, e.g. by Tab, so only the active window takes keys.
       onFocusCapture={changeOrder}
       // A minimized window only fades out (`flex` outranks `hidden`): inert keeps all of its content,
