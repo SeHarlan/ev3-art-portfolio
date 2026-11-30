@@ -70,3 +70,8 @@ Portfolio (this worktree):
 
 ## Parked asks
 
+
+## Follow-up 1
+
+Base: f90b6d4
+- B1: the About dialog's bare host link becomes a second line, "View the full standalone app here.", with "here" the link (same `href`, `target`, `rel`); sk3tch change, then rebuild and re-vendor `public/sk3tch/app.js`.
