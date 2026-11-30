@@ -370,6 +370,11 @@ html, body {
     outline-offset: calc(-1 * var(--u));
   }
 }
+/* An inactive window's iframes ignore the pointer, so the first click lands on
+   the window and activates it; an iframe would swallow that mousedown. */
+.ev3-window-inactive iframe {
+  pointer-events: none;
+}
 .ev3-icon-grid:focus .ev3-icon[aria-selected='true'] .ev3-icon-label {
   outline: var(--u) dotted var(--p95-select-fg);
   outline-offset: calc(-1 * var(--u));

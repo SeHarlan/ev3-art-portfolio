@@ -84,6 +84,12 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
     return () => clearTimeout(id)
   }, [isMin])
 
+  // A window that stops being active lets go of focus, so its keys stop too.
+  useEffect(() => {
+    const focused = document.activeElement
+    if (!isActive && focused instanceof HTMLElement && containerRef.current?.contains(focused)) focused.blur()
+  }, [isActive])
+
   const grip = (
     <div
       className={bare ? "absolute right-px bottom-px flex select-none" : "flex flex-none mr-px mb-px select-none"}
@@ -175,7 +181,9 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
           // inside the inset's padding, so it can't cover the sunken bevel.
           bare ? "overflow-hidden h-full" : "relative overflow-auto h-full",
           // While dragging or resizing, keep iframes from swallowing mousemove.
-          (!isActive || isDragging || isResizing) && "pointer-events-none",
+          (isDragging || isResizing) && "pointer-events-none",
+          // Inactive: other content takes the activating click too; iframes don't (see globals.css).
+          !isActive && "ev3-window-inactive",
           wrapperClassName
         )}>
           {children}

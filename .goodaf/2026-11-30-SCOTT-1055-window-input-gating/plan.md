@@ -74,6 +74,7 @@ Repro facts, checked in the browser on `main`:
 - 2026-11-30 plan written
 - 2026-11-30 step 1: selector classes renamed to ev3-icon*; sk3tchStyles.test seen failing on main WorkSelector (shared [p95-icon]), passes after; check 4 passes (browser check 1 runs after step 3)
 - 2026-11-30 step 2: activeWindow derived by exported activeWindowOf (topmost open, not minimized); Footer reads it; 3 tests added to windows.test.tsx; check 4 passes, tsc clean (browser check 3 runs after step 3)
+- 2026-11-30 step 3: inactive content takes clicks (iframes excepted via .ev3-window-inactive), focus blurs on deactivate; checks 1, 3, 4 pass (browser on :3055: after Sk3tch close, 2026 highlighted, one click selects "on being human", option pointer-events auto with p95-paint-styles present; from behind Welcome one click selects + activates, double-click opens Sk3tch; close and minimize hand active + pressed taskbar to Welcome; minimize run on 2025, as the desktop double-click opened 2025); check 2 runs after step 4
 
 ## Decisions
 
