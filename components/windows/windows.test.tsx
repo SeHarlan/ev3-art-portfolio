@@ -8,6 +8,7 @@ import { imageConfigDefault } from "next/dist/shared/lib/image-config";
 import { ImageConfigContext } from "next/dist/shared/lib/image-config-context.shared-runtime";
 import { ZEUMS, ZeumsItem, ZeumsKey } from "../../data/zeums";
 import { WINDOWS } from "../../data/windows";
+import { activeWindowOf } from "../../context/WindowsProvider";
 import MediaWindow, { WorkMedia } from "../MediaWindow";
 import DUETWindow from "./DUET";
 import { groupsFor } from "../../data/groups";
@@ -210,4 +211,18 @@ test("SCOTT-987: the title-bar icon is requested at its 16px display size", () =
   assert.ok(icon, "no title-bar icon");
   assert.match(icon, /\bwidth="16"/, icon);
   assert.match(icon, /\bheight="16"/, icon);
+});
+
+test("SCOTT-1055: closing the top window makes the next open window down active", () => {
+  const order = ["Welcome", "2026", "Sk3tch"];
+  assert.equal(activeWindowOf(order, { Welcome: true, "2026": true, Sk3tch: false }, {}), "2026");
+});
+
+test("SCOTT-1055: minimizing the top window makes the next open window down active", () => {
+  const order = ["Welcome", "2026"];
+  assert.equal(activeWindowOf(order, { Welcome: true, "2026": true }, { "2026": true }), "Welcome");
+});
+
+test("SCOTT-1055: with every window closed, none is active", () => {
+  assert.equal(activeWindowOf(["Welcome", "2026"], { Welcome: false, "2026": false }, {}), undefined);
 });

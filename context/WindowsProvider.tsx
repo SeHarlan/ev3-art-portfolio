@@ -47,6 +47,14 @@ const defaultMin = Object.values(WINDOWS).reduce((acc: {[key:string]: boolean}, 
   return acc
 }, {})
 
+/** The active window: the topmost in order that is open and not minimized. */
+export const activeWindowOf = (
+  orderList: string[],
+  openMap: { [key: string]: boolean },
+  minimizedMap: { [key: string]: boolean }
+): string | undefined =>
+  [...orderList].reverse().find(key => openMap[key] && !minimizedMap[key])
+
 const defaultOpen = { ...defaultMin }
 defaultOpen[WINDOWS.HOME] = true
 const defaultOrder = Object.entries(defaultOpen).filter(([key, open]) => open).map(([key, open]) => key)
@@ -61,7 +69,7 @@ export default function WindowsProvider({ children }: { children: ReactNode }) {
   const [minimizedMap, setMinimizedMap] = minimizedState
   const [openMap, setOpenMap] = openState
 
-  const activeWindow = orderList[orderList.length - 1]
+  const activeWindow = activeWindowOf(orderList, openMap, minimizedMap)
 
   const openWindow = (router.query.window as string)?.toUpperCase() as keyof typeof WINDOWS;
 

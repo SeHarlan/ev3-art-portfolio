@@ -11,7 +11,7 @@ import Links from "./Links";
 
 const Footer: FC = () => {
   const [time, setTime] = useState<Date>()
-  const { orderState, minimizedState, openState } = useWindowsContext()
+  const { orderState, minimizedState, openState, activeWindow } = useWindowsContext()
   const [orderList, setOrderList] = orderState
   const [minimizedMap, setMinimizedMap] = minimizedState
   const [openMap, setOpenMap] = openState
@@ -39,7 +39,7 @@ const Footer: FC = () => {
         {!isMdScreen
           ? sorted.map(windowKey => {
           const orderIndex = orderList.findIndex(item => item === windowKey);
-          const active = orderIndex === orderList.length-1 && !minimizedMap[windowKey];
+          const active = windowKey === activeWindow;
 
           const handleClick = () => {
             const newOrder = [...orderList]

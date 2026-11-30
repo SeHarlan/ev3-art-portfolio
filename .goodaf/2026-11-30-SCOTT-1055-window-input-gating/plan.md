@@ -73,6 +73,7 @@ Repro facts, checked in the browser on `main`:
 
 - 2026-11-30 plan written
 - 2026-11-30 step 1: selector classes renamed to ev3-icon*; sk3tchStyles.test seen failing on main WorkSelector (shared [p95-icon]), passes after; check 4 passes (browser check 1 runs after step 3)
+- 2026-11-30 step 2: activeWindow derived by exported activeWindowOf (topmost open, not minimized); Footer reads it; 3 tests added to windows.test.tsx; check 4 passes, tsc clean (browser check 3 runs after step 3)
 
 ## Decisions
 
