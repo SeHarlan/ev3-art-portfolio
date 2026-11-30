@@ -1,4 +1,4 @@
-// Sk3tch app bundle: sk3tch packages/sketch-engine dist/app.js at 1695d5c3 (branch goodaf/SCOTT-1056-sk3tch-about). Don't edit; rebuild there (bun run --cwd packages/sketch-engine build) and copy.
+// Sk3tch app bundle: sk3tch packages/sketch-engine dist/app.js at a1bcafd2 (branch goodaf/SCOTT-1056-sk3tch-about). Don't edit; rebuild there (bun run --cwd packages/sketch-engine build) and copy.
 const Hr = [
   [1, 256],
   [0.5, 44],
@@ -1520,7 +1520,7 @@ function Va(e, n) {
 function Zo(e) {
   return e === "shuffle" || e === "move" || e === "trickle" || e === "waterfall";
 }
-function Ct(e) {
+function Mt(e) {
   return e === "shuffle" || e === "move" ? "horizontal" : "vertical";
 }
 function qr(e, n) {
@@ -1660,8 +1660,8 @@ function Qa(e, n, o) {
     W(), e.uniform1f(a.uniformLocations.liveRestore, 1), e.uniform2f(a.uniformLocations.phase, D, 0), e.colorMask(!0, !0, !0, !0), e.bindFramebuffer(e.FRAMEBUFFER, m), e.drawArrays(e.TRIANGLE_STRIP, 0, 4), e.uniform1f(a.uniformLocations.liveRestore, 0), G();
   }
   function le(D, U, K, _, $, X, F, Y, j, ie = 0, se = 0, O) {
-    const Q = Wa(F), V = Ya(F), Fe = Math.max(0, Math.min(D, D + ie) - K), qe = Math.min(T, Math.max(D, D + ie) + K), Be = Math.max(0, Math.min(U, U + se) - _), de = Math.min(k, Math.max(U, U + se) + _);
-    c[0] = Fe, c[1] = Be, c[2] = qe, c[3] = Be, c[4] = Fe, c[5] = de, c[6] = qe, c[7] = de, e.useProgram(a.program), e.viewport(0, 0, T, k), e.bindBuffer(e.ARRAY_BUFFER, t), e.bufferData(e.ARRAY_BUFFER, c, e.DYNAMIC_DRAW), e.enableVertexAttribArray(a.attribLocations.position), e.vertexAttribPointer(
+    const Q = Wa(F), V = Ya(F), Fe = Math.max(0, Math.min(D, D + ie) - K), Ye = Math.min(T, Math.max(D, D + ie) + K), Be = Math.max(0, Math.min(U, U + se) - _), pe = Math.min(k, Math.max(U, U + se) + _);
+    c[0] = Fe, c[1] = Be, c[2] = Ye, c[3] = Be, c[4] = Fe, c[5] = pe, c[6] = Ye, c[7] = pe, e.useProgram(a.program), e.viewport(0, 0, T, k), e.bindBuffer(e.ARRAY_BUFFER, t), e.bufferData(e.ARRAY_BUFFER, c, e.DYNAMIC_DRAW), e.enableVertexAttribArray(a.attribLocations.position), e.vertexAttribPointer(
       a.attribLocations.position,
       2,
       e.FLOAT,
@@ -1674,8 +1674,8 @@ function Qa(e, n, o) {
       h(), ae(j.cyclePhase ?? 0);
     else if (Q) {
       const Pe = Xo(F, Y, _e, j.flowDir), Se = F === "freeze", ve = j.pairedMovement;
-      if (ve && Zo(F) && Ct(ve.mode) !== Ct(F)) {
-        const ce = Ct(ve.mode) === "horizontal" ? 0 : 1;
+      if (ve && Zo(F) && Mt(ve.mode) !== Mt(F)) {
+        const ce = Mt(ve.mode) === "horizontal" ? 0 : 1;
         Pe[ce] = Ka(ve)[ce];
       }
       e.uniform3f(a.uniformLocations.color, Pe[0], Pe[1], Pe[2]), e.bindFramebuffer(e.FRAMEBUFFER, u), Se && (e.colorMask(!0, !0, !1, !1), e.enable(e.BLEND), e.blendFunc(e.ZERO, e.DST_ALPHA), e.drawArrays(e.TRIANGLE_STRIP, 0, 4), e.disable(e.BLEND)), e.uniform1f(a.uniformLocations.alpha, F === "flow" ? 0 : 1), e.colorMask(!Se, !Se, !0, !0), e.drawArrays(e.TRIANGLE_STRIP, 0, 4);
@@ -1728,12 +1728,12 @@ function Qa(e, n, o) {
     let Y = Math.min(D, K), j = Math.max(D, K), ie = Math.min(U, _), se = Math.max(U, _);
     E || (Y = Math.max(0, Y), j = Math.min(T, j), ie = Math.max(0, ie), se = Math.min(k, se));
     const O = (Y + j) / 2, Q = (ie + se) / 2, V = (j - Y) / 2, Fe = (se - ie) / 2;
-    let qe;
+    let Ye;
     if ($ === "solidCycle" && F.flowDir) {
-      const [Be, de] = F.flowDir, _e = E ? Math.hypot(V * Be, Fe * de) : Math.abs(V * Be) + Math.abs(Fe * de);
-      _e > 0 && (qe = [O - _e * Be, Q - _e * de, Be / (2 * _e), de / (2 * _e)]);
+      const [Be, pe] = F.flowDir, _e = E ? Math.hypot(V * Be, Fe * pe) : Math.abs(V * Be) + Math.abs(Fe * pe);
+      _e > 0 && (Ye = [O - _e * Be, Q - _e * pe, Be / (2 * _e), pe / (2 * _e)]);
     }
-    le(O, Q, V, Fe, E ? 0 : 1, 0, $, X, F, 0, 0, qe);
+    le(O, Q, V, Fe, E ? 0 : 1, 0, $, X, F, 0, 0, Ye);
   }
   function Ne(D, U, K, _, $, X, F) {
     if ($ === "live") {
@@ -1865,7 +1865,7 @@ function lt(e, ...n) {
   const o = ko(n);
   return ko([P(8 + o.length), dn(e), o]);
 }
-function Ye(e, n, o, ...i) {
+function We(e, n, o, ...i) {
   return lt(e, [n & 255, o >>> 16 & 255, o >>> 8 & 255, o & 255], ...i);
 }
 const Zr = [
@@ -1891,7 +1891,7 @@ function ai() {
   );
 }
 function ii(e, n) {
-  return Ye(
+  return We(
     "mvhd",
     0,
     0,
@@ -1916,7 +1916,7 @@ function ii(e, n) {
   );
 }
 function li(e, n, o) {
-  return Ye(
+  return We(
     "tkhd",
     0,
     7,
@@ -1937,7 +1937,7 @@ function li(e, n, o) {
   );
 }
 function si(e, n) {
-  return Ye(
+  return We(
     "mdhd",
     0,
     0,
@@ -1951,7 +1951,7 @@ function si(e, n) {
   );
 }
 function ci() {
-  return Ye(
+  return We(
     "hdlr",
     0,
     0,
@@ -1964,10 +1964,10 @@ function ci() {
   );
 }
 function ui() {
-  return Ye("vmhd", 0, 1, we(0), we(0), we(0), we(0));
+  return We("vmhd", 0, 1, we(0), we(0), we(0), we(0));
 }
 function fi() {
-  const e = Ye("url ", 0, 1), n = Ye("dref", 0, 0, P(1), e);
+  const e = We("url ", 0, 1), n = We("dref", 0, 0, P(1), e);
   return lt("dinf", n);
 }
 function di(e, n, o) {
@@ -2007,11 +2007,11 @@ function di(e, n, o) {
   );
 }
 function pi(e, n) {
-  const o = e.samples.length, i = Ye("stsd", 0, 0, P(1), di(e.width, e.height, e.avccDescription)), a = Ye("stts", 0, 0, P(1), P(o), P(1)), t = Ye("stsc", 0, 0, P(1), P(1), P(o), P(1)), c = Ye("stsz", 0, 0, P(0), P(o), e.samples.flatMap((m) => P(m.data.length))), d = Ye("stco", 0, 0, P(1), P(n)), u = [];
+  const o = e.samples.length, i = We("stsd", 0, 0, P(1), di(e.width, e.height, e.avccDescription)), a = We("stts", 0, 0, P(1), P(o), P(1)), t = We("stsc", 0, 0, P(1), P(1), P(o), P(1)), c = We("stsz", 0, 0, P(0), P(o), e.samples.flatMap((m) => P(m.data.length))), d = We("stco", 0, 0, P(1), P(n)), u = [];
   e.samples.forEach((m, f) => {
     m.isKey && u.push(...P(f + 1));
   });
-  const g = Ye("stss", 0, 0, P(u.length / 4), u);
+  const g = We("stss", 0, 0, P(u.length / 4), u);
   return lt("stbl", i, a, t, c, d, g);
 }
 function mi(e, n, o, i) {
@@ -2078,7 +2078,7 @@ function Vo(e, n, o) {
   const a = i - n;
   return a < o ? { action: "blend", outputIndex: i - o, weight: (a + 1) / o } : { action: "done" };
 }
-const Mt = _o, jo = 2 * Mt, Qr = Math.round(1.5 * Mt), Kn = 18, hr = 30, kr = 9e7, xi = 1e8, Ei = 6, Ti = Math.round(0.5 * Mt), Si = 0.15;
+const Rt = _o, jo = 2 * Rt, Qr = Math.round(1.5 * Rt), Kn = 18, hr = 30, kr = 9e7, xi = 1e8, Ei = 6, Ti = Math.round(0.5 * Rt), Si = 0.15;
 function Jr(e) {
   return Math.max(1, Math.floor(_a().height / e));
 }
@@ -2128,7 +2128,7 @@ function Mi() {
   })(), gr;
 }
 const Ci = 8, Ai = ["avc1.640034", "avc1.4D4034", "avc1.42E034"];
-function Li(e, n, o, i = Mt) {
+function Li(e, n, o, i = Rt) {
   switch (Vo(e, n, o).action) {
     case "probe":
       return { seconds: Math.ceil(n / i), pulse: !0 };
@@ -2150,7 +2150,7 @@ async function ea(e, n) {
         codec: o,
         width: e,
         height: n,
-        framerate: Mt,
+        framerate: Rt,
         bitrateMode: "quantizer"
       })).supported) return o;
     } catch {
@@ -2223,7 +2223,7 @@ function Ii(e, n, o, i, a, t) {
       // Record dims, not canvas dims — the composite path pads if they differ.
       width: b,
       height: z,
-      framerate: Mt,
+      framerate: Rt,
       bitrateMode: "quantizer",
       // per-frame QP via encode options; no bitrate target
       latencyMode: "realtime",
@@ -2267,7 +2267,7 @@ function Ii(e, n, o, i, a, t) {
         // Record dims, not canvas dims — the composite path pads if they differ.
         width: b,
         height: z,
-        fps: Mt,
+        fps: Rt,
         avccDescription: m,
         samples: g
       });
@@ -2362,7 +2362,7 @@ function Ii(e, n, o, i, a, t) {
       f++;
       return;
     }
-    const F = X.outputIndex, Y = Math.round(F * 1e6 / Mt), j = Math.round(1e6 / Mt);
+    const F = X.outputIndex, Y = Math.round(F * 1e6 / Rt), j = Math.round(1e6 / Rt);
     let ie = e;
     L && B && (B.drawImage(
       e,
@@ -2711,7 +2711,7 @@ function Wo(e, n, o) {
   const i = e.createTexture();
   return e.bindTexture(e.TEXTURE_2D, i), e.texImage2D(e.TEXTURE_2D, 0, e.RGBA, n, o, 0, e.RGBA, e.UNSIGNED_BYTE, null), e.texParameteri(e.TEXTURE_2D, e.TEXTURE_MIN_FILTER, e.NEAREST), e.texParameteri(e.TEXTURE_2D, e.TEXTURE_MAG_FILTER, e.NEAREST), e.texParameteri(e.TEXTURE_2D, e.TEXTURE_WRAP_S, e.CLAMP_TO_EDGE), e.texParameteri(e.TEXTURE_2D, e.TEXTURE_WRAP_T, e.CLAMP_TO_EDGE), i;
 }
-function bt(e, n, o) {
+function vt(e, n, o) {
   const i = Wo(e, n, o), a = e.createFramebuffer();
   return e.bindFramebuffer(e.FRAMEBUFFER, a), e.framebufferTexture2D(e.FRAMEBUFFER, e.COLOR_ATTACHMENT0, e.TEXTURE_2D, i, 0), { texture: i, fbo: a };
 }
@@ -2754,7 +2754,7 @@ function Fs(e) {
   const t = a, c = [t.COLOR_ATTACHMENT0], d = [t.COLOR];
   let u = !1;
   const g = (l) => {
-    l.preventDefault(), u = !0, Qt = !1, cancelAnimationFrame(Et), Re.clear(), rt.emit(), e.onContextLost?.();
+    l.preventDefault(), u = !0, Qt = !1, cancelAnimationFrame(xt), Re.clear(), rt.emit(), e.onContextLost?.();
   };
   n.addEventListener("webglcontextlost", g);
   let m = e.seed ?? Vr(), f = No(m), y = f.canvasScale, T = e.disableWarpFx ?? !0;
@@ -2841,19 +2841,19 @@ function Fs(e) {
   let _ = null, $ = !1;
   const X = () => Xi(m, _, ft), F = 32, Y = 10, j = 100, ie = 100, se = 1e-4;
   let O = 1, Q = 0.5, V = 0.5, Fe = -1;
-  const qe = Ln();
+  const Ye = Ln();
   function Be() {
     const l = 0.5 / O, x = Y / k(), w = Y / b();
     Q = Math.min(1 - x + l, Math.max(x - l, Q)), V = Math.min(1 - w + l, Math.max(w - l, V));
   }
-  function de() {
-    Be(), bn(), qe.emit();
+  function pe() {
+    Be(), bn(), Ye.emit();
   }
   function _e(l) {
     const x = Fe < 0 ? 0 : Math.min(ie, l - Fe);
     if (Fe = l, O !== 1 || Ee !== null || Q === 0.5 && V === 0.5) return;
     const w = 1 - Math.exp(-x / j);
-    Q += (0.5 - Q) * w, V += (0.5 - V) * w, Math.abs(Q - 0.5) < se && (Q = 0.5), Math.abs(V - 0.5) < se && (V = 0.5), de();
+    Q += (0.5 - Q) * w, V += (0.5 - V) * w, Math.abs(Q - 0.5) < se && (Q = 0.5), Math.abs(V - 0.5) < se && (V = 0.5), pe();
   }
   const Pe = 5.5;
   function Se(l, x) {
@@ -2893,12 +2893,12 @@ function Fs(e) {
   const Jn = {
     position: t.getAttribLocation(ze, "a_position"),
     texCoord: t.getAttribLocation(ze, "a_texCoord")
-  }, $e = {
+  }, qe = {
     texture: t.getUniformLocation(ze, "u_texture"),
     held: t.getUniformLocation(ze, "u_held"),
     weight: t.getUniformLocation(ze, "u_weight")
   };
-  t.useProgram(E), t.uniform1i(M.texture, 0), t.uniform1i(M.movementTexture, 1), t.uniform1i(M.paintTexture, 4), t.uniform1i(M.resolvedTexture, 5), t.useProgram(h), t.uniform1i(G.texture, 0), t.useProgram(ae), t.uniform1i(oe.texture, 0), t.uniform1i(oe.bloomTex, 2), t.useProgram(ce), t.uniform1i(ye.texture, 0), t.useProgram(De), t.uniform1i($t.texture, 0), t.useProgram(ze), t.uniform1i($e.texture, 0), t.uniform1i($e.held, 3);
+  t.useProgram(E), t.uniform1i(M.texture, 0), t.uniform1i(M.movementTexture, 1), t.uniform1i(M.paintTexture, 4), t.uniform1i(M.resolvedTexture, 5), t.useProgram(h), t.uniform1i(G.texture, 0), t.useProgram(ae), t.uniform1i(oe.texture, 0), t.uniform1i(oe.bloomTex, 2), t.useProgram(ce), t.uniform1i(ye.texture, 0), t.useProgram(De), t.uniform1i($t.texture, 0), t.useProgram(ze), t.uniform1i(qe.texture, 0), t.uniform1i(qe.held, 3);
   const He = t.createBuffer();
   t.bindBuffer(t.ARRAY_BUFFER, He), t.bufferData(t.ARRAY_BUFFER, new Float32Array([
     -1,
@@ -2910,8 +2910,8 @@ function Fs(e) {
     1,
     1
   ]), t.STATIC_DRAW);
-  const At = t.createBuffer();
-  t.bindBuffer(t.ARRAY_BUFFER, At), t.bufferData(t.ARRAY_BUFFER, new Float32Array([
+  const Ct = t.createBuffer();
+  t.bindBuffer(t.ARRAY_BUFFER, Ct), t.bufferData(t.ARRAY_BUFFER, new Float32Array([
     0,
     0,
     1,
@@ -2921,20 +2921,20 @@ function Fs(e) {
     1,
     1
   ]), t.STATIC_DRAW);
-  const ct = [null, null], Ke = [null, null];
+  const ct = [null, null], $e = [null, null];
   for (let l = 0; l < 2; l++) {
-    const { texture: x, fbo: w } = bt(t, k(), b());
-    ct[l] = x, Ke[l] = w;
+    const { texture: x, fbo: w } = vt(t, k(), b());
+    ct[l] = x, $e[l] = w;
   }
-  let ut = 0, Ie = bt(t, k(), b()), et = [], wt = 0, _t = null, yt = null;
+  let ut = 0, Ie = vt(t, k(), b()), et = [], bt = 0, wt = null, _t = null;
   function Dn() {
-    mn(), !(Qr <= 0) && (et = [bt(t, k(), b()), bt(t, k(), b())], wt = 0, _t = bt(t, k(), b()), yt = bt(t, k(), b()));
+    mn(), !(Qr <= 0) && (et = [vt(t, k(), b()), vt(t, k(), b())], bt = 0, wt = vt(t, k(), b()), _t = vt(t, k(), b()));
   }
   function mn() {
-    const l = [...et, _t, yt];
+    const l = [...et, wt, _t];
     for (const x of l)
       x && (t.deleteTexture(x.texture), t.deleteFramebuffer(x.fbo));
-    et = [], _t = null, yt = null;
+    et = [], wt = null, _t = null;
   }
   const In = 7;
   let be = [];
@@ -2960,19 +2960,19 @@ function Fs(e) {
     getPaintFbo: () => te.getPaintFbo(),
     getMovementFbo: () => te.getMovementFbo(),
     onOutOfMemory: () => rt.emit()
-  }, Un), zn = typeof document < "u" && typeof document.addEventListener == "function" ? document : null, xt = () => {
+  }, Un), zn = typeof document < "u" && typeof document.addEventListener == "function" ? document : null, yt = () => {
     zn?.visibilityState === "hidden" && (Re.release(), rt.emit());
   };
-  zn?.addEventListener("visibilitychange", xt);
-  const Lt = () => !u && !Jt;
+  zn?.addEventListener("visibilitychange", yt);
+  const At = () => !u && !Jt;
   function On() {
     ge.isRecording() && ge.stop(), Kt();
     for (let l = 0; l < 2; l++) {
-      t.deleteTexture(ct[l]), t.deleteFramebuffer(Ke[l]);
-      const { texture: x, fbo: w } = bt(t, k(), b());
-      ct[l] = x, Ke[l] = w;
+      t.deleteTexture(ct[l]), t.deleteFramebuffer($e[l]);
+      const { texture: x, fbo: w } = vt(t, k(), b());
+      ct[l] = x, $e[l] = w;
     }
-    t.deleteTexture(Ie.texture), t.deleteFramebuffer(Ie.fbo), Ie = bt(t, k(), b()), Bn(), te.resize(k(), b());
+    t.deleteTexture(Ie.texture), t.deleteFramebuffer(Ie.fbo), Ie = vt(t, k(), b()), Bn(), te.resize(k(), b());
   }
   function Kt() {
     n.width = k() * B(), n.height = b() * B(), pt = !0, t.viewport(0, 0, k(), b());
@@ -2980,27 +2980,27 @@ function Fs(e) {
   function hn(l) {
     l !== y && (y = l, On());
   }
-  let ft = 0, dt = 0, Ft = 0, Zt = 0, kn = 0, jt = 0, Pt = !1, Ze = !1, gn = !1;
-  const xe = () => Pt || Ze;
-  let pt = !0, mt = !0, vn = !0, Qt = !1, Et = 0, ht = -1;
-  const Xe = _o, Nn = Yi(Xe), to = 2;
-  let Tt = 0;
+  let ft = 0, dt = 0, Lt = 0, Zt = 0, kn = 0, jt = 0, Ft = !1, Ke = !1, gn = !1;
+  const xe = () => Ft || Ke;
+  let pt = !0, mt = !0, vn = !0, Qt = !1, xt = 0, Pt = -1;
+  const Oe = _o, Nn = Yi(Oe), to = 2;
+  let Et = 0;
   const bn = () => {
-    Tt = 0;
+    Et = 0;
   };
   let Ce = "flow", Dt = "down", It = f.defaultWaterfallMode, Bt = null;
   function tt(l) {
-    return Zo(Ce) && Ct(Ce) !== Ct(l.mode);
+    return Zo(Ce) && Mt(Ce) !== Mt(l.mode);
   }
-  let Jt = !1, Ut = 0, kt = 0;
-  const wn = la, je = 0.35;
-  let Qe = 0, zt = 0, Ee = null, _n = null, yn = !1;
-  const gt = ri(() => Gn());
+  let Jt = !1, Ut = 0, ht = 0;
+  const wn = la, Ze = 0.35;
+  let je = 0, zt = 0, Ee = null, _n = null, yn = !1;
+  const kt = ri(() => Gn());
   function nt(l) {
-    gt.setSource(l);
+    kt.setSource(l);
   }
   function Ae() {
-    return oi(Ce, te.getBrushShape(), gt.getSource());
+    return oi(Ce, te.getBrushShape(), kt.getSource());
   }
   function no() {
     return !Ee || !_n || xe() ? null : Vi(Ee, _n, k(), b(), yn);
@@ -3013,20 +3013,20 @@ function Fs(e) {
       flowDir: l,
       cyclePhase: x,
       cyclePhaseFrom: w,
-      liveSrc: gt.getSource() ?? void 0,
+      liveSrc: kt.getSource() ?? void 0,
       pairedMovement: Bt ?? void 0
     };
   }
   function Hn(l) {
     nt({ ...l, ...ni(te.getBrushShape(), te.getFuzzyEdges(), te.getRectOval()) });
   }
-  const Je = () => f.cycleColorHueBaseSpeed === $o;
-  function St() {
+  const Qe = () => f.cycleColorHueBaseSpeed === $o;
+  function Tt() {
     const l = f.cycleColorHueBaseSpeed;
-    return Je() ? l : l * Zn;
+    return Qe() ? l : l * Zn;
   }
   function tn() {
-    const l = St(), x = Math.max(1, Math.round(1 / (Oo * Zn)));
+    const l = Tt(), x = Math.max(1, Math.round(1 / (Oo * Zn)));
     if (l > 0)
       for (let w = x; w <= Qi; w++) {
         const A = w * l;
@@ -3038,7 +3038,7 @@ function Fs(e) {
     return tn() * ji;
   }
   function oo(l, x) {
-    return Math.max(1, Math.round(l * x / Xe));
+    return Math.max(1, Math.round(l * x / Oe));
   }
   function ro() {
     const l = tn(), x = (w) => oo(l, w);
@@ -3048,8 +3048,8 @@ function Fs(e) {
       edge: x(el)
     };
   }
-  const Xn = Ln(), Gn = () => Xn.emit({ globalFreeze: Pt, liveArmed: gt.getSource() !== null }), ot = Ln(), Eo = () => ot.emit(), rt = Ln(), nn = Ln(), En = Ln();
-  let vt = null;
+  const Xn = Ln(), Gn = () => Xn.emit({ globalFreeze: Ft, liveArmed: kt.getSource() !== null }), ot = Ln(), Eo = () => ot.emit(), rt = Ln(), nn = Ln(), En = Ln();
+  let gt = null;
   const ge = Ii(
     n,
     i,
@@ -3066,29 +3066,29 @@ function Fs(e) {
   }
   function To() {
     for (let l = 0; l < 2; l++)
-      t.bindFramebuffer(t.FRAMEBUFFER, Ke[l]), t.clearColor(0, 0, 0, 0), t.clear(t.COLOR_BUFFER_BIT);
+      t.bindFramebuffer(t.FRAMEBUFFER, $e[l]), t.clearColor(0, 0, 0, 0), t.clear(t.COLOR_BUFFER_BIT);
     t.bindFramebuffer(t.FRAMEBUFFER, null);
   }
   function io(l) {
-    ft = Ft = Zt = l, dt = l / Xe;
+    ft = Lt = Zt = l, dt = l / Oe;
   }
   function lo() {
     te.clearAll(), It = f.defaultWaterfallMode, io(0), Jt = !1, Ee = null, nt(null);
   }
   function Vn() {
     const l = f.palette;
-    t.uniform1f(M.targetFps, Xe), t.uniform2f(M.resolution, k(), b()), t.uniform1f(M.pixelRatio, Zi), t.uniform3f(M.seedOffset, f.shaderOffset[0], f.shaderOffset[1], f.shaderOffset[2]), t.uniform1i(M.chunkType, Pa.indexOf(f.chunkType)), t.uniform1f(M.checkerScale, f.checkerScale), t.uniform1f(M.moveSpeed, f.moveSpeed * f.moveSpeedMult * Zn), t.uniform1f(M.resetEdgeThreshold, 1 - Math.pow(1 - f.resetEdgeThreshold, Zn)), t.uniform1f(M.staticResetThreshold, tl), t.uniform1f(M.ribbonDirtThreshold, ol), t.uniform1i(M.useColorCycle, l.useColorCycle ? 1 : 0), t.uniform1f(M.blankStaticThreshold, f.blankStaticThreshold), t.uniform1i(M.gradientBlockPattern, f.gradientBlockPattern), t.uniform1ui(M.noiseMultiplier, f.noiseMultiplier), t.uniform1f(M.blankStaticTimeMult, rl);
+    t.uniform1f(M.targetFps, Oe), t.uniform2f(M.resolution, k(), b()), t.uniform1f(M.pixelRatio, Zi), t.uniform3f(M.seedOffset, f.shaderOffset[0], f.shaderOffset[1], f.shaderOffset[2]), t.uniform1i(M.chunkType, Pa.indexOf(f.chunkType)), t.uniform1f(M.checkerScale, f.checkerScale), t.uniform1f(M.moveSpeed, f.moveSpeed * f.moveSpeedMult * Zn), t.uniform1f(M.resetEdgeThreshold, 1 - Math.pow(1 - f.resetEdgeThreshold, Zn)), t.uniform1f(M.staticResetThreshold, tl), t.uniform1f(M.ribbonDirtThreshold, ol), t.uniform1i(M.useColorCycle, l.useColorCycle ? 1 : 0), t.uniform1f(M.blankStaticThreshold, f.blankStaticThreshold), t.uniform1i(M.gradientBlockPattern, f.gradientBlockPattern), t.uniform1ui(M.noiseMultiplier, f.noiseMultiplier), t.uniform1f(M.blankStaticTimeMult, rl);
     const x = ro();
     t.uniform1f(M.staticCyclesBlank, x.blank), t.uniform1f(M.staticCyclesBlock, x.block), t.uniform1f(M.staticCyclesEdge, x.edge);
     const w = xn();
     t.uniform1f(M.brushLoopFrames, w), t.uniform1i(M.bgStyle, Fa.indexOf(f.backgroundStyle)), t.uniform3f(M.staticColor1, l.colors[0][0], l.colors[0][1], l.colors[0][2]), t.uniform3f(M.staticColor2, l.colors[1][0], l.colors[1][1], l.colors[1][2]), t.uniform3f(M.staticColor3, l.colors[2][0], l.colors[2][1], l.colors[2][2]), t.uniform2f(M.extraFallStutterScale, f.extraFallStutterScale[0], f.extraFallStutterScale[1]), t.uniform2f(M.extraMoveStutterScale, f.extraMoveStutterScale[0], f.extraMoveStutterScale[1]), t.uniform1f(M.extraFallStutterThreshold, al), t.uniform1f(M.extraMoveStutterThreshold, il), t.uniform1f(M.fallWaterfallMult, ll), t.uniform2f(M.dirtNoiseScale, f.dirtNoiseScale[0], f.dirtNoiseScale[1]), t.uniform2f(M.blankStaticScale, f.blankStaticScale[0], f.blankStaticScale[1]);
   }
   function Tn() {
-    const l = tn(), x = Zt % l / l, w = Ft % l, A = w / l, H = Je() ? 1 : Math.max(1, Math.round(nl / Zn)), ne = Math.max(1, Math.round(l / H)), r = Math.floor(w * ne / l) / ne;
+    const l = tn(), x = Zt % l / l, w = Lt % l, A = w / l, H = Qe() ? 1 : Math.max(1, Math.round(nl / Zn)), ne = Math.max(1, Math.round(l / H)), r = Math.floor(w * ne / l) / ne;
     return { loopFrames: l, rawPhase: x, hueRawPhase: A, steppedHuePhase: r };
   }
   function on(l, x) {
-    const w = St(), A = Math.max(1, Math.round(w * l));
+    const w = Tt(), A = Math.max(1, Math.round(w * l));
     return x * A;
   }
   function rn(l) {
@@ -3099,7 +3099,7 @@ function Fs(e) {
     return l - Math.floor(l);
   }
   function at(l) {
-    t.bindBuffer(t.ARRAY_BUFFER, He), t.enableVertexAttribArray(l.position), t.vertexAttribPointer(l.position, 2, t.FLOAT, !1, 0, 0), t.bindBuffer(t.ARRAY_BUFFER, At), t.enableVertexAttribArray(l.texCoord), t.vertexAttribPointer(l.texCoord, 2, t.FLOAT, !1, 0, 0);
+    t.bindBuffer(t.ARRAY_BUFFER, He), t.enableVertexAttribArray(l.position), t.vertexAttribPointer(l.position, 2, t.FLOAT, !1, 0, 0), t.bindBuffer(t.ARRAY_BUFFER, Ct), t.enableVertexAttribArray(l.texCoord), t.vertexAttribPointer(l.texCoord, 2, t.FLOAT, !1, 0, 0);
   }
   function an() {
     const l = f.palette;
@@ -3128,14 +3128,14 @@ function Fs(e) {
     t.bindFramebuffer(t.FRAMEBUFFER, null), t.invalidateFramebuffer(t.FRAMEBUFFER, d), t.viewport(0, 0, I(), Z()), t.useProgram(ae), mt && (t.uniform1f(oe.crtEnabled, T ? 0 : 1), t.uniform1f(oe.bloomEnabled, q ? 1 : 0), t.uniform1f(oe.bloomIntensity, Ne * f.globalBloomMult), t.uniform1f(oe.bloomEdgeFade, K), mt = !1), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, l), q && be.length > 0 && (t.activeTexture(t.TEXTURE2), t.bindTexture(t.TEXTURE_2D, be[0].texture)), t.uniform1f(oe.viewZoom, O), t.uniform2f(oe.viewCenter, Q, V), at(le), t.drawArrays(t.TRIANGLE_STRIP, 0, 4);
   }
   function Sn(l, x) {
-    return l?.action !== "blend" || !yt || !_t ? Ie.texture : (Wn(et[wt].texture, _t.fbo, x), t.bindFramebuffer(t.FRAMEBUFFER, yt.fbo), t.invalidateFramebuffer(t.FRAMEBUFFER, c), t.viewport(0, 0, k(), b()), t.disable(t.BLEND), t.useProgram(ze), t.uniform1f($e.weight, l.weight), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, Ie.texture), t.activeTexture(t.TEXTURE3), t.bindTexture(t.TEXTURE_2D, _t.texture), at(Jn), t.drawArrays(t.TRIANGLE_STRIP, 0, 4), yt.texture);
+    return l?.action !== "blend" || !_t || !wt ? Ie.texture : (Wn(et[bt].texture, wt.fbo, x), t.bindFramebuffer(t.FRAMEBUFFER, _t.fbo), t.invalidateFramebuffer(t.FRAMEBUFFER, c), t.viewport(0, 0, k(), b()), t.disable(t.BLEND), t.useProgram(ze), t.uniform1f(qe.weight, l.weight), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, Ie.texture), t.activeTexture(t.TEXTURE3), t.bindTexture(t.TEXTURE_2D, wt.texture), at(Jn), t.drawArrays(t.TRIANGLE_STRIP, 0, 4), _t.texture);
   }
   function Rn(l, x, w = null) {
     Wn(ct[l], Ie.fbo, x);
     const A = Sn(w, x);
     q && Nt(A), So(A);
   }
-  function Rt() {
+  function St() {
     Rn(ut, rn(Tn()));
   }
   function Yn(l, x) {
@@ -3143,20 +3143,20 @@ function Fs(e) {
     if (l.length === 0) return [];
     const w = Math.min(k(), b(), Math.max(1, Math.round(x) || 1)), A = t.getParameter(t.FRAMEBUFFER_BINDING), H = t.getParameter(t.VIEWPORT), ne = t.getParameter(t.ACTIVE_TEXTURE), r = t.getParameter(t.CURRENT_PROGRAM), s = Math.floor((k() - w) / 2), p = Math.floor((b() - w) / 2);
     t.activeTexture(t.TEXTURE0);
-    const v = Wo(t, 1, 1), S = Wo(t, k(), b()), C = bt(t, s + w, p + w), N = l.length * w, re = bt(t, N, w), ee = new Uint8Array(N * w * 4), Me = [];
+    const v = Wo(t, 1, 1), S = Wo(t, k(), b()), C = vt(t, s + w, p + w), N = l.length * w, re = vt(t, N, w), ee = new Uint8Array(N * w * 4), Me = [];
     try {
       t.useProgram(h), an(), t.useProgram(E), Vn(), pt = !1, t.uniform1f(M.staticLoopPhase, 0), t.uniform1f(M.steppedHuePhase, 0), t.uniform1f(M.globalFreeze, 0), t.uniform1f(M.noiseFreeze, 0), t.enable(t.SCISSOR_TEST);
-      for (let pe = 0; pe < l.length; pe++)
-        t.activeTexture(t.TEXTURE4), t.bindTexture(t.TEXTURE_2D, S), t.texSubImage2D(t.TEXTURE_2D, 0, s, p, w, w, t.RGBA, t.UNSIGNED_BYTE, sl(l[pe], w)), t.activeTexture(t.TEXTURE1), t.bindTexture(t.TEXTURE_2D, v), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, v), t.bindFramebuffer(t.FRAMEBUFFER, C.fbo), t.viewport(0, 0, k(), b()), t.scissor(s, p, w, w), t.useProgram(E), at(J), t.drawArrays(t.TRIANGLE_STRIP, 0, 4), t.bindFramebuffer(t.FRAMEBUFFER, re.fbo), t.viewport(pe * w - s, -p, s + w, p + w), t.scissor(pe * w, 0, w, w), t.useProgram(h), t.bindTexture(t.TEXTURE_2D, C.texture), t.uniform1f(G.cycleHue, 0), t.uniform1f(G.cycleHueSmooth, 0), at(W), t.drawArrays(t.TRIANGLE_STRIP, 0, 4);
+      for (let me = 0; me < l.length; me++)
+        t.activeTexture(t.TEXTURE4), t.bindTexture(t.TEXTURE_2D, S), t.texSubImage2D(t.TEXTURE_2D, 0, s, p, w, w, t.RGBA, t.UNSIGNED_BYTE, sl(l[me], w)), t.activeTexture(t.TEXTURE1), t.bindTexture(t.TEXTURE_2D, v), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, v), t.bindFramebuffer(t.FRAMEBUFFER, C.fbo), t.viewport(0, 0, k(), b()), t.scissor(s, p, w, w), t.useProgram(E), at(J), t.drawArrays(t.TRIANGLE_STRIP, 0, 4), t.bindFramebuffer(t.FRAMEBUFFER, re.fbo), t.viewport(me * w - s, -p, s + w, p + w), t.scissor(me * w, 0, w, w), t.useProgram(h), t.bindTexture(t.TEXTURE_2D, C.texture), t.uniform1f(G.cycleHue, 0), t.uniform1f(G.cycleHueSmooth, 0), at(W), t.drawArrays(t.TRIANGLE_STRIP, 0, 4);
       t.readPixels(0, 0, N, w, t.RGBA, t.UNSIGNED_BYTE, ee);
       const ke = w * 4;
-      for (let pe = 0; pe < l.length; pe++) {
-        const me = new Uint8ClampedArray(w * ke);
-        for (let Oe = 0; Oe < w; Oe++) {
-          const rr = (Oe * N + pe * w) * 4;
-          me.set(ee.subarray(rr, rr + ke), (w - 1 - Oe) * ke);
+      for (let me = 0; me < l.length; me++) {
+        const fe = new Uint8ClampedArray(w * ke);
+        for (let Je = 0; Je < w; Je++) {
+          const rr = (Je * N + me * w) * 4;
+          fe.set(ee.subarray(rr, rr + ke), (w - 1 - Je) * ke);
         }
-        Me.push({ mode: l[pe], width: w, height: w, data: me });
+        Me.push({ mode: l[me], width: w, height: w, data: fe });
       }
     } finally {
       t.disable(t.SCISSOR_TEST);
@@ -3167,37 +3167,37 @@ function Fs(e) {
   }
   function Mn() {
     const l = (ut + 1) % 2, x = ge.getFrameStep();
-    x?.action === "skip" && x.snapshot && et.length && (t.bindFramebuffer(t.FRAMEBUFFER, Ke[ut]), t.activeTexture(t.TEXTURE3), t.bindTexture(t.TEXTURE_2D, et[0].texture), t.copyTexSubImage2D(t.TEXTURE_2D, 0, 0, 0, 0, 0, k(), b()), wt = 0), t.bindFramebuffer(t.FRAMEBUFFER, Ke[l]), t.invalidateFramebuffer(t.FRAMEBUFFER, c), t.viewport(0, 0, k(), b()), t.useProgram(E), pt && (Vn(), pt = !1);
+    x?.action === "skip" && x.snapshot && et.length && (t.bindFramebuffer(t.FRAMEBUFFER, $e[ut]), t.activeTexture(t.TEXTURE3), t.bindTexture(t.TEXTURE_2D, et[0].texture), t.copyTexSubImage2D(t.TEXTURE_2D, 0, 0, 0, 0, 0, k(), b()), bt = 0), t.bindFramebuffer(t.FRAMEBUFFER, $e[l]), t.invalidateFramebuffer(t.FRAMEBUFFER, c), t.viewport(0, 0, k(), b()), t.useProgram(E), pt && (Vn(), pt = !1);
     const w = Tn(), { rawPhase: A, steppedHuePhase: H } = w;
     t.uniform1f(M.staticLoopPhase, A), t.uniform1f(M.steppedHuePhase, H);
     const ne = xn(), r = ft % ne;
-    t.uniform1f(M.brushFrameCount, r), t.uniform1f(M.brushTime, r / Xe);
+    t.uniform1f(M.brushFrameCount, r), t.uniform1f(M.brushTime, r / Oe);
     const s = oo(ne, br);
     t.uniform1f(M.brushBlockTime, Math.floor(r * s / ne)), t.uniform1f(M.globalFreeze, xe() ? 1 : 0), t.uniform1f(M.noiseFreeze, gn ? 1 : 0);
     const p = rn(w);
     if (t.activeTexture(t.TEXTURE1), t.bindTexture(t.TEXTURE_2D, te.getMovementTexture()), t.activeTexture(t.TEXTURE4), t.bindTexture(t.TEXTURE_2D, te.getPaintTexture()), t.activeTexture(t.TEXTURE5), t.bindTexture(t.TEXTURE_2D, Ie.texture), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, ct[ut]), at(J), t.drawArrays(t.TRIANGLE_STRIP, 0, 4), x?.action === "blend" && et.length) {
-      const S = wt ^ 1;
-      t.bindFramebuffer(t.FRAMEBUFFER, et[S].fbo), t.invalidateFramebuffer(t.FRAMEBUFFER, c), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, et[wt].texture), t.drawArrays(t.TRIANGLE_STRIP, 0, 4), wt = S;
+      const S = bt ^ 1;
+      t.bindFramebuffer(t.FRAMEBUFFER, et[S].fbo), t.invalidateFramebuffer(t.FRAMEBUFFER, c), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, et[bt].texture), t.drawArrays(t.TRIANGLE_STRIP, 0, 4), bt = S;
     }
     Rn(l, p, x), $ && ($ = !1, qn()), ut = l, ge.tick();
     const v = ge.getCountdown();
-    (v?.seconds !== vt?.seconds || v?.pulse !== vt?.pulse) && (vt = v, En.emit());
+    (v?.seconds !== gt?.seconds || v?.pulse !== gt?.pulse) && (gt = v, En.emit());
   }
   function qn() {
     Di(t, n, Ie.texture, z(), X());
   }
   function ln(l) {
     if (!Nn.shouldRender(l)) {
-      Et = requestAnimationFrame(ln);
+      xt = requestAnimationFrame(ln);
       return;
     }
     if (ge.isBackpressured()) {
-      Et = requestAnimationFrame(ln);
+      xt = requestAnimationFrame(ln);
       return;
     }
-    xe() || (ft++, dt = ft / Xe), Ze || Ft++, !Ze && !gn && Zt++, _e(l), Ze && !ge.isRecording() && Tt >= to || (Mn(), Tt = Ze ? Tt + 1 : 0), kn++, ht < 0 && (ht = l);
-    const w = l - ht;
-    w >= 1e3 && (jt = Math.round(kn * 1e3 / w), kn = 0, ht = l, o?.(jt)), Et = requestAnimationFrame(ln);
+    xe() || (ft++, dt = ft / Oe), Ke || Lt++, !Ke && !gn && Zt++, _e(l), Ke && !ge.isRecording() && Et >= to || (Mn(), Et = Ke ? Et + 1 : 0), kn++, Pt < 0 && (Pt = l);
+    const w = l - Pt;
+    w >= 1e3 && (jt = Math.round(kn * 1e3 / w), kn = 0, Pt = l, o?.(jt)), xt = requestAnimationFrame(ln);
   }
   function sn() {
     return {
@@ -3206,20 +3206,20 @@ function Fs(e) {
       getSimSize: z,
       getPaint: () => ({ texture: te.getPaintTexture(), fbo: te.getPaintFbo() }),
       getMovement: () => ({ texture: te.getMovementTexture(), fbo: te.getMovementFbo() }),
-      getFeedback: () => ({ texture: ct[ut], fbo: Ke[ut] }),
-      getFrame: () => Ft,
+      getFeedback: () => ({ texture: ct[ut], fbo: $e[ut] }),
+      getFrame: () => Lt,
       setFrame: io,
       setSeed: (l) => Ht.setSeed(l),
-      present: Rt,
+      present: St,
       isRecording: () => ge.isRecording()
     };
   }
   const Cn = co(te), Ht = {
     start() {
-      Qt || (Qt = !0, Nn.reset(), ht = -1, Et = requestAnimationFrame(ln));
+      Qt || (Qt = !0, Nn.reset(), Pt = -1, xt = requestAnimationFrame(ln));
     },
     stop() {
-      Qt = !1, cancelAnimationFrame(Et);
+      Qt = !1, cancelAnimationFrame(xt);
     },
     destroy() {
       Ht.stop(), ge.destroy(), te.destroy(), Re.destroy(), t.deleteProgram(E), t.deleteProgram(h), t.deleteProgram(ae), t.deleteProgram(ce), t.deleteProgram(De), t.deleteProgram(ze), mn();
@@ -3227,8 +3227,8 @@ function Fs(e) {
         t.deleteTexture(l.texture), t.deleteFramebuffer(l.fbo);
       be = [];
       for (let l = 0; l < 2; l++)
-        t.deleteTexture(ct[l]), t.deleteFramebuffer(Ke[l]);
-      t.deleteTexture(Ie.texture), t.deleteFramebuffer(Ie.fbo), t.deleteBuffer(He), t.deleteBuffer(At), n.removeEventListener("webglcontextlost", g), zn?.removeEventListener("visibilitychange", xt);
+        t.deleteTexture(ct[l]), t.deleteFramebuffer($e[l]);
+      t.deleteTexture(Ie.texture), t.deleteFramebuffer(Ie.fbo), t.deleteBuffer(He), t.deleteBuffer(Ct), n.removeEventListener("webglcontextlost", g), zn?.removeEventListener("visibilitychange", yt);
     },
     setSeed(l) {
       ao(l), To(), lo(), Re.clear(), rt.emit(), Eo();
@@ -3242,10 +3242,10 @@ function Fs(e) {
     // Single coherent writer of the three freeze flags. 0 playing, 1 partial
     // (movement), 2 +static (movement+static, hue cycles), 3 total (dead frame).
     setFreezeLevel(l) {
-      nt(null), Pt = l >= 1, gn = l >= 2, Ze = l >= 3, Gn();
+      nt(null), Ft = l >= 1, gn = l >= 2, Ke = l >= 3, Gn();
     },
     getFreezeLevel() {
-      return Ze ? 3 : gn ? 2 : Pt ? 1 : 0;
+      return Ke ? 3 : gn ? 2 : Ft ? 1 : 0;
     },
     // Thin wrappers. Both route through setFreezeLevel so noiseFreezeFlag never
     // gets left in an inconsistent state.
@@ -3253,13 +3253,13 @@ function Fs(e) {
       this.setFreezeLevel(l ? 1 : 0);
     },
     isGlobalFrozen() {
-      return Pt;
+      return Ft;
     },
     setTotalFreeze(l) {
       this.setFreezeLevel(l ? 3 : 0);
     },
     isTotalFrozen() {
-      return Ze;
+      return Ke;
     },
     onModeStateChange(l) {
       return Xn.add(l);
@@ -3270,7 +3270,7 @@ function Fs(e) {
     handlePointerDown(l, x, w = performance.now()) {
       if (xe()) return;
       const [A, H] = ve(l, x);
-      if (Ce === "live" && !gt.getSource() && !Ae()) {
+      if (Ce === "live" && !kt.getSource() && !Ae()) {
         Hn(ti(A, H, te.getBrushSize(), k(), b()));
         return;
       }
@@ -3278,7 +3278,7 @@ function Fs(e) {
         Ee = { x: A, y: H }, _n = { x: A, y: H };
         return;
       }
-      Ut = A, kt = H, Qe = 0, zt = 0, Ce !== "flow" && (Ce === "live" && gt.stampDown(A, H, w), Re.beforeWrite(), te.drawAt(A, H, Ce, Dt, en()));
+      Ut = A, ht = H, je = 0, zt = 0, Ce !== "flow" && (Ce === "live" && kt.stampDown(A, H, w), Re.beforeWrite(), te.drawAt(A, H, Ce, Dt, en()));
     },
     handlePointerMove(l, x, w = performance.now()) {
       if (!Jt || xe()) return;
@@ -3288,8 +3288,8 @@ function Fs(e) {
         return;
       }
       if (Ce === "live") {
-        const r = gt.stampMove(A, H, w);
-        if (Ut = A, kt = H, r.length === 0) return;
+        const r = kt.stampMove(A, H, w);
+        if (Ut = A, ht = H, r.length === 0) return;
         Re.beforeWrite();
         const s = en();
         for (const p of r) te.drawAt(p.x, p.y, Ce, Dt, s);
@@ -3297,14 +3297,14 @@ function Fs(e) {
       }
       let ne;
       if (Ce === "flow") {
-        const r = A - Ut, s = H - kt, p = Math.hypot(r, s);
+        const r = A - Ut, s = H - ht, p = Math.hypot(r, s);
         if (p < wn) return;
-        const S = Qe === 0 && zt === 0 ? 1 : je;
-        Qe += (r / p - Qe) * S, zt += (s / p - zt) * S;
-        const C = Math.hypot(Qe, zt) || 1;
-        ne = [Qe / C, zt / C];
+        const S = je === 0 && zt === 0 ? 1 : Ze;
+        je += (r / p - je) * S, zt += (s / p - zt) * S;
+        const C = Math.hypot(je, zt) || 1;
+        ne = [je / C, zt / C];
       }
-      Re.beforeWrite(), te.drawLine(Ut, kt, A, H, Ce, Dt, en(ne)), Ut = A, kt = H;
+      Re.beforeWrite(), te.drawLine(Ut, ht, A, H, Ce, Dt, en(ne)), Ut = A, ht = H;
     },
     handlePointerUp() {
       const l = no();
@@ -3332,7 +3332,7 @@ function Fs(e) {
       return yn;
     },
     getLiveSource() {
-      return gt.getSource();
+      return kt.getSource();
     },
     setLiveSource: nt,
     usesRectDrag: Ae,
@@ -3393,7 +3393,7 @@ function Fs(e) {
       return Qt;
     },
     setWarpFx(l) {
-      ge.isRecording() || l === !T || (T = !l, mt = !0, Kt(), u || Rt());
+      ge.isRecording() || l === !T || (T = !l, mt = !0, Kt(), u || St());
     },
     getWarpFx() {
       return !T;
@@ -3413,15 +3413,15 @@ function Fs(e) {
     zoomView(l, x, w) {
       if (Ee !== null) return;
       const A = x ?? k() / 2, H = w ?? b() / 2, [ne, r] = Se(A, H), s = Math.min(F, Math.max(1, O * l));
-      Q += (ne - 0.5) / O - (ne - 0.5) / s, V += (r - 0.5) / O - (r - 0.5) / s, O = s, de();
+      Q += (ne - 0.5) / O - (ne - 0.5) / s, V += (r - 0.5) / O - (r - 0.5) / s, O = s, pe();
     },
     panView(l, x, w, A) {
       if (Ee !== null || O === 1) return;
       const [H, ne] = Se(l, x), [r, s] = Se(w, A);
-      Q -= (r - H) / O, V -= (s - ne) / O, de();
+      Q -= (r - H) / O, V -= (s - ne) / O, pe();
     },
     resetView() {
-      Ee === null && (O = 1, Q = 0.5, V = 0.5, de());
+      Ee === null && (O = 1, Q = 0.5, V = 0.5, pe());
     },
     getViewZoom() {
       return O;
@@ -3430,10 +3430,10 @@ function Fs(e) {
       return { x: Q, y: V };
     },
     setViewCenter(l, x) {
-      Ee !== null || O === 1 || (Q = l, V = x, de());
+      Ee !== null || O === 1 || (Q = l, V = x, pe());
     },
     onViewChange(l) {
-      return qe.add(l);
+      return Ye.add(l);
     },
     setFilenameLabel(l) {
       _ = l;
@@ -3457,9 +3457,9 @@ function Fs(e) {
       O = 1, Q = 0.5, V = 0.5;
       let s;
       try {
-        Rt(), s = na(t, n, Ie.texture, z());
+        St(), s = na(t, n, Ie.texture, z());
       } finally {
-        O = H, Q = ne, V = r, Rt();
+        O = H, Q = ne, V = r, St();
       }
       if (!s) throw new Error("[sketch-engine] thumbnail: no 2D context");
       let p = s;
@@ -3483,7 +3483,7 @@ function Fs(e) {
           $ = !0;
           return;
         }
-        Rt(), qn();
+        St(), qn();
       }
     },
     startRecording() {
@@ -3508,16 +3508,16 @@ function Fs(e) {
       return En.add(l);
     },
     undo() {
-      return !Lt() || !Re.undo() ? !1 : (rt.emit(), !0);
+      return !At() || !Re.undo() ? !1 : (rt.emit(), !0);
     },
     redo() {
-      return !Lt() || !Re.redo() ? !1 : (rt.emit(), !0);
+      return !At() || !Re.redo() ? !1 : (rt.emit(), !0);
     },
     canUndo() {
-      return Lt() && Re.canUndo();
+      return At() && Re.canUndo();
     },
     canRedo() {
-      return Lt() && Re.canRedo();
+      return At() && Re.canRedo();
     },
     getHistoryLimit() {
       return Re.limit();
@@ -3583,9 +3583,9 @@ function fl(e, n, o = document.body) {
       i.style.width = _r + "px", i.style.height = _r + "px", i.style.borderRadius = "0", i.style.opacity = O ? "0" : "1", c = !0;
       return;
     }
-    const Q = n.getDrawingManager().getBrushSize(), V = n.getSimSize(), Fe = n.getViewZoom(), qe = (y ? F.width / V.height : F.width / V.width) * Fe, Be = (y ? F.height / V.width : F.height / V.height) * Fe, de = n.getDrawMode() === "live" ? n.getLiveSource() : null, _e = de ? y ? de.h : de.w : Q * 2, Pe = de ? y ? de.w : de.h : Q * 2, Se = _e * qe, ve = Pe * Be;
+    const Q = n.getDrawingManager().getBrushSize(), V = n.getSimSize(), Fe = n.getViewZoom(), Ye = (y ? F.width / V.height : F.width / V.width) * Fe, Be = (y ? F.height / V.width : F.height / V.height) * Fe, pe = n.getDrawMode() === "live" ? n.getLiveSource() : null, _e = pe ? y ? pe.h : pe.w : Q * 2, Pe = pe ? y ? pe.w : pe.h : Q * 2, Se = _e * Ye, ve = Pe * Be;
     i.style.width = Se + "px", i.style.height = ve + "px";
-    const ce = de ? de.shape === "ellipse" : ie === "circle";
+    const ce = pe ? pe.shape === "ellipse" : ie === "circle";
     i.style.borderRadius = ce ? "50%" : "0", i.style.opacity = "1", c = !0;
   }
   function Z() {
@@ -3782,7 +3782,7 @@ function vl(e, n, o = () => !1, i = { active: () => !1, onTap: () => {
     }
   };
 }
-const bl = '.sk-brush-ring{position:absolute;pointer-events:none;border:2px solid rgba(var(--tt-primary-rgb),.7);border-radius:50%;background:transparent;transform:translate(-50%,-50%);z-index:9999;opacity:0;transition:opacity .15s ease,border-radius 0s}.sk-brush-ring svg{display:none;width:100%;height:100%;color:rgba(var(--tt-primary-rgb),.9)}.sk-brush-ring.sk-view-moving{border-color:transparent}.sk-brush-ring.sk-view-moving svg{display:block}.sk-brush-ring.sk-crosshair{border-color:transparent}.sk-brush-ring.sk-crosshair:before,.sk-brush-ring.sk-crosshair:after{content:"";position:absolute;background:rgba(var(--tt-primary-rgb),.9)}.sk-brush-ring.sk-crosshair:before{left:50%;top:0;bottom:0;width:1px;transform:translate(-50%)}.sk-brush-ring.sk-crosshair:after{top:50%;left:0;right:0;height:1px;transform:translateY(-50%)}.sk-rect-preview{position:absolute;pointer-events:none;display:none;border:1px dashed rgba(var(--tt-primary-rgb),.9);background:rgba(var(--tt-primary-rgb),.08);z-index:9999}', wl = '.p95-root{--p95-face: #c0c0c0;--p95-light: #dfdfdf;--p95-hilight: #ffffff;--p95-shadow: #808080;--p95-dark: #000000;--p95-text: #000000;--p95-text-disabled: #808080;--p95-title-bg: #000080;--p95-title-fg: #ffffff;--p95-select-bg: #000080;--p95-select-fg: #ffffff;--p95-workspace: #808080;--p95-desktop: #008080;--p95-full-bg: #000000;--p95-dither-ink: var(--p95-hilight);--p95-icon-ink: #000000;--p95-icon-shadow: #808080;--p95-icon-silver: #c0c0c0;--p95-icon-light: #ffffff;--p95-icon-blue: #000080;--p95-icon-cyan: #008080;--p95-icon-aqua: #00ffff;--p95-icon-yellow: #ffff00;--p95-icon-olive: #808000;--p95-icon-red: #ff0000;--p95-icon-maroon: #800000;--tt-primary-rgb: 255, 255, 255;--p95-font: "W95FA";--u: 1px;--p95-margin: calc(8 * var(--u));--p95-menu-pad: calc(3 * var(--u));--p95-menu-pad-b: calc(2 * var(--u));--p95-status-h: calc(26 * var(--u));--p95-chrome-w: calc(86 * var(--u));--p95-chrome-h: calc(136 * var(--u));--p95-art-min-h: calc(350 * var(--u));--p95-art-h: max(var(--p95-art-min-h), min( 100cqh - 2 * var(--p95-margin) - var(--p95-chrome-h), (100cqw - 2 * var(--p95-margin) - var(--p95-chrome-w)) * 3 / 4));--p95-art-w: calc(var(--p95-art-h) * 4 / 3);position:absolute;inset:0;overflow:hidden;container-type:size;background:var(--p95-full-bg);color:var(--p95-text);font-family:var(--p95-font),Tahoma,sans-serif;font-size:calc(11 * var(--u));line-height:1.2;-webkit-font-smoothing:none;user-select:none;-webkit-user-select:none;touch-action:none}.p95-root[data-p95-theme=gray]{--p95-face: #d8d8d8;--p95-light: #f2f2f2;--p95-shadow: #989898;--p95-text-disabled: #707070;--p95-title-bg: #2a2a2a;--p95-select-bg: #1a1a1a;--p95-workspace: #404040;--p95-desktop: #606060;--p95-icon-shadow: #505050;--p95-icon-silver: #a8a8a8;--p95-icon-blue: #1a1a1a;--p95-icon-cyan: #606060;--p95-icon-aqua: #d0d0d0;--p95-icon-yellow: #f2f2f2;--p95-icon-olive: #707070;--p95-icon-red: #404040;--p95-icon-maroon: #303030}.p95-root[data-p95-theme=bw]{--p95-face: #000000;--p95-light: #808080;--p95-hilight: #ffffff;--p95-shadow: #404040;--p95-dark: #ffffff;--p95-text: #ffffff;--p95-text-disabled: #606060;--p95-title-bg: #ffffff;--p95-title-fg: #000000;--p95-select-bg: #ffffff;--p95-select-fg: #000000;--p95-workspace: #000000;--p95-desktop: #808080;--p95-dither-ink: #606060;--p95-icon-ink: #ffffff;--p95-icon-shadow: #808080;--p95-icon-silver: #808080;--p95-icon-light: #000000;--p95-icon-blue: #ffffff;--p95-icon-cyan: #ffffff;--p95-icon-aqua: #808080;--p95-icon-yellow: #808080;--p95-icon-olive: #808080;--p95-icon-red: #ffffff;--p95-icon-maroon: #ffffff}:where(.p95-root) *,:where(.p95-root) *:before,:where(.p95-root) *:after{box-sizing:border-box}:where(.p95-root button){font:inherit;color:inherit;margin:0;padding:0;border:0;border-radius:0;background:none;cursor:default;-webkit-tap-highlight-color:transparent}.p95-root [hidden]{display:none}.p95-icon,.p95-glyph{display:block;width:calc(var(--w) * var(--u));height:calc(var(--h) * var(--u));flex:none;pointer-events:none}.p95-app-icon{--p95-icon-ink: #000000;--p95-icon-light: #ffffff;--p95-icon-red: #ff0000;--p95-icon-olive: #00ff00;--p95-icon-blue: #0000ff;--p95-icon-yellow: #ffff00;--p95-icon-aqua: #00ffff}.p95-raised{background:var(--p95-face);box-shadow:inset calc(-1 * var(--u)) calc(-1 * var(--u)) var(--p95-dark),inset var(--u) var(--u) var(--p95-hilight),inset calc(-2 * var(--u)) calc(-2 * var(--u)) var(--p95-shadow),inset calc(2 * var(--u)) calc(2 * var(--u)) var(--p95-light)}.p95-sunken,.p95-raised[aria-pressed=true]{box-shadow:inset calc(-1 * var(--u)) calc(-1 * var(--u)) var(--p95-hilight),inset var(--u) var(--u) var(--p95-shadow),inset calc(-2 * var(--u)) calc(-2 * var(--u)) var(--p95-light),inset calc(2 * var(--u)) calc(2 * var(--u)) color-mix(in srgb,var(--p95-dark) 35%,var(--p95-shadow))}.p95-dither,.p95-raised[aria-pressed=true]{background-color:var(--p95-face);background-image:conic-gradient(var(--p95-dither-ink) 25%,transparent 0 50%,var(--p95-dither-ink) 0 75%,transparent 0);background-size:calc(2 * var(--u)) calc(2 * var(--u))}.p95-screen{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:var(--p95-desktop);transition:background-color .28s}.p95-window{display:flex;flex-direction:column;width:calc(var(--p95-art-w) + var(--p95-chrome-w));padding:calc(4 * var(--u));background:var(--p95-face);box-shadow:inset calc(-1 * var(--u)) calc(-1 * var(--u)) var(--p95-dark),inset var(--u) var(--u) var(--p95-light),inset calc(-2 * var(--u)) calc(-2 * var(--u)) var(--p95-shadow),inset calc(2 * var(--u)) calc(2 * var(--u)) var(--p95-hilight)}.p95-titlebar{display:flex;align-items:center;gap:calc(5 * var(--u));height:calc(22 * var(--u));padding:0 calc(2 * var(--u)) 0 calc(4 * var(--u));background:var(--p95-title-bg);color:var(--p95-title-fg);flex:none}.p95-title-text{flex:1;translate:0 var(--u);min-width:0;overflow:hidden;white-space:nowrap}.p95-title-btns{display:flex;align-items:center}.p95-title-btn{display:flex;align-items:center;justify-content:center;width:calc(18 * var(--u));height:calc(16 * var(--u));color:var(--p95-text)}.p95-title-btn.p95-gap{margin-left:calc(2 * var(--u))}.p95-title-btn:active:not([disabled]){padding:var(--u) 0 0 var(--u)}.p95-title-btn[disabled]{--p95-icon-ink: var(--p95-text-disabled)}.p95-menubar{position:relative;z-index:20;display:flex;align-items:stretch;height:calc(18 * var(--u) + var(--p95-menu-pad) + var(--p95-menu-pad-b));padding:var(--p95-menu-pad) 0 var(--p95-menu-pad-b);flex:none}.p95-menu{position:relative;display:flex}.p95-menu-item{display:flex;align-items:center;gap:calc(2 * var(--u));padding:0 calc(6 * var(--u));white-space:nowrap}.p95-menubar>.p95-menu-item>.p95-label:first-letter,.p95-menubar>.p95-menu>.p95-menu-item>.p95-label:first-letter{text-decoration:underline}.p95-menu-item.p95-primary{font-weight:700}.p95-menubar .p95-menu-item[data-shell=export-menu]{min-width:var(--p95-export-w, auto)}.p95-menubar .p95-menu-item[data-shell=export-menu][data-recording]{gap:var(--u);padding:0 calc(2 * var(--u))}.p95-rec-count{margin-left:auto}.p95-rec-count[data-pulse]{animation:p95-rec-pulse 1s steps(1) infinite}@keyframes p95-rec-pulse{50%{visibility:hidden}}.p95-menu-item:focus-visible,.p95-menu-item[aria-expanded=true]{background:var(--p95-select-bg);color:var(--p95-select-fg);--p95-icon-ink: var(--p95-select-fg);outline:none}@media(hover:hover){.p95-menu-item:hover:not([aria-disabled=true]){background:var(--p95-select-bg);color:var(--p95-select-fg);--p95-icon-ink: var(--p95-select-fg)}}.p95-menu-item[aria-disabled=true]{color:var(--p95-text-disabled);text-shadow:var(--u) var(--u) 0 var(--p95-hilight);--p95-icon-ink: var(--p95-text-disabled)}.p95-dropdown{position:absolute;top:calc(100% + var(--p95-menu-pad-b) - var(--u));left:0;display:flex;flex-direction:column;min-width:calc(150 * var(--u));padding:calc(3 * var(--u))}.p95-dropdown .p95-menu-item{height:calc(18 * var(--u));padding:0 calc(8 * var(--u)) 0 0}.p95-dropdown .p95-check{display:flex;align-items:center;justify-content:center;width:calc(18 * var(--u));visibility:hidden}.p95-dropdown [aria-checked=true] .p95-check{visibility:visible}.p95-dropdown .p95-label{flex:1;text-align:left}.p95-dropdown .p95-shortcut{padding-left:calc(16 * var(--u))}.p95-no-checks .p95-check{display:none}.p95-dropdown.p95-no-checks .p95-menu-item{padding-left:calc(8 * var(--u))}.p95-separator,.p95-body:before,.p95-body:after,.p95-statusbar:before{height:calc(2 * var(--u));margin:calc(3 * var(--u)) var(--u);border-style:solid;border-color:var(--p95-shadow) var(--p95-hilight) var(--p95-hilight) var(--p95-shadow);border-width:var(--u) 0}.p95-separator-v{width:calc(2 * var(--u));border-width:0 var(--u)}.p95-body{position:relative;display:flex;gap:calc(2 * var(--u));flex:none}.p95-body:before,.p95-body:after,.p95-statusbar:before{content:"";position:absolute;left:0;margin:0}.p95-body:before,.p95-body:after{width:calc(55 * var(--u))}.p95-body:before{top:0}.p95-body:after{bottom:0}.p95-toolbox{display:flex;flex-direction:column;align-items:center;gap:calc(6 * var(--u));width:calc(56 * var(--u));padding:calc(5 * var(--u)) calc(3 * var(--u)) calc(2 * var(--u));flex:none}.p95-tools{display:grid;grid-template-columns:repeat(2,calc(25 * var(--u)))}.p95-tools>.p95-tool{height:calc(25 * var(--u))}.p95-tools-divider{grid-column:1 / -1;margin:calc(3 * var(--u)) 0}.p95-tool{display:flex;align-items:center;justify-content:center}.p95-tool:active:not([aria-disabled=true])>*,.p95-tool[aria-pressed=true]>*{translate:var(--u) var(--u)}.p95-tool,.p95-scroll-btn,.p95-title-btn,.p95-btn{position:relative;--p95-dots: calc(2 * var(--u))}.p95-tool{--p95-dots: calc(3 * var(--u))}.p95-btn{--p95-dots: calc(4 * var(--u))}.p95-tool:after,.p95-scroll-btn:after,.p95-title-btn:after,.p95-btn:after{position:absolute;inset:var(--p95-dots);border:var(--u) dotted var(--p95-text);pointer-events:none}@media(hover:hover){.p95-tool:hover:not([aria-disabled=true]):after,.p95-scroll:not(.p95-inactive) .p95-scroll-btn:hover:after,.p95-corner .p95-scroll-btn:hover:after,.p95-title-btn:hover:not([disabled]):after,.p95-btn:hover:after{content:""}}.p95-swatch[aria-disabled=true]{opacity:.35}.p95-tool[aria-disabled=true]>*{--p95-icon-ink: var(--p95-text-disabled);--p95-icon-shadow: var(--p95-text-disabled);--p95-icon-blue: var(--p95-text-disabled);--p95-icon-cyan: var(--p95-text-disabled);--p95-icon-olive: var(--p95-text-disabled);--p95-icon-red: var(--p95-text-disabled);--p95-icon-maroon: var(--p95-text-disabled);--p95-icon-light: transparent;--p95-icon-silver: transparent;--p95-icon-aqua: transparent;--p95-icon-yellow: transparent;filter:drop-shadow(var(--u) var(--u) 0 var(--p95-hilight))}.p95-size{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:calc(42 * var(--u));height:calc(66 * var(--u));padding:calc(6 * var(--u)) 0;background:var(--p95-face);flex:none;cursor:ns-resize;touch-action:none}.p95-size[aria-disabled=true]{cursor:default}.p95-size[aria-disabled=true]>*{opacity:.35}.p95-size-preview{display:block;width:calc((2 + var(--p95-size-f, 0) * 18) * var(--u));height:calc((2 + var(--p95-size-f, 0) * 18) * var(--u));background:var(--p95-icon-ink)}.p95-size[data-shape=circle] .p95-size-preview{border-radius:50%}.p95-toolbox-head{display:flex;flex:none}.p95-toolbox-divider{width:calc(50 * var(--u));margin:calc(-3 * var(--u)) 0;flex:none}.p95-toolbox-head>.p95-tool{width:calc(25 * var(--u));height:calc(25 * var(--u));flex:none}.p95-frame{display:grid;grid-template-columns:var(--p95-art-w) calc(16 * var(--u));grid-template-rows:var(--p95-art-h) calc(16 * var(--u));padding:calc(2 * var(--u));flex:none}.p95-workspace{position:relative;width:var(--p95-art-w);height:var(--p95-art-h);overflow:hidden;background:var(--p95-workspace)}.p95-workspace>canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}.p95-workspace.p95-zooming{overflow:visible;z-index:10}.p95-workspace.p95-zooming>canvas{transform-origin:0 0}.p95-corner{display:flex;background:var(--p95-face)}.p95-corner .p95-scroll-btn:active>*{translate:var(--u) var(--u)}.p95-scroll{display:flex}.p95-vscroll{flex-direction:column}.p95-scroll-btn{display:flex;align-items:center;justify-content:center;width:calc(16 * var(--u));height:calc(16 * var(--u));flex:none}.p95-scroll.p95-inactive .p95-scroll-btn{--p95-icon-ink: var(--p95-text-disabled)}.p95-track{position:relative;flex:1}.p95-thumb{--p95-thumb-len: max(calc(8 * var(--u)), calc(var(--p95-thumb-size, 1) * 100%));position:absolute}.p95-vscroll .p95-thumb{left:0;right:0;height:var(--p95-thumb-len);top:calc(var(--p95-thumb-pos, 0) * (100% - var(--p95-thumb-len)))}.p95-hscroll .p95-thumb{top:0;bottom:0;width:var(--p95-thumb-len);left:calc(var(--p95-thumb-pos, 0) * (100% - var(--p95-thumb-len)))}.p95-scroll.p95-inactive .p95-thumb{display:none}.p95-colorbox{display:flex;align-items:center;gap:var(--u);height:calc(37 * var(--u));padding:calc(5 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u));flex:none}.p95-current{position:relative;width:calc(30 * var(--u));height:calc(30 * var(--u));margin:0 calc(14 * var(--u)) 0 calc(11 * var(--u));padding:calc(2 * var(--u));flex:none}.p95-current-fill{display:block;width:100%;height:100%;background:var(--p95-workspace)}.p95-current-tools{position:absolute;inset:calc(2 * var(--u));display:flex;align-items:center;justify-content:center;gap:var(--u)}.p95-current-slot{display:flex;translate:0 var(--u)}.p95-current-tools[data-count="2"] .p95-current-slot{position:absolute;width:calc(16 * var(--u));height:calc(16 * var(--u));align-items:center;justify-content:center}.p95-current-tools[data-count="2"] .p95-current-slot:first-child{top:0;left:calc(50% - 13 * var(--u))}.p95-current-tools[data-count="2"] .p95-current-slot:last-child{right:calc(50% - 13 * var(--u));bottom:0}.p95-swatch-sample,.p95-current-sample{display:block;width:100%;height:100%}.p95-swatch{position:relative;width:calc(30 * var(--u));height:calc(30 * var(--u));padding:calc(2 * var(--u))}.p95-swatch-fill{display:block;width:100%;height:100%;background:var(--p95-workspace)}.p95-swatch[aria-pressed=true]:after{content:"";position:absolute;inset:calc(2 * var(--u));outline:var(--u) dotted var(--p95-hilight);outline-offset:calc(-2 * var(--u));box-shadow:inset 0 0 0 var(--u) var(--p95-dark)}.p95-statusbar{position:relative;display:flex;gap:calc(2 * var(--u));height:var(--p95-status-h);padding-top:calc(4 * var(--u));flex:none}.p95-statusbar:before{top:0;width:100%}.p95-pane{display:flex;align-items:center;gap:calc(4 * var(--u));padding:calc(4 * var(--u)) calc(4 * var(--u)) 0;white-space:nowrap;overflow:hidden}.p95-pane-help{flex:1;min-width:0;margin-left:calc(3 * var(--u))}.p95-pane-glitch{flex:none;width:calc(216 * var(--u));white-space:pre}.p95-pane-coords{flex:none;width:calc(104 * var(--u))}.p95-pane-coords>.p95-glyph{margin-top:calc(-4 * var(--u))}.p95-grip{display:flex;align-self:flex-end;margin:0 var(--u) var(--u) 0;flex:none;touch-action:none}.p95-dialog-overlay{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center}.p95-dialog{display:flex;flex-direction:column;min-width:calc(280 * var(--u));max-width:calc(100% - 16 * var(--u));max-height:calc(100% - 16 * var(--u));padding:calc(3 * var(--u))}.p95-dialog-body{padding:calc(10 * var(--u)) calc(12 * var(--u));overflow:auto;touch-action:pan-y}.p95-dialog-body table{border-collapse:collapse}.p95-dialog-body td{padding:var(--u) calc(8 * var(--u)) var(--u) 0;vertical-align:top}.p95-help-heading th{padding:calc(8 * var(--u)) 0 calc(2 * var(--u));text-align:left;text-decoration:underline}.p95-help-heading:first-child th{padding-top:0}.p95-dialog-body td:first-child{font-weight:700;white-space:nowrap}.p95-dialog.p95-props{width:calc(328 * var(--u))}.p95-props table{width:100%;table-layout:fixed}.p95-props td{overflow-wrap:anywhere}.p95-props td:first-child{width:45%;white-space:normal}.p95-dialog-actions{display:flex;justify-content:flex-end;gap:calc(6 * var(--u));padding:0 calc(10 * var(--u)) calc(10 * var(--u))}.p95-dialog.p95-mint,.p95-dialog.p95-new-seed{width:calc(300 * var(--u))}.p95-mint .p95-dialog-body{display:flex;flex-direction:column;align-items:center;gap:calc(8 * var(--u))}.p95-new-seed-text{margin:0}.p95-dialog.p95-about{width:calc(300 * var(--u))}.p95-about .p95-dialog-body{display:flex;flex-direction:column;align-items:flex-start;gap:calc(8 * var(--u))}.p95-about-text{margin:0}.p95-about-link{color:inherit;text-decoration:underline}.p95-mint-text,.p95-mint-url{margin:0;text-align:center;overflow-wrap:anywhere}.p95-mint-url{user-select:text;-webkit-user-select:text}.p95-mint-qr svg{display:block;width:calc(200 * var(--u));height:calc(200 * var(--u))}.p95-progress{box-sizing:border-box;width:100%;height:calc(20 * var(--u));padding:calc(3 * var(--u));background:var(--p95-face)}.p95-progress-fill{width:0;height:100%;background:repeating-linear-gradient(90deg,var(--p95-select-bg) 0 calc(8 * var(--u)),transparent calc(8 * var(--u)) calc(10 * var(--u)));animation:p95-progress 2.4s steps(24,end) infinite}@keyframes p95-progress{to{width:100%}}@media(prefers-reduced-motion:reduce){.p95-progress-fill{width:50%;animation:none}}.p95-btn{min-width:calc(75 * var(--u));height:calc(23 * var(--u));padding:0 calc(8 * var(--u))}.p95-btn:focus-visible{outline:none}.p95-btn:focus-visible:after{content:""}@media(hover:none){.p95-menu-item:active:not([aria-disabled=true]){background:var(--p95-select-bg);color:var(--p95-select-fg);--p95-icon-ink: var(--p95-select-fg)}.p95-swatch:active:not([aria-disabled=true]),.p95-current:active{filter:brightness(.85)}}.p95-root[data-p95-layout=compact]{--p95-menu-pad: var(--u);--p95-menu-pad-b: var(--u);--p95-status-h: calc(22 * var(--u));--p95-chrome-h: calc(146 * var(--u));--p95-art-min-h: max(calc(167 * var(--u)), calc((25 * (var(--p95-strip-tool-cols) + var(--p95-strip-paint-cols)) - 24) * 3 / 4 * var(--u)))}.p95-root[data-p95-layout=compact] .p95-menubar>.p95-menu-item,.p95-root[data-p95-layout=compact] .p95-menubar>.p95-menu>.p95-menu-item{padding:0 calc(2 * var(--u))}.p95-root[data-p95-layout=compact] .p95-menubar>.p95-menu>.p95-menu-item[data-shell=export-menu][data-recording]{padding:0}.p95-root[data-p95-layout=compact] .p95-tools-divider{display:none}.p95-root[data-p95-layout=compact] .p95-colorbox{align-items:start;gap:0;height:calc(54 * var(--u));padding:calc(3 * var(--u)) calc(2 * var(--u)) var(--u)}.p95-strip-tools{display:grid;grid-template-columns:repeat(var(--p95-strip-tool-cols),calc(25 * var(--u)));grid-auto-rows:calc(25 * var(--u));flex:none}.p95-strip-divider{height:calc(50 * var(--u));margin:0 calc(3 * var(--u));flex:none}.p95-strip-paints{display:grid;grid-template-columns:auto repeat(var(--p95-strip-paint-cols),calc(25 * var(--u)));grid-template-rows:repeat(2,calc(25 * var(--u)));flex:none}.p95-strip-paints>.p95-current{grid-row:1 / span 2;grid-column:1;width:calc(38 * var(--u));height:auto;margin:0 calc(4 * var(--u)) 0 0}.p95-strip-paints .p95-current-sample{object-fit:cover}.p95-strip-paints>.p95-swatch{width:calc(25 * var(--u));height:calc(25 * var(--u))}.p95-root[data-p95-layout=compact] .p95-pane-glitch{display:none}.p95-root[data-p95-view=full]{--p95-art-w: min(100cqw, 100cqh * 4 / 3);--p95-art-h: min(100cqh, 100cqw * 3 / 4)}.p95-root[data-p95-view=full] .p95-screen{background:var(--p95-full-bg)}.p95-root[data-p95-view=full] .p95-window{width:auto;padding:0;box-shadow:none;background:transparent}.p95-root[data-p95-view=full] .p95-titlebar,.p95-root[data-p95-view=full] .p95-menubar,.p95-root[data-p95-view=full] .p95-toolbox,.p95-root[data-p95-view=full] .p95-body:before,.p95-root[data-p95-view=full] .p95-body:after,.p95-root[data-p95-view=full] .p95-colorbox,.p95-root[data-p95-view=full] .p95-statusbar,.p95-root[data-p95-view=full] .p95-scroll,.p95-root[data-p95-view=full] .p95-corner{display:none}.p95-root[data-p95-view=full] .p95-frame{display:block;padding:0;box-shadow:none}.p95-root[data-p95-view=full] .p95-workspace{background:var(--p95-full-bg)}.p95-root[data-p95-view=full] .sk-brush-ring,.p95-root[data-p95-view=full] .sk-rect-preview,.p95-root:has(.p95-dialog-overlay:not([hidden])) .sk-brush-ring,.p95-root:has(.p95-dialog-overlay:not([hidden])) .sk-rect-preview{visibility:hidden}.p95-root[data-p95-frame=host] .p95-window{position:absolute;inset:0;width:auto;padding:0;box-shadow:none}.p95-root[data-p95-frame=host][data-p95-view=window] .p95-body{flex:1}.p95-root[data-p95-frame=host][data-p95-view=window] .p95-frame{grid-template-columns:minmax(calc(var(--p95-art-min-h) * 4 / 3),1fr) calc(16 * var(--u));grid-template-rows:minmax(var(--p95-art-min-h),1fr) calc(16 * var(--u));flex:1}.p95-root[data-p95-frame=host][data-p95-view=window] .p95-workspace{width:auto;height:auto;container-type:size}.p95-root[data-p95-frame=host][data-p95-view=window] .p95-workspace>canvas{width:min(100cqw,100cqh * 4 / 3);height:min(100cqh,100cqw * 3 / 4);margin:auto}.p95-root[data-p95-frame=host] .p95-grip{visibility:hidden}.p95-root[data-p95-frame=host][data-p95-view=full] .p95-window{display:grid;place-items:center}', xr = {
+const bl = '.sk-brush-ring{position:absolute;pointer-events:none;border:2px solid rgba(var(--tt-primary-rgb),.7);border-radius:50%;background:transparent;transform:translate(-50%,-50%);z-index:9999;opacity:0;transition:opacity .15s ease,border-radius 0s}.sk-brush-ring svg{display:none;width:100%;height:100%;color:rgba(var(--tt-primary-rgb),.9)}.sk-brush-ring.sk-view-moving{border-color:transparent}.sk-brush-ring.sk-view-moving svg{display:block}.sk-brush-ring.sk-crosshair{border-color:transparent}.sk-brush-ring.sk-crosshair:before,.sk-brush-ring.sk-crosshair:after{content:"";position:absolute;background:rgba(var(--tt-primary-rgb),.9)}.sk-brush-ring.sk-crosshair:before{left:50%;top:0;bottom:0;width:1px;transform:translate(-50%)}.sk-brush-ring.sk-crosshair:after{top:50%;left:0;right:0;height:1px;transform:translateY(-50%)}.sk-rect-preview{position:absolute;pointer-events:none;display:none;border:1px dashed rgba(var(--tt-primary-rgb),.9);background:rgba(var(--tt-primary-rgb),.08);z-index:9999}', wl = '.p95-root{--p95-face: #c0c0c0;--p95-light: #dfdfdf;--p95-hilight: #ffffff;--p95-shadow: #808080;--p95-dark: #000000;--p95-text: #000000;--p95-text-disabled: #808080;--p95-title-bg: #000080;--p95-title-fg: #ffffff;--p95-select-bg: #000080;--p95-select-fg: #ffffff;--p95-workspace: #808080;--p95-desktop: #008080;--p95-full-bg: #000000;--p95-dither-ink: var(--p95-hilight);--p95-icon-ink: #000000;--p95-icon-shadow: #808080;--p95-icon-silver: #c0c0c0;--p95-icon-light: #ffffff;--p95-icon-blue: #000080;--p95-icon-cyan: #008080;--p95-icon-aqua: #00ffff;--p95-icon-yellow: #ffff00;--p95-icon-olive: #808000;--p95-icon-red: #ff0000;--p95-icon-maroon: #800000;--tt-primary-rgb: 255, 255, 255;--p95-font: "W95FA";--u: 1px;--p95-margin: calc(8 * var(--u));--p95-menu-pad: calc(3 * var(--u));--p95-menu-pad-b: calc(2 * var(--u));--p95-status-h: calc(26 * var(--u));--p95-chrome-w: calc(86 * var(--u));--p95-chrome-h: calc(136 * var(--u));--p95-art-min-h: calc(350 * var(--u));--p95-art-h: max(var(--p95-art-min-h), min( 100cqh - 2 * var(--p95-margin) - var(--p95-chrome-h), (100cqw - 2 * var(--p95-margin) - var(--p95-chrome-w)) * 3 / 4));--p95-art-w: calc(var(--p95-art-h) * 4 / 3);position:absolute;inset:0;overflow:hidden;container-type:size;background:var(--p95-full-bg);color:var(--p95-text);font-family:var(--p95-font),Tahoma,sans-serif;font-size:calc(11 * var(--u));line-height:1.2;-webkit-font-smoothing:none;user-select:none;-webkit-user-select:none;touch-action:none}.p95-root[data-p95-theme=gray]{--p95-face: #d8d8d8;--p95-light: #f2f2f2;--p95-shadow: #989898;--p95-text-disabled: #707070;--p95-title-bg: #2a2a2a;--p95-select-bg: #1a1a1a;--p95-workspace: #404040;--p95-desktop: #606060;--p95-icon-shadow: #505050;--p95-icon-silver: #a8a8a8;--p95-icon-blue: #1a1a1a;--p95-icon-cyan: #606060;--p95-icon-aqua: #d0d0d0;--p95-icon-yellow: #f2f2f2;--p95-icon-olive: #707070;--p95-icon-red: #404040;--p95-icon-maroon: #303030}.p95-root[data-p95-theme=bw]{--p95-face: #000000;--p95-light: #808080;--p95-hilight: #ffffff;--p95-shadow: #404040;--p95-dark: #ffffff;--p95-text: #ffffff;--p95-text-disabled: #606060;--p95-title-bg: #ffffff;--p95-title-fg: #000000;--p95-select-bg: #ffffff;--p95-select-fg: #000000;--p95-workspace: #000000;--p95-desktop: #808080;--p95-dither-ink: #606060;--p95-icon-ink: #ffffff;--p95-icon-shadow: #808080;--p95-icon-silver: #808080;--p95-icon-light: #000000;--p95-icon-blue: #ffffff;--p95-icon-cyan: #ffffff;--p95-icon-aqua: #808080;--p95-icon-yellow: #808080;--p95-icon-olive: #808080;--p95-icon-red: #ffffff;--p95-icon-maroon: #ffffff}:where(.p95-root) *,:where(.p95-root) *:before,:where(.p95-root) *:after{box-sizing:border-box}:where(.p95-root button){font:inherit;color:inherit;margin:0;padding:0;border:0;border-radius:0;background:none;cursor:default;-webkit-tap-highlight-color:transparent}.p95-root [hidden]{display:none}.p95-icon,.p95-glyph{display:block;width:calc(var(--w) * var(--u));height:calc(var(--h) * var(--u));flex:none;pointer-events:none}.p95-app-icon{--p95-icon-ink: #000000;--p95-icon-light: #ffffff;--p95-icon-red: #ff0000;--p95-icon-olive: #00ff00;--p95-icon-blue: #0000ff;--p95-icon-yellow: #ffff00;--p95-icon-aqua: #00ffff}.p95-raised{background:var(--p95-face);box-shadow:inset calc(-1 * var(--u)) calc(-1 * var(--u)) var(--p95-dark),inset var(--u) var(--u) var(--p95-hilight),inset calc(-2 * var(--u)) calc(-2 * var(--u)) var(--p95-shadow),inset calc(2 * var(--u)) calc(2 * var(--u)) var(--p95-light)}.p95-sunken,.p95-raised[aria-pressed=true]{box-shadow:inset calc(-1 * var(--u)) calc(-1 * var(--u)) var(--p95-hilight),inset var(--u) var(--u) var(--p95-shadow),inset calc(-2 * var(--u)) calc(-2 * var(--u)) var(--p95-light),inset calc(2 * var(--u)) calc(2 * var(--u)) color-mix(in srgb,var(--p95-dark) 35%,var(--p95-shadow))}.p95-dither,.p95-raised[aria-pressed=true]{background-color:var(--p95-face);background-image:conic-gradient(var(--p95-dither-ink) 25%,transparent 0 50%,var(--p95-dither-ink) 0 75%,transparent 0);background-size:calc(2 * var(--u)) calc(2 * var(--u))}.p95-screen{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:var(--p95-desktop);transition:background-color .28s}.p95-window{display:flex;flex-direction:column;width:calc(var(--p95-art-w) + var(--p95-chrome-w));padding:calc(4 * var(--u));background:var(--p95-face);box-shadow:inset calc(-1 * var(--u)) calc(-1 * var(--u)) var(--p95-dark),inset var(--u) var(--u) var(--p95-light),inset calc(-2 * var(--u)) calc(-2 * var(--u)) var(--p95-shadow),inset calc(2 * var(--u)) calc(2 * var(--u)) var(--p95-hilight)}.p95-titlebar{display:flex;align-items:center;gap:calc(5 * var(--u));height:calc(22 * var(--u));padding:0 calc(2 * var(--u)) 0 calc(4 * var(--u));background:var(--p95-title-bg);color:var(--p95-title-fg);flex:none}.p95-title-text{flex:1;translate:0 var(--u);min-width:0;overflow:hidden;white-space:nowrap}.p95-title-btns{display:flex;align-items:center}.p95-title-btn{display:flex;align-items:center;justify-content:center;width:calc(18 * var(--u));height:calc(16 * var(--u));color:var(--p95-text)}.p95-title-btn.p95-gap{margin-left:calc(2 * var(--u))}.p95-title-btn:active:not([disabled]){padding:var(--u) 0 0 var(--u)}.p95-title-btn[disabled]{--p95-icon-ink: var(--p95-text-disabled)}.p95-menubar{position:relative;z-index:20;display:flex;align-items:stretch;height:calc(18 * var(--u) + var(--p95-menu-pad) + var(--p95-menu-pad-b));padding:var(--p95-menu-pad) 0 var(--p95-menu-pad-b);flex:none}.p95-menu{position:relative;display:flex}.p95-menu-item{display:flex;align-items:center;gap:calc(2 * var(--u));padding:0 calc(6 * var(--u));white-space:nowrap}.p95-menubar>.p95-menu-item>.p95-label:first-letter,.p95-menubar>.p95-menu>.p95-menu-item>.p95-label:first-letter{text-decoration:underline}.p95-menu-item.p95-primary{font-weight:700}.p95-menubar .p95-menu-item[data-shell=export-menu]{min-width:var(--p95-export-w, auto)}.p95-menubar .p95-menu-item[data-shell=export-menu][data-recording]{gap:var(--u);padding:0 calc(2 * var(--u))}.p95-rec-count{margin-left:auto}.p95-rec-count[data-pulse]{animation:p95-rec-pulse 1s steps(1) infinite}@keyframes p95-rec-pulse{50%{visibility:hidden}}.p95-menu-item:focus-visible,.p95-menu-item[aria-expanded=true]{background:var(--p95-select-bg);color:var(--p95-select-fg);--p95-icon-ink: var(--p95-select-fg);outline:none}@media(hover:hover){.p95-menu-item:hover:not([aria-disabled=true]){background:var(--p95-select-bg);color:var(--p95-select-fg);--p95-icon-ink: var(--p95-select-fg)}}.p95-menu-item[aria-disabled=true]{color:var(--p95-text-disabled);text-shadow:var(--u) var(--u) 0 var(--p95-hilight);--p95-icon-ink: var(--p95-text-disabled)}.p95-dropdown{position:absolute;top:calc(100% + var(--p95-menu-pad-b) - var(--u));left:0;display:flex;flex-direction:column;min-width:calc(150 * var(--u));padding:calc(3 * var(--u))}.p95-dropdown .p95-menu-item{height:calc(18 * var(--u));padding:0 calc(8 * var(--u)) 0 0}.p95-dropdown .p95-check{display:flex;align-items:center;justify-content:center;width:calc(18 * var(--u));visibility:hidden}.p95-dropdown [aria-checked=true] .p95-check{visibility:visible}.p95-dropdown .p95-label{flex:1;text-align:left}.p95-dropdown .p95-shortcut{padding-left:calc(16 * var(--u))}.p95-no-checks .p95-check{display:none}.p95-dropdown.p95-no-checks .p95-menu-item{padding-left:calc(8 * var(--u))}.p95-separator,.p95-body:before,.p95-body:after,.p95-statusbar:before{height:calc(2 * var(--u));margin:calc(3 * var(--u)) var(--u);border-style:solid;border-color:var(--p95-shadow) var(--p95-hilight) var(--p95-hilight) var(--p95-shadow);border-width:var(--u) 0}.p95-separator-v{width:calc(2 * var(--u));border-width:0 var(--u)}.p95-body{position:relative;display:flex;gap:calc(2 * var(--u));flex:none}.p95-body:before,.p95-body:after,.p95-statusbar:before{content:"";position:absolute;left:0;margin:0}.p95-body:before,.p95-body:after{width:calc(55 * var(--u))}.p95-body:before{top:0}.p95-body:after{bottom:0}.p95-toolbox{display:flex;flex-direction:column;align-items:center;gap:calc(6 * var(--u));width:calc(56 * var(--u));padding:calc(5 * var(--u)) calc(3 * var(--u)) calc(2 * var(--u));flex:none}.p95-tools{display:grid;grid-template-columns:repeat(2,calc(25 * var(--u)))}.p95-tools>.p95-tool{height:calc(25 * var(--u))}.p95-tools-divider{grid-column:1 / -1;margin:calc(3 * var(--u)) 0}.p95-tool{display:flex;align-items:center;justify-content:center}.p95-tool:active:not([aria-disabled=true])>*,.p95-tool[aria-pressed=true]>*{translate:var(--u) var(--u)}.p95-tool,.p95-scroll-btn,.p95-title-btn,.p95-btn{position:relative;--p95-dots: calc(2 * var(--u))}.p95-tool{--p95-dots: calc(3 * var(--u))}.p95-btn{--p95-dots: calc(4 * var(--u))}.p95-tool:after,.p95-scroll-btn:after,.p95-title-btn:after,.p95-btn:after{position:absolute;inset:var(--p95-dots);border:var(--u) dotted var(--p95-text);pointer-events:none}@media(hover:hover){.p95-tool:hover:not([aria-disabled=true]):after,.p95-scroll:not(.p95-inactive) .p95-scroll-btn:hover:after,.p95-corner .p95-scroll-btn:hover:after,.p95-title-btn:hover:not([disabled]):after,.p95-btn:hover:after{content:""}}.p95-swatch[aria-disabled=true]{opacity:.35}.p95-tool[aria-disabled=true]>*{--p95-icon-ink: var(--p95-text-disabled);--p95-icon-shadow: var(--p95-text-disabled);--p95-icon-blue: var(--p95-text-disabled);--p95-icon-cyan: var(--p95-text-disabled);--p95-icon-olive: var(--p95-text-disabled);--p95-icon-red: var(--p95-text-disabled);--p95-icon-maroon: var(--p95-text-disabled);--p95-icon-light: transparent;--p95-icon-silver: transparent;--p95-icon-aqua: transparent;--p95-icon-yellow: transparent;filter:drop-shadow(var(--u) var(--u) 0 var(--p95-hilight))}.p95-size{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:calc(42 * var(--u));height:calc(66 * var(--u));padding:calc(6 * var(--u)) 0;background:var(--p95-face);flex:none;cursor:ns-resize;touch-action:none}.p95-size[aria-disabled=true]{cursor:default}.p95-size[aria-disabled=true]>*{opacity:.35}.p95-size-preview{display:block;width:calc((2 + var(--p95-size-f, 0) * 18) * var(--u));height:calc((2 + var(--p95-size-f, 0) * 18) * var(--u));background:var(--p95-icon-ink)}.p95-size[data-shape=circle] .p95-size-preview{border-radius:50%}.p95-toolbox-head{display:flex;flex:none}.p95-toolbox-divider{width:calc(50 * var(--u));margin:calc(-3 * var(--u)) 0;flex:none}.p95-toolbox-head>.p95-tool{width:calc(25 * var(--u));height:calc(25 * var(--u));flex:none}.p95-frame{display:grid;grid-template-columns:var(--p95-art-w) calc(16 * var(--u));grid-template-rows:var(--p95-art-h) calc(16 * var(--u));padding:calc(2 * var(--u));flex:none}.p95-workspace{position:relative;width:var(--p95-art-w);height:var(--p95-art-h);overflow:hidden;background:var(--p95-workspace)}.p95-workspace>canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}.p95-workspace.p95-zooming{overflow:visible;z-index:10}.p95-workspace.p95-zooming>canvas{transform-origin:0 0}.p95-corner{display:flex;background:var(--p95-face)}.p95-corner .p95-scroll-btn:active>*{translate:var(--u) var(--u)}.p95-scroll{display:flex}.p95-vscroll{flex-direction:column}.p95-scroll-btn{display:flex;align-items:center;justify-content:center;width:calc(16 * var(--u));height:calc(16 * var(--u));flex:none}.p95-scroll.p95-inactive .p95-scroll-btn{--p95-icon-ink: var(--p95-text-disabled)}.p95-track{position:relative;flex:1}.p95-thumb{--p95-thumb-len: max(calc(8 * var(--u)), calc(var(--p95-thumb-size, 1) * 100%));position:absolute}.p95-vscroll .p95-thumb{left:0;right:0;height:var(--p95-thumb-len);top:calc(var(--p95-thumb-pos, 0) * (100% - var(--p95-thumb-len)))}.p95-hscroll .p95-thumb{top:0;bottom:0;width:var(--p95-thumb-len);left:calc(var(--p95-thumb-pos, 0) * (100% - var(--p95-thumb-len)))}.p95-scroll.p95-inactive .p95-thumb{display:none}.p95-colorbox{display:flex;align-items:center;gap:var(--u);height:calc(37 * var(--u));padding:calc(5 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u));flex:none}.p95-current{position:relative;width:calc(30 * var(--u));height:calc(30 * var(--u));margin:0 calc(14 * var(--u)) 0 calc(11 * var(--u));padding:calc(2 * var(--u));flex:none}.p95-current-fill{display:block;width:100%;height:100%;background:var(--p95-workspace)}.p95-current-tools{position:absolute;inset:calc(2 * var(--u));display:flex;align-items:center;justify-content:center;gap:var(--u)}.p95-current-slot{display:flex;translate:0 var(--u)}.p95-current-tools[data-count="2"] .p95-current-slot{position:absolute;width:calc(16 * var(--u));height:calc(16 * var(--u));align-items:center;justify-content:center}.p95-current-tools[data-count="2"] .p95-current-slot:first-child{top:0;left:calc(50% - 13 * var(--u))}.p95-current-tools[data-count="2"] .p95-current-slot:last-child{right:calc(50% - 13 * var(--u));bottom:0}.p95-swatch-sample,.p95-current-sample{display:block;width:100%;height:100%}.p95-swatch{position:relative;width:calc(30 * var(--u));height:calc(30 * var(--u));padding:calc(2 * var(--u))}.p95-swatch-fill{display:block;width:100%;height:100%;background:var(--p95-workspace)}.p95-swatch[aria-pressed=true]:after{content:"";position:absolute;inset:calc(2 * var(--u));outline:var(--u) dotted var(--p95-hilight);outline-offset:calc(-2 * var(--u));box-shadow:inset 0 0 0 var(--u) var(--p95-dark)}.p95-statusbar{position:relative;display:flex;gap:calc(2 * var(--u));height:var(--p95-status-h);padding-top:calc(4 * var(--u));flex:none}.p95-statusbar:before{top:0;width:100%}.p95-pane{display:flex;align-items:center;gap:calc(4 * var(--u));padding:calc(4 * var(--u)) calc(4 * var(--u)) 0;white-space:nowrap;overflow:hidden}.p95-pane-help{flex:1;min-width:0;margin-left:calc(3 * var(--u))}.p95-pane-glitch{flex:none;width:calc(216 * var(--u));white-space:pre}.p95-pane-coords{flex:none;width:calc(104 * var(--u))}.p95-pane-coords>.p95-glyph{margin-top:calc(-4 * var(--u))}.p95-grip{display:flex;align-self:flex-end;margin:0 var(--u) var(--u) 0;flex:none;touch-action:none}.p95-dialog-overlay{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center}.p95-dialog{display:flex;flex-direction:column;min-width:calc(280 * var(--u));max-width:calc(100% - 16 * var(--u));max-height:calc(100% - 16 * var(--u));padding:calc(3 * var(--u))}.p95-dialog-body{padding:calc(10 * var(--u)) calc(12 * var(--u));overflow:auto;touch-action:pan-y}.p95-dialog-body table{border-collapse:collapse}.p95-dialog-body td{padding:var(--u) calc(8 * var(--u)) var(--u) 0;vertical-align:top}.p95-help-heading th{padding:calc(8 * var(--u)) 0 calc(2 * var(--u));text-align:left;text-decoration:underline}.p95-help-heading:first-child th{padding-top:0}.p95-dialog-body td:first-child{font-weight:700;white-space:nowrap}.p95-dialog.p95-props{width:calc(328 * var(--u))}.p95-props table{width:100%;table-layout:fixed}.p95-props td{overflow-wrap:anywhere}.p95-props td:first-child{width:45%;white-space:normal}.p95-dialog-actions{display:flex;justify-content:flex-end;gap:calc(6 * var(--u));padding:0 calc(10 * var(--u)) calc(10 * var(--u))}.p95-dialog.p95-mint,.p95-dialog.p95-new-seed,.p95-dialog.p95-about{width:calc(300 * var(--u))}.p95-mint .p95-dialog-body{display:flex;flex-direction:column;align-items:center;gap:calc(8 * var(--u))}.p95-new-seed-text,.p95-about-text{margin:0}.p95-about .p95-dialog-body{display:flex;flex-direction:column;align-items:flex-start;gap:calc(8 * var(--u))}.p95-about-link{color:inherit;text-decoration:underline}.p95-mint-text,.p95-mint-url{margin:0;text-align:center;overflow-wrap:anywhere}.p95-mint-url{user-select:text;-webkit-user-select:text}.p95-mint-qr svg{display:block;width:calc(200 * var(--u));height:calc(200 * var(--u))}.p95-progress{box-sizing:border-box;width:100%;height:calc(20 * var(--u));padding:calc(3 * var(--u));background:var(--p95-face)}.p95-progress-fill{width:0;height:100%;background:repeating-linear-gradient(90deg,var(--p95-select-bg) 0 calc(8 * var(--u)),transparent calc(8 * var(--u)) calc(10 * var(--u)));animation:p95-progress 2.4s steps(24,end) infinite}@keyframes p95-progress{to{width:100%}}@media(prefers-reduced-motion:reduce){.p95-progress-fill{width:50%;animation:none}}.p95-btn{min-width:calc(75 * var(--u));height:calc(23 * var(--u));padding:0 calc(8 * var(--u))}.p95-btn:focus-visible{outline:none}.p95-btn:focus-visible:after{content:""}@media(hover:none){.p95-menu-item:active:not([aria-disabled=true]){background:var(--p95-select-bg);color:var(--p95-select-fg);--p95-icon-ink: var(--p95-select-fg)}.p95-swatch:active:not([aria-disabled=true]),.p95-current:active{filter:brightness(.85)}}.p95-root[data-p95-layout=compact]{--p95-menu-pad: var(--u);--p95-menu-pad-b: var(--u);--p95-status-h: calc(22 * var(--u));--p95-chrome-h: calc(146 * var(--u));--p95-art-min-h: max(calc(167 * var(--u)), calc((25 * (var(--p95-strip-tool-cols) + var(--p95-strip-paint-cols)) - 24) * 3 / 4 * var(--u)))}.p95-root[data-p95-layout=compact] .p95-menubar>.p95-menu-item,.p95-root[data-p95-layout=compact] .p95-menubar>.p95-menu>.p95-menu-item{padding:0 calc(2 * var(--u))}.p95-root[data-p95-layout=compact] .p95-menubar>.p95-menu>.p95-menu-item[data-shell=export-menu][data-recording]{padding:0}.p95-root[data-p95-layout=compact] .p95-tools-divider{display:none}.p95-root[data-p95-layout=compact] .p95-colorbox{align-items:start;gap:0;height:calc(54 * var(--u));padding:calc(3 * var(--u)) calc(2 * var(--u)) var(--u)}.p95-strip-tools{display:grid;grid-template-columns:repeat(var(--p95-strip-tool-cols),calc(25 * var(--u)));grid-auto-rows:calc(25 * var(--u));flex:none}.p95-strip-divider{height:calc(50 * var(--u));margin:0 calc(3 * var(--u));flex:none}.p95-strip-paints{display:grid;grid-template-columns:auto repeat(var(--p95-strip-paint-cols),calc(25 * var(--u)));grid-template-rows:repeat(2,calc(25 * var(--u)));flex:none}.p95-strip-paints>.p95-current{grid-row:1 / span 2;grid-column:1;width:calc(38 * var(--u));height:auto;margin:0 calc(4 * var(--u)) 0 0}.p95-strip-paints .p95-current-sample{object-fit:cover}.p95-strip-paints>.p95-swatch{width:calc(25 * var(--u));height:calc(25 * var(--u))}.p95-root[data-p95-layout=compact] .p95-pane-glitch{display:none}.p95-root[data-p95-view=full]{--p95-art-w: min(100cqw, 100cqh * 4 / 3);--p95-art-h: min(100cqh, 100cqw * 3 / 4)}.p95-root[data-p95-view=full] .p95-screen{background:var(--p95-full-bg)}.p95-root[data-p95-view=full] .p95-window{width:auto;padding:0;box-shadow:none;background:transparent}.p95-root[data-p95-view=full] .p95-titlebar,.p95-root[data-p95-view=full] .p95-menubar,.p95-root[data-p95-view=full] .p95-toolbox,.p95-root[data-p95-view=full] .p95-body:before,.p95-root[data-p95-view=full] .p95-body:after,.p95-root[data-p95-view=full] .p95-colorbox,.p95-root[data-p95-view=full] .p95-statusbar,.p95-root[data-p95-view=full] .p95-scroll,.p95-root[data-p95-view=full] .p95-corner{display:none}.p95-root[data-p95-view=full] .p95-frame{display:block;padding:0;box-shadow:none}.p95-root[data-p95-view=full] .p95-workspace{background:var(--p95-full-bg)}.p95-root[data-p95-view=full] .sk-brush-ring,.p95-root[data-p95-view=full] .sk-rect-preview,.p95-root:has(.p95-dialog-overlay:not([hidden])) .sk-brush-ring,.p95-root:has(.p95-dialog-overlay:not([hidden])) .sk-rect-preview{visibility:hidden}.p95-root[data-p95-frame=host] .p95-window{position:absolute;inset:0;width:auto;padding:0;box-shadow:none}.p95-root[data-p95-frame=host][data-p95-view=window] .p95-body{flex:1}.p95-root[data-p95-frame=host][data-p95-view=window] .p95-frame{grid-template-columns:minmax(calc(var(--p95-art-min-h) * 4 / 3),1fr) calc(16 * var(--u));grid-template-rows:minmax(var(--p95-art-min-h),1fr) calc(16 * var(--u));flex:1}.p95-root[data-p95-frame=host][data-p95-view=window] .p95-workspace{width:auto;height:auto;container-type:size}.p95-root[data-p95-frame=host][data-p95-view=window] .p95-workspace>canvas{width:min(100cqw,100cqh * 4 / 3);height:min(100cqh,100cqw * 3 / 4);margin:auto}.p95-root[data-p95-frame=host] .p95-grip{visibility:hidden}.p95-root[data-p95-frame=host][data-p95-view=full] .p95-window{display:grid;place-items:center}', xr = {
   shuffle: "shuffle",
   trickle: "trickle",
   flow: "flow",
@@ -3890,7 +3890,7 @@ function er(e) {
   return i ? [o, i] : [o];
 }
 function xl(e, n) {
-  return e.length === 2 && e.some((o) => qr(o, n)) ? null : e.find((o) => Ct(o.mode) !== Ct(n.mode)) ?? null;
+  return e.length === 2 && e.some((o) => qr(o, n)) ? null : e.find((o) => Mt(o.mode) !== Mt(n.mode)) ?? null;
 }
 function tr(e, n) {
   const o = qt[n].spec;
@@ -3922,7 +3922,7 @@ const Sl = {
   moveLeft: ["move", "left"],
   moveRight: ["move", "right"]
 };
-function We(e, n, o = {}) {
+function Ve(e, n, o = {}) {
   const i = Qo(n);
   if (i) {
     e.setDrawMode(i);
@@ -4036,23 +4036,23 @@ function Tr(e, n) {
   const o = Jo(n), i = ca(n), a = i && xl(er(e), i);
   switch (o.kind) {
     case "pause":
-      return We(e, "toggleGlobalFreeze"), {};
+      return Ve(e, "toggleGlobalFreeze"), {};
     case "shape":
-      We(e, Rl[o.shape], o.shape === "rect" ? { rectOval: o.flag } : { fuzzyEdges: o.flag });
+      Ve(e, Rl[o.shape], o.shape === "rect" ? { rectOval: o.flag } : { fuzzyEdges: o.flag });
       break;
     case "mode":
-      We(e, o.action);
+      Ve(e, o.action);
       break;
     case "direction":
-      We(e, Ml[o.direction], { waterfallVariant: o.waterfall });
+      Ve(e, Ml[o.direction], { waterfallVariant: o.waterfall });
       break;
   }
   return a && e.setPairedMovement(a), { panMode: !1 };
 }
 function Al(e, n) {
-  const o = Ct(sa(n));
+  const o = Mt(sa(n));
   for (const i of er(e))
-    if ("direction" in i && Ct(i.mode) === o) return i.waterfallVariant;
+    if ("direction" in i && Mt(i.mode) === o) return i.waterfallVariant;
   return e.getWaterfallVariant();
 }
 function fa(e, n) {
@@ -4061,21 +4061,21 @@ function fa(e, n) {
 function Ll(e, n, o) {
   switch (n) {
     case "sizeUp":
-      return We(e, "increaseBrushSize"), {};
+      return Ve(e, "increaseBrushSize"), {};
     case "sizeDown":
-      return We(e, "decreaseBrushSize"), {};
+      return Ve(e, "decreaseBrushSize"), {};
     case "zoomIn":
-      return We(e, "viewZoomIn"), {};
+      return Ve(e, "viewZoomIn"), {};
     case "zoomOut":
-      return We(e, "viewZoomOut"), {};
+      return Ve(e, "viewZoomOut"), {};
     case "zoomReset":
-      return We(e, "viewZoomReset"), {};
+      return Ve(e, "viewZoomReset"), {};
     case "screenshot":
-      return We(e, "saveScreenshot"), {};
+      return Ve(e, "saveScreenshot"), {};
     case "record":
-      return We(e, "recordVideo"), {};
+      return Ve(e, "recordVideo"), {};
     case "newSeed":
-      return We(e, "newSeed"), {};
+      return Ve(e, "newSeed"), {};
     case "newSeedPrompt":
       return { openDialog: "newSeed" };
     case "warp":
@@ -4102,7 +4102,7 @@ function Fl(e, n, o) {
     case "tool":
       return Tr(e, n.id);
     case "paint":
-      return We(e, _l(n.id)), { panMode: !1 };
+      return Ve(e, _l(n.id)), { panMode: !1 };
     case "direction":
       return Tr(e, fa(e, n.direction));
     case "command":
@@ -4138,29 +4138,29 @@ function Bo(e, n) {
 function Sr(e) {
   return Kr(e.getFreezeLevel() > 0, e.getDrawMode(), e.getBrushShape(), e.getLiveSource());
 }
-const Ge = (e) => ({ type: "tool", id: e }), Xt = (e) => ({ type: "paint", id: e }), Gt = (e) => ({ type: "command", id: e }), nr = [
+const Xe = (e) => ({ type: "tool", id: e }), Xt = (e) => ({ type: "paint", id: e }), Gt = (e) => ({ type: "command", id: e }), nr = [
   // Brushes: the bottom row, in toolbox order.
-  { key: "z", label: "Z", action: Ge("circle") },
-  { key: "x", label: "X", action: Ge("circleFuzzy") },
-  { key: "c", label: "C", action: Ge("square") },
-  { key: "v", label: "V", action: Ge("squareFuzzy") },
-  { key: "b", label: "B", action: Ge("rect") },
-  { key: "n", label: "N", action: Ge("oval") },
+  { key: "z", label: "Z", action: Xe("circle") },
+  { key: "x", label: "X", action: Xe("circleFuzzy") },
+  { key: "c", label: "C", action: Xe("square") },
+  { key: "v", label: "V", action: Xe("squareFuzzy") },
+  { key: "b", label: "B", action: Xe("rect") },
+  { key: "n", label: "N", action: Xe("oval") },
   { key: "[", label: "[", action: Gt("sizeDown"), repeat: !0 },
   { key: "]", label: "]", action: Gt("sizeUp"), repeat: !0 },
   // Movement: the home row, in toolbox order. Arrows keep the current
   // waterfall / straight variant.
-  { key: " ", label: "Space", action: Ge("pause"), preventDefault: !0 },
-  { key: "a", label: "A", action: Ge("live") },
-  { key: "s", label: "S", action: Ge("flow") },
-  { key: "d", label: "D", action: Ge("shuffle") },
-  { key: "f", label: "F", action: Ge("trickle") },
+  { key: " ", label: "Space", action: Xe("pause"), preventDefault: !0 },
+  { key: "a", label: "A", action: Xe("live") },
+  { key: "s", label: "S", action: Xe("flow") },
+  { key: "d", label: "D", action: Xe("shuffle") },
+  { key: "f", label: "F", action: Xe("trickle") },
   { key: "arrowup", label: "Up", action: { type: "direction", direction: "up" }, preventDefault: !0 },
   { key: "arrowdown", label: "Down", action: { type: "direction", direction: "down" }, preventDefault: !0 },
   { key: "arrowleft", label: "Left", action: { type: "direction", direction: "left" }, preventDefault: !0 },
   { key: "arrowright", label: "Right", action: { type: "direction", direction: "right" }, preventDefault: !0 },
-  { key: "g", label: "G", action: Ge("freeze") },
-  { key: "h", label: "H", action: Ge("erase") },
+  { key: "g", label: "G", action: Xe("freeze") },
+  { key: "h", label: "H", action: Xe("erase") },
   // Paints: in color-box order, the first four on the number row and the
   // last four on the top row.
   { key: "1", label: "1", action: Xt("empty") },
@@ -4207,7 +4207,7 @@ function jn(e) {
 function bo(e, n) {
   return `${n ? "Cmd" : "Ctrl"}+${e === "redo" ? "Shift+" : ""}Z`;
 }
-function Ve({ keys: e, text: n, label: o }) {
+function Ge({ keys: e, text: n, label: o }) {
   const i = e.map((a) => {
     const t = nr.find((c) => c.key === a);
     if (!t) throw new Error(`[sketch-engine] help names unbound key ${JSON.stringify(a)}`);
@@ -4227,33 +4227,33 @@ function Fn(e, n) {
 function zl(e) {
   return [
     Fn("Brushes", [
-      Ve({ keys: ["z", "x"], text: "Round, fuzzy round" }),
-      Ve({ keys: ["c", "v"], text: "Square, fuzzy square" }),
-      Ve({ keys: ["b", "n"], text: "Fill box, fill ellipse" }),
-      Ve({ keys: ["[", "]"], text: "Smaller, larger (or scroll)" })
+      Ge({ keys: ["z", "x"], text: "Round, fuzzy round" }),
+      Ge({ keys: ["c", "v"], text: "Square, fuzzy square" }),
+      Ge({ keys: ["b", "n"], text: "Fill box, fill ellipse" }),
+      Ge({ keys: ["[", "]"], text: "Smaller, larger (or scroll)" })
     ]),
     Fn("Movement", [
-      Ve({ keys: [" "], text: "Pause / play" }),
-      Ve({ keys: ["a", "s", "d", "f"], text: "Live stamp, flow, shuffle, trickle" }),
-      Ve({ keys: ["arrowup", "arrowdown", "arrowleft", "arrowright"], label: "Arrows", text: "Up, down, left, right" }),
-      Ve({ keys: ["g", "h"], text: "Freeze, erase movement" })
+      Ge({ keys: [" "], text: "Pause / play" }),
+      Ge({ keys: ["a", "s", "d", "f"], text: "Live stamp, flow, shuffle, trickle" }),
+      Ge({ keys: ["arrowup", "arrowdown", "arrowleft", "arrowright"], label: "Arrows", text: "Up, down, left, right" }),
+      Ge({ keys: ["g", "h"], text: "Freeze, erase movement" })
     ]),
     Fn("Paints", [
-      Ve({ keys: ["1", "2", "3", "4"], text: "Dark background, light background, gem, static" }),
-      Ve({ keys: ["q", "w", "e", "r"], text: "Solid 1-3, color cycle" })
+      Ge({ keys: ["1", "2", "3", "4"], text: "Dark background, light background, gem, static" }),
+      Ge({ keys: ["q", "w", "e", "r"], text: "Solid 1-3, color cycle" })
     ]),
     Fn("Edit", [
       po(bo("undo", e), "Undo (two-finger tap)"),
       po(bo("redo", e), "Redo (three-finger tap)")
     ]),
     Fn("View", [
-      Ve({ keys: ["=", "+", "-", "0"], text: "Zoom in, out, actual size" }),
+      Ge({ keys: ["=", "+", "-", "0"], text: "Zoom in, out, actual size" }),
       po("Ctrl+drag", "Pan (two-finger drag)"),
       po("Ctrl+scroll", "Zoom at pointer (pinch)"),
-      Ve({ keys: ["escape"], text: "Exit fullscreen, close dialogs" })
+      Ge({ keys: ["escape"], text: "Exit fullscreen, close dialogs" })
     ]),
     Fn("Admin", [
-      Ve({ keys: ["m"], text: "New seed" })
+      Ge({ keys: ["m"], text: "New seed" })
     ])
   ];
 }
@@ -4863,14 +4863,14 @@ function R(e, n = "", o = {}) {
   for (const [a, t] of Object.entries(o)) i.setAttribute(a, t);
   return i;
 }
-function fe(e, ...n) {
+function de(e, ...n) {
   for (const o of n) e.appendChild(o);
 }
 function Ur(e, n) {
   const o = R("tr"), i = R("td");
   i.textContent = e;
   const a = R("td");
-  return a.textContent = n, fe(o, i, a), o;
+  return a.textContent = n, de(o, i, a), o;
 }
 function it(e) {
   return wo(Wl[e], "p95-glyph");
@@ -4940,7 +4940,7 @@ function Ps(e, n, o = {}) {
   const L = R("button", "p95-title-btn p95-raised", { "data-shell": "maximize", "data-help": Pr });
   L.title = "Full View", L.innerHTML = it("maximize");
   const B = R("button", "p95-title-btn p95-raised p95-gap", { disabled: "", tabindex: "-1", "aria-hidden": "true" });
-  B.innerHTML = it("close"), fe(I, Z, L, B), fe(k, b, z, I), c || T.appendChild(k);
+  B.innerHTML = it("close"), de(I, Z, L, B), de(k, b, z, I), c || T.appendChild(k);
   const E = R("div", "p95-menubar", { role: "menubar" });
   T.appendChild(E);
   function J(r, s, p = "p95-menu-item") {
@@ -4954,23 +4954,23 @@ function Ps(e, n, o = {}) {
   }
   function W(r, s, p = !1) {
     const v = R("div", "p95-menu"), S = J(s, { "data-shell": `${r}-menu`, "aria-haspopup": "true", "aria-expanded": "false" }), C = R("div", p ? "p95-dropdown p95-raised" : "p95-dropdown p95-raised p95-no-checks", { role: "menu" });
-    return C.hidden = !0, fe(v, S.btn, C), { wrapper: v, btn: S.btn, label: S.label, panel: C };
+    return C.hidden = !0, de(v, S.btn, C), { wrapper: v, btn: S.btn, label: S.label, panel: C };
   }
   const G = typeof navigator < "u" && /Mac|iPhone|iPad|iPod/.test(navigator.platform ?? ""), ae = bo("undo", G), le = bo("redo", G), oe = J("Collect", { "data-shell": "mint" }, "p95-menu-item p95-primary").btn, q = {
     export: W("export", "Export"),
     edit: W("edit", "Edit"),
     view: W("view", "View", !0)
   }, Te = R("span", "p95-rec-count");
-  fe(q.export.btn, Te);
+  de(q.export.btn, Te);
   let Ne = "";
-  fe(E, oe, q.export.wrapper, q.edit.wrapper, h("properties")), fe(E, q.view.wrapper, h("help")), o.about && E.appendChild(h("about"));
+  de(E, oe, q.export.wrapper, q.edit.wrapper, h("properties")), de(E, q.view.wrapper, h("help")), o.about && E.appendChild(h("about"));
   function D(r, s, p, v) {
     const S = R("button", "p95-menu-item", { role: "menuitem", ...v }), C = R("span", "p95-check");
     C.innerHTML = it("check");
     const N = R("span", "p95-label");
     N.textContent = s;
     const re = R("span", "p95-shortcut");
-    return re.textContent = p, fe(S, C, N, re), r.appendChild(S), { btn: S, label: N };
+    return re.textContent = p, de(S, C, N, re), r.appendChild(S), { btn: S, label: N };
   }
   function U(r, s, p = da({ type: "command", id: s })) {
     const v = D(r, Yt[s].name, p, { "data-cmd": s, "data-help": Yt[s].help });
@@ -5003,23 +5003,23 @@ function Ps(e, n, o = {}) {
   V.title = "Brush Size ([ ])";
   const Fe = R("span");
   Fe.innerHTML = it("up");
-  const qe = R("span", "p95-size-preview"), Be = R("span");
-  Be.innerHTML = it("down"), fe(V, Fe, qe, Be);
-  const de = R("div", "p95-toolbox-head"), _e = R("button", "p95-tool p95-raised", { "data-shell": "pan", "aria-label": "Pan", "data-help": ws });
-  _e.title = "Pan (hold Ctrl)", fe(de, se("pause", "p95-tool p95-raised p95-pause"), _e), fe(Y, de, R("div", "p95-separator p95-toolbox-divider"), j, V);
+  const Ye = R("span", "p95-size-preview"), Be = R("span");
+  Be.innerHTML = it("down"), de(V, Fe, Ye, Be);
+  const pe = R("div", "p95-toolbox-head"), _e = R("button", "p95-tool p95-raised", { "data-shell": "pan", "aria-label": "Pan", "data-help": ws });
+  _e.title = "Pan (hold Ctrl)", de(pe, se("pause", "p95-tool p95-raised p95-pause"), _e), de(Y, pe, R("div", "p95-separator p95-toolbox-divider"), j, V);
   const Pe = R("div", "p95-frame p95-sunken"), Se = R("div", "p95-workspace");
   function ve(r, s, p, v) {
     const S = (ke) => {
-      const pe = R("button", "p95-scroll-btn p95-raised", {
+      const me = R("button", "p95-scroll-btn p95-raised", {
         tabindex: "-1",
         "data-shell": `scroll-${ke}`,
         "data-help": `Scrolls the view ${ke}.`
       });
-      return pe.innerHTML = it(ke), pe;
+      return me.innerHTML = it(ke), me;
     }, C = r === "y" ? "v" : "h", N = R("div", `p95-scroll p95-${C}scroll p95-inactive`, { "data-scroll": C }), re = R("div", "p95-track p95-dither", { "data-help": v }), ee = R("div", "p95-thumb p95-raised");
     re.appendChild(ee);
     const Me = { axis: r, bar: N, back: S(s), track: re, thumb: ee, forward: S(p) };
-    return fe(N, Me.back, re, Me.forward), Me;
+    return de(N, Me.back, re, Me.forward), Me;
   }
   const ce = [
     ve("y", "up", "down", "Click to page up or down, or drag the box."),
@@ -5030,43 +5030,43 @@ function Ps(e, n, o = {}) {
     "aria-label": "Zoom to Fit",
     "data-help": Yt.zoomReset.help
   });
-  ye.title = jn({ type: "command", id: "zoomReset" }), Ue.appendChild(ye), fe(Pe, Se, ...ce.map((r) => r.bar), Ue), fe(F, Y, Pe), T.appendChild(F);
+  ye.title = jn({ type: "command", id: "zoomReset" }), Ue.appendChild(ye), de(Pe, Se, ...ce.map((r) => r.bar), Ue), de(F, Y, Pe), T.appendChild(F);
   const De = R("div", "p95-colorbox"), st = R("div", "p95-current p95-sunken", { "data-help": "The current paint or tool." }), $t = R("span", "p95-current-fill"), ze = R("span", "p95-current-tools p95-dither"), Jn = [R("span", "p95-current-slot"), R("span", "p95-current-slot")];
-  fe(ze, ...Jn), fe(st, $t, ze), De.appendChild(st);
-  const $e = /* @__PURE__ */ new Map();
+  de(ze, ...Jn), de(st, $t, ze), De.appendChild(st);
+  const qe = /* @__PURE__ */ new Map();
   for (const r of ho) {
     const s = R("button", "p95-swatch p95-sunken", { "data-paint": r, "aria-label": qo[r].name, "data-help": qo[r].help });
     s.title = jn({ type: "paint", id: r });
     const p = R("span", "p95-swatch-fill");
-    s.appendChild(p), De.appendChild(s), $e.set(r, { btn: s, fill: p });
+    s.appendChild(p), De.appendChild(s), qe.set(r, { btn: s, fill: p });
   }
   let He;
   T.appendChild(De);
-  const At = R("div", "p95-strip-tools"), ct = R("div", "p95-separator p95-separator-v p95-strip-divider"), Ke = R("div", "p95-strip-paints"), ut = Do.filter((r) => !O(r)).map((r) => ie.get(r)), Ie = [...$e.values()].map((r) => r.btn);
+  const Ct = R("div", "p95-strip-tools"), ct = R("div", "p95-separator p95-separator-v p95-strip-divider"), $e = R("div", "p95-strip-paints"), ut = Do.filter((r) => !O(r)).map((r) => ie.get(r)), Ie = [...qe.values()].map((r) => r.btn);
   un(f, "--p95-strip-tool-cols", String(Math.ceil(ut.length / 2))), un(f, "--p95-strip-paint-cols", String(Math.ceil(Ie.length / 2)));
   function et(r) {
-    if (r !== (At.parentNode === De))
+    if (r !== (Ct.parentNode === De))
       if (r)
-        fe(At, ...ut), fe(Ke, st, ...Ie), fe(De, At, ct, Ke);
+        de(Ct, ...ut), de($e, st, ...Ie), de(De, Ct, ct, $e);
       else {
-        fe(j, ...Q), fe(De, st, ...Ie);
-        for (const s of [At, ct, Ke]) s.remove();
+        de(j, ...Q), de(De, st, ...Ie);
+        for (const s of [Ct, ct, $e]) s.remove();
       }
   }
-  const wt = R("div", "p95-statusbar"), _t = R("div", "p95-pane p95-pane-help p95-sunken"), yt = R("div", "p95-pane p95-pane-glitch p95-sunken"), Dn = R("div", "p95-pane p95-pane-coords p95-sunken"), mn = R("span");
+  const bt = R("div", "p95-statusbar"), wt = R("div", "p95-pane p95-pane-help p95-sunken"), _t = R("div", "p95-pane p95-pane-glitch p95-sunken"), Dn = R("div", "p95-pane p95-pane-coords p95-sunken"), mn = R("span");
   Dn.innerHTML = it("coords"), Dn.appendChild(mn);
   const In = R("div", "p95-grip");
-  In.innerHTML = it("grip"), fe(wt, _t, yt, Dn, In), T.appendChild(wt);
+  In.innerHTML = it("grip"), de(bt, wt, _t, Dn, In), T.appendChild(bt);
   function be(r, s = {}) {
     const p = `Closes ${r}.`, v = R("div", "p95-dialog-overlay");
     v.hidden = !0;
     const S = R("div", `p95-dialog p95-raised ${s.className ?? ""}`.trim(), { role: "dialog", "aria-label": r }), C = R("div", "p95-titlebar"), N = R("div", "p95-title-text");
     N.textContent = r;
     const re = R("div", "p95-title-btns"), ee = R("button", "p95-title-btn p95-raised", { "data-shell": "dialog-close", "aria-label": "Close", "data-help": p });
-    ee.innerHTML = it("close"), re.appendChild(ee), fe(C, N, re);
+    ee.innerHTML = it("close"), re.appendChild(ee), de(C, N, re);
     const Me = R("div", "p95-dialog-body"), ke = R("div", "p95-dialog-actions");
-    let pe = null;
-    return s.ok !== !1 && (pe = R("button", "p95-btn p95-raised", { "data-shell": "dialog-close", "data-help": p }), pe.textContent = "OK", ke.appendChild(pe)), fe(S, C, Me, ke), v.appendChild(S), f.appendChild(v), { overlay: v, body: Me, actions: ke, okBtn: pe, closeBtn: ee, onOpen: s.onOpen };
+    let me = null;
+    return s.ok !== !1 && (me = R("button", "p95-btn p95-raised", { "data-shell": "dialog-close", "data-help": p }), me.textContent = "OK", ke.appendChild(me)), de(S, C, Me, ke), v.appendChild(S), f.appendChild(v), { overlay: v, body: Me, actions: ke, okBtn: me, closeBtn: ee, onOpen: s.onOpen };
   }
   const eo = be("Help"), Bn = R("table"), te = R("tbody"), Un = [];
   for (const r of zl(G)) {
@@ -5088,45 +5088,43 @@ function Ps(e, n, o = {}) {
     const p = R("table");
     p.appendChild(s), Re.body.replaceChildren(p);
   }
-  const xt = be("Collect", { className: "p95-mint", ok: !1 }), Lt = R("p", "p95-mint-text"), On = R("div", "p95-progress p95-sunken");
+  const yt = be("Collect", { className: "p95-mint", ok: !1 }), At = R("p", "p95-mint-text"), On = R("div", "p95-progress p95-sunken");
   On.appendChild(R("div", "p95-progress-fill"));
   const Kt = R("div", "p95-mint-qr"), hn = R("p", "p95-mint-url");
-  fe(xt.body, Lt, On, Kt, hn);
+  de(yt.body, At, On, Kt, hn);
   function ft(r, s, p, v) {
     const S = R("button", "p95-btn p95-raised", { "data-shell": p, "data-help": v });
     return S.textContent = s, r.actions.appendChild(S), S;
   }
-  const dt = (r, s, p) => ft(xt, r, s, p), Ft = dt("Mint", "mint-confirm", "Mints the piece and shows its QR code."), Zt = dt("Retry", "mint-confirm", "Tries the mint again."), kn = dt("Cancel", "mint-close", Ir), jt = dt("Close", "mint-close", Ir), Pt = dt("Close", "mint-leave", "Closes the QR code for good."), Ze = dt("Back", "mint-back", "Goes back to the QR code."), gn = [Ft, Zt, kn, jt, Pt, Ze];
+  const dt = (r, s, p) => ft(yt, r, s, p), Lt = dt("Mint", "mint-confirm", "Mints the piece and shows its QR code."), Zt = dt("Retry", "mint-confirm", "Tries the mint again."), kn = dt("Cancel", "mint-close", Ir), jt = dt("Close", "mint-close", Ir), Ft = dt("Close", "mint-leave", "Closes the QR code for good."), Ke = dt("Back", "mint-back", "Goes back to the QR code."), gn = [Lt, Zt, kn, jt, Ft, Ke];
   let xe = { phase: "confirm" }, pt = !1;
   const mt = be("New Seed", { className: "p95-new-seed", ok: !1 }), vn = R("p", "p95-new-seed-text");
   vn.textContent = ys, mt.body.appendChild(vn);
-  const Qt = ft(mt, "OK", "new-seed-confirm", Yt.newSeed.help), Et = ft(mt, "Cancel", "dialog-close", "Closes New Seed.");
-  let ht;
+  const Qt = ft(mt, "OK", "new-seed-confirm", Yt.newSeed.help), xt = ft(mt, "Cancel", "dialog-close", "Closes New Seed."), Pt = be("About", { className: "p95-about" });
   if (o.about) {
-    ht = be("About", { className: "p95-about" });
     const r = R("p", "p95-about-text");
     r.textContent = o.about.text;
     const s = R("a", "p95-about-link", { href: o.about.url, target: "_blank", rel: "noopener noreferrer" });
-    s.textContent = new URL(o.about.url).host, fe(ht.body, r, s);
+    s.textContent = new URL(o.about.url).host, de(Pt.body, r, s);
   }
-  const Xe = {
+  const Oe = {
     help: eo,
     properties: Re,
-    mint: xt,
+    mint: yt,
     newSeed: mt,
-    ...ht && { about: ht }
+    about: Pt
   }, Nn = [
-    ...Object.values(Xe).flatMap((r) => r.okBtn ? [r.closeBtn, r.okBtn] : [r.closeBtn]),
+    ...Object.values(Oe).flatMap((r) => r.okBtn ? [r.closeBtn, r.okBtn] : [r.closeBtn]),
     ...gn,
     Qt,
-    Et
+    xt
   ];
-  xt.closable = () => xe.phase !== "minting";
+  yt.closable = () => xe.phase !== "minting";
   function to() {
     const { openDialog: r } = m.get();
-    return r !== null && Xe[r]?.closable?.() === !1;
+    return r !== null && Oe[r].closable?.() === !1;
   }
-  function Tt() {
+  function Et() {
     if (to()) return;
     const r = xe;
     if (m.get().openDialog === "mint" && (r.phase === "done" || r.phase === "leaving")) {
@@ -5139,11 +5137,11 @@ function Ps(e, n, o = {}) {
   function Ce() {
     switch (xe.phase) {
       case "confirm":
-        return Ft;
+        return Lt;
       case "done":
         return jt;
       case "leaving":
-        return Ze;
+        return Ke;
       case "error":
         return Zt;
       case "limit":
@@ -5156,7 +5154,7 @@ function Ps(e, n, o = {}) {
     if (xe === bn) return !1;
     bn = xe;
     const r = xe, s = r.phase === "done" && !r.claimed, p = r.phase === "confirm" ? "Mint this sketch and get its QR code." : r.phase === "minting" ? "Minting..." : r.phase === "error" ? r.message : r.phase === "limit" ? Br : r.phase === "leaving" ? _s : r.claimed ? "Minting..." : r.qr ? "" : "QR code could not be generated";
-    return Wt(Lt, p), he(Lt, !p), he(On, r.phase !== "minting"), Kt.replaceChildren(), s && r.qr && Kt.appendChild(Ms(r.qr)), he(Kt, !(s && r.qr)), Wt(hn, s ? Rs(r.url) : ""), ue(hn, "title", s ? r.url : null), he(hn, !s), he(Ft, r.phase !== "confirm"), he(kn, r.phase !== "confirm"), he(Zt, r.phase !== "error"), he(jt, r.phase !== "done" && r.phase !== "error" && r.phase !== "limit"), he(Pt, r.phase !== "leaving"), he(Ze, r.phase !== "leaving"), he(xt.actions, r.phase === "minting"), ue(xt.closeBtn, "disabled", r.phase === "minting" ? "" : null), !0;
+    return Wt(At, p), he(At, !p), he(On, r.phase !== "minting"), Kt.replaceChildren(), s && r.qr && Kt.appendChild(Ms(r.qr)), he(Kt, !(s && r.qr)), Wt(hn, s ? Rs(r.url) : ""), ue(hn, "title", s ? r.url : null), he(hn, !s), he(Lt, r.phase !== "confirm"), he(kn, r.phase !== "confirm"), he(Zt, r.phase !== "error"), he(jt, r.phase !== "done" && r.phase !== "error" && r.phase !== "limit"), he(Ft, r.phase !== "leaving"), he(Ke, r.phase !== "leaving"), he(yt.actions, r.phase === "minting"), ue(yt.closeBtn, "disabled", r.phase === "minting" ? "" : null), !0;
   }
   const It = a.parentNode, Bt = a.nextSibling;
   Se.appendChild(a), n.appendChild(f);
@@ -5170,19 +5168,19 @@ function Ps(e, n, o = {}) {
   function Ut(r) {
     return r.type === "command" && !Jt(r.id) ? !1 : Bo(e, r);
   }
-  let kt = null, wn = null;
-  function je(r) {
+  let ht = null, wn = null;
+  function Ze(r) {
     if (!Ut(r)) return;
     const s = Pl(e, r);
-    s && !(s.type === "tool" && s.id === "pause") && (kt = s.type === "tool" ? ie.get(s.id) : $e.get(s.id).btn, wn = kt);
+    s && !(s.type === "tool" && s.id === "pause") && (ht = s.type === "tool" ? ie.get(s.id) : qe.get(s.id).btn, wn = ht);
     const p = Fl(e, r, m.get());
-    p.fullView !== void 0 ? Qe(p.fullView) : m.set(p), tt.refresh();
+    p.fullView !== void 0 ? je(p.fullView) : m.set(p), tt.refresh();
   }
-  function Qe(r) {
-    Je.reset(), wn = kt, m.set(r ? { fullView: r, panMode: !1, openMenu: null } : { fullView: r, panMode: !1 });
+  function je(r) {
+    Qe.reset(), wn = ht, m.set(r ? { fullView: r, panMode: !1, openMenu: null } : { fullView: r, panMode: !1 });
   }
   function zt(r) {
-    Je.reset(), r && e.cancelRectDrag(), wn = r ? _e : kt, m.set({ panMode: r });
+    Qe.reset(), r && e.cancelRectDrag(), wn = r ? _e : ht, m.set({ panMode: r });
   }
   function Ee(r) {
     m.set({ openMenu: m.get().openMenu === r ? null : r });
@@ -5191,13 +5189,13 @@ function Ps(e, n, o = {}) {
     switch (r) {
       case "maximize":
       case "full-view":
-        Qe(!0);
+        je(!0);
         break;
       case "mint":
         pt || o.onMint?.();
         break;
       case "export-menu":
-        e.getRecordingStatus() === "idle" ? Ee("export") : (m.get().openMenu && m.set({ openMenu: null }), je({ type: "command", id: "record" }));
+        e.getRecordingStatus() === "idle" ? Ee("export") : (m.get().openMenu && m.set({ openMenu: null }), Ze({ type: "command", id: "record" }));
         break;
       case "edit-menu":
         Ee("edit");
@@ -5208,7 +5206,7 @@ function Ps(e, n, o = {}) {
       case "dialog-close":
       case "mint-close":
       case "mint-back":
-        Tt();
+        Et();
         break;
       case "mint-leave":
         m.set({ openDialog: null });
@@ -5217,7 +5215,7 @@ function Ps(e, n, o = {}) {
         o.onMintConfirm?.();
         break;
       case "new-seed-confirm":
-        Tt(), je({ type: "command", id: "newSeed" });
+        Et(), Ze({ type: "command", id: "newSeed" });
         break;
       case "scroll-up":
         Ot("y", -1, !1);
@@ -5235,17 +5233,17 @@ function Ps(e, n, o = {}) {
         zt(!m.get().panMode);
         break;
       case "zoom-fit":
-        je({ type: "command", id: "zoomReset" });
+        Ze({ type: "command", id: "zoomReset" });
         break;
     }
   }
-  for (const [r, s] of ie) u.listen(s, "click", () => je({ type: "tool", id: r }));
-  for (const [r, { btn: s }] of $e) u.listen(s, "click", () => je({ type: "paint", id: r }));
+  for (const [r, s] of ie) u.listen(s, "click", () => Ze({ type: "tool", id: r }));
+  for (const [r, { btn: s }] of qe) u.listen(s, "click", () => Ze({ type: "paint", id: r }));
   for (const [r, { btn: s }] of M)
     u.listen(s, "click", () => {
-      m.get().openMenu && m.set({ openMenu: null }), je({ type: "command", id: r });
+      m.get().openMenu && m.set({ openMenu: null }), Ze({ type: "command", id: r });
     });
-  const yn = Object.values(q).map((r) => r.btn), gt = [
+  const yn = Object.values(q).map((r) => r.btn), kt = [
     L,
     oe,
     ...yn,
@@ -5255,14 +5253,14 @@ function Ps(e, n, o = {}) {
     _e,
     ye
   ];
-  for (const r of gt)
+  for (const r of kt)
     u.listen(r, "click", () => _n(r.getAttribute("data-shell")));
   for (const { theme: r, btn: s } of $) u.listen(s, "click", () => m.set({ theme: r, openMenu: null }));
   let nt = !1;
   u.listen(f, "pointerdown", (r) => {
     nt = !1;
     const { openMenu: s, openDialog: p } = m.get(), v = r.target;
-    (s ? !q[s].wrapper.contains(v) && !yn.some((C) => C.contains(v)) : p !== null && v === Xe[p]?.overlay) && (r.preventDefault(), r.stopPropagation(), nt = !0, s ? m.set({ openMenu: null }) : Tt());
+    (s ? !q[s].wrapper.contains(v) && !yn.some((C) => C.contains(v)) : p !== null && v === Oe[p].overlay) && (r.preventDefault(), r.stopPropagation(), nt = !0, s ? m.set({ openMenu: null }) : Et());
   }, { capture: !0 }), u.listen(f, "click", (r) => {
     !nt || r.detail === 0 || (nt = !1, r.preventDefault(), r.stopPropagation());
   }, { capture: !0 });
@@ -5285,7 +5283,7 @@ function Ps(e, n, o = {}) {
     const { y: s, moved: p } = Ae;
     if (Ae = null, !Ar(p)) return;
     const v = V.getBoundingClientRect();
-    je({ type: "command", id: Jl(s, v.top, v.height) > 0 ? "sizeUp" : "sizeDown" });
+    Ze({ type: "command", id: Jl(s, v.top, v.height) > 0 ? "sizeUp" : "sizeDown" });
   }), u.listen(V, "pointercancel", () => {
     Ae = null;
   });
@@ -5330,24 +5328,24 @@ function Ps(e, n, o = {}) {
   const en = (r, s) => e.toSimCoords(r, s, !1), Hn = () => {
     const { panMode: r, fullView: s } = m.get();
     return r && !s;
-  }, Je = vl(e, en, Hn, {
+  }, Qe = vl(e, en, Hn, {
     active: () => m.get().fullView,
-    onTap: () => Qe(!1)
+    onTap: () => je(!1)
   }, (r) => {
-    m.get().fullView || je({ type: "command", id: r === 2 ? "undo" : "redo" });
+    m.get().fullView || Ze({ type: "command", id: r === 2 ? "undo" : "redo" });
   });
-  u.add(() => Je.destroy());
-  let St = null;
+  u.add(() => Qe.destroy());
+  let Tt = null;
   function tn() {
     let r = "0,0";
-    if (St) {
-      const { width: s, height: p } = e.getSimSize(), v = e.toSimCoords(St.x, St.y, !1), S = v.x >= 0 && v.x < s && v.y > 0 && v.y <= p, C = e.getViewZoom(), N = e.getViewCenter(), re = Math.floor((N.x + (v.x / s - 0.5) / C) * s), ee = Math.floor(p - (N.y + (v.y / p - 0.5) / C) * p);
+    if (Tt) {
+      const { width: s, height: p } = e.getSimSize(), v = e.toSimCoords(Tt.x, Tt.y, !1), S = v.x >= 0 && v.x < s && v.y > 0 && v.y <= p, C = e.getViewZoom(), N = e.getViewCenter(), re = Math.floor((N.x + (v.x / s - 0.5) / C) * s), ee = Math.floor(p - (N.y + (v.y / p - 0.5) / C) * p);
       S && re >= 0 && re < s && ee >= 0 && ee < p && (r = `${re + 1},${ee + 1}`);
     }
     Wt(mn, r);
   }
   function xn(r) {
-    St = { x: r.clientX, y: r.clientY }, tn();
+    Tt = { x: r.clientX, y: r.clientY }, tn();
   }
   const oo = (r) => {
     if (m.get().fullView)
@@ -5357,19 +5355,19 @@ function Ps(e, n, o = {}) {
           f.setPointerCapture(r.pointerId);
         } catch {
         }
-        Je.down(r);
-      } else r.type === "pointermove" ? Je.move(r) : Je.up(r);
+        Qe.down(r);
+      } else r.type === "pointermove" ? Qe.move(r) : Qe.up(r);
   };
   for (const r of ["pointerdown", "pointermove", "pointerup", "pointercancel"])
     u.listen(f, r, oo, { capture: !0 });
   u.listen(a, "pointerdown", (r) => {
-    xn(r), a.setPointerCapture(r.pointerId), Je.down(r);
+    xn(r), a.setPointerCapture(r.pointerId), Qe.down(r);
   }), u.listen(a, "pointermove", (r) => {
-    xn(r), Je.move(r);
+    xn(r), Qe.move(r);
   }), u.listen(a, "pointerleave", () => {
-    St = null, tn();
+    Tt = null, tn();
   });
-  const ro = (r) => Je.up(r);
+  const ro = (r) => Qe.up(r);
   u.listen(a, "pointerup", ro), u.listen(a, "pointercancel", ro), u.listen(f, "contextmenu", (r) => {
     (r.target === a || m.get().fullView) && r.preventDefault();
   }), u.listen(a, "wheel", (r) => {
@@ -5405,7 +5403,7 @@ function Ps(e, n, o = {}) {
     // Dropdown items only: the menu bar's own command buttons carry no help.
     ...[...M.values()].map((r) => r.btn).filter((r) => r.getAttribute("role") === "menuitem"),
     ...ie.values(),
-    ...[...$e.values()].map((r) => r.btn),
+    ...[...qe.values()].map((r) => r.btn),
     ...$.map((r) => r.btn),
     ...ce.flatMap((r) => [r.back, r.track, r.forward])
   ];
@@ -5429,12 +5427,12 @@ function Ps(e, n, o = {}) {
     }
     if (p === "escape" && to()) return;
     if (p === "escape" && s.openDialog === "mint") {
-      Tt();
+      Et();
       return;
     }
     if ((r.ctrlKey || r.metaKey) && !r.altKey && p === "z") {
       if (s.openDialog) return;
-      r.preventDefault(), r.repeat || je({ type: "command", id: r.shiftKey ? "redo" : "undo" });
+      r.preventDefault(), r.repeat || Ze({ type: "command", id: r.shiftKey ? "redo" : "undo" });
       return;
     }
     if (Dl.includes(p)) {
@@ -5442,16 +5440,16 @@ function Ps(e, n, o = {}) {
       return;
     }
     const v = Bl(r, { isAdmin: s.isAdmin, dialogOpen: s.openDialog !== null });
-    v && (v.preventDefault && r.preventDefault(), je(v.action));
+    v && (v.preventDefault && r.preventDefault(), Ze(v.action));
   });
   let nn = { x: 0, y: 0 };
   function En() {
     const r = nn, s = m.get().fullView || r.x === 0 && r.y === 0 ? "" : `translate(${r.x}px, ${r.y}px)`;
     un(T, "transform", s);
   }
-  let vt = null;
+  let gt = null;
   const ge = (r) => {
-    vt && r.pointerId === vt.id && (vt = null);
+    gt && r.pointerId === gt.id && (gt = null);
   }, ao = (r, s, p, v, S) => {
     const C = p - (r - S), N = v - (s - S);
     return C <= N ? [C, N] : [0, 0];
@@ -5463,9 +5461,9 @@ function Ps(e, n, o = {}) {
     } catch {
     }
     const p = T.getBoundingClientRect(), v = f.getBoundingClientRect(), S = nn, [C, N] = ao(p.left, p.right, v.left, v.right, S.x), [re, ee] = ao(p.top, p.bottom, v.top, v.bottom, S.y);
-    vt = { id: r.pointerId, x: r.clientX, y: r.clientY, from: S, min: { x: C, y: re }, max: { x: N, y: ee } };
+    gt = { id: r.pointerId, x: r.clientX, y: r.clientY, from: S, min: { x: C, y: re }, max: { x: N, y: ee } };
   }, io = (r) => {
-    const s = vt;
+    const s = gt;
     if (!s || r.pointerId !== s.id) return;
     const p = Math.min(s.max.x, Math.max(s.min.x, Math.round(s.from.x + r.clientX - s.x))), v = Math.min(s.max.y, Math.max(s.min.y, Math.round(s.from.y + r.clientY - s.y)));
     nn = { x: p, y: v }, En();
@@ -5476,7 +5474,7 @@ function Ps(e, n, o = {}) {
   let lo = Number.NaN, Vn = -1, Tn = -1;
   function on() {
     if (g) return;
-    (f.clientWidth !== Vn || f.clientHeight !== Tn) && (Vn = f.clientWidth, Tn = f.clientHeight, vt = null, nn = { x: 0, y: 0 }, En());
+    (f.clientWidth !== Vn || f.clientHeight !== Tn) && (Vn = f.clientWidth, Tn = f.clientHeight, gt = null, nn = { x: 0, y: 0 }, En());
     const r = ms({ width: f.clientWidth, height: f.clientHeight, frame: o.frame });
     ue(f, "data-p95-layout", r.compact ? "compact" : "regular"), et(r.compact);
     const s = a.clientWidth * window.devicePixelRatio >= a.width;
@@ -5531,7 +5529,7 @@ function Ps(e, n, o = {}) {
     const p = Kl(e), v = hs(s, p);
     Sn.get(r) !== v && (Sn.set(r, v), r.innerHTML = ks(s, p));
   }
-  function Rt(r, s) {
+  function St(r, s) {
     Sn.get(r) !== s && (Sn.set(r, s), r.innerHTML = gs(s));
   }
   let Yn = null, Mn = null, qn = null, ln = null;
@@ -5548,7 +5546,7 @@ function Ps(e, n, o = {}) {
       for (const p of s) {
         const v = new ImageData(p.data, p.width, p.height);
         sn.set(p.mode, v);
-        const S = $e.get(p.mode);
+        const S = qe.get(p.mode);
         S && (S.sample === void 0 && (S.sample = zr("p95-swatch-sample"), S.sample && S.btn.appendChild(S.sample.canvas)), S.sample && Or(S.sample, v));
       }
   }
@@ -5556,19 +5554,19 @@ function Ps(e, n, o = {}) {
     const r = e.getSeed();
     if (r !== qn) {
       qn = r, sn.clear(), Cn++;
-      for (const [ee, { fill: Me }] of $e) Me.style.background = l(ee);
+      for (const [ee, { fill: Me }] of qe) Me.style.background = l(ee);
     }
     r !== ln && x(r);
-    for (const [ee, { btn: Me, fill: ke, sample: pe }] of $e) {
-      const me = !!pe && sn.has(ee);
-      he(ke, me), pe && he(pe.canvas, !me), ue(Me, "aria-pressed", String(Er(e, ee))), ue(Me, "aria-disabled", Bo(e, { type: "paint", id: ee }) ? null : "true");
+    for (const [ee, { btn: Me, fill: ke, sample: me }] of qe) {
+      const fe = !!me && sn.has(ee);
+      he(ke, fe), me && he(me.canvas, !fe), ue(Me, "aria-pressed", String(Er(e, ee))), ue(Me, "aria-disabled", Bo(e, { type: "paint", id: ee }) ? null : "true");
     }
     const s = ho.find((ee) => Er(e, ee)) ?? null, { panMode: p, ctrlHeld: v } = m.get(), S = [];
     e.getFreezeLevel() > 0 && S.push("pause"), (p || v) && S.push("pan");
     const C = S.length ? S : Tl(e);
     if (ue(st, "data-current-paint", s), ue(st, "data-current-tool", C.length ? C.join(" ") : null), ue(ze, "data-count", C.length ? String(C.length) : null), he(ze, !C.length), Jn.forEach((ee, Me) => {
       const ke = C[Me];
-      he(ee, !ke), ke === "pan" ? Rt(ee, "pan") : ke === "pause" ? Rn(ee, "pause") : ke && Rn(ee, Rr(e, ke));
+      he(ee, !ke), ke === "pan" ? St(ee, "pan") : ke === "pause" ? Rn(ee, "pause") : ke && Rn(ee, Rr(e, ke));
     }), Ht && Ht.paint === s && Ht.version === Cn) return;
     Ht = { paint: s, version: Cn };
     const N = s ? sn.get(s) : void 0;
@@ -5593,7 +5591,7 @@ function Ps(e, n, o = {}) {
     if (g) return;
     Wn();
     const r = m.get(), s = e.getRecordingStatus();
-    r.fullView && (St = null), A(), ue(f, "data-p95-theme", r.theme);
+    r.fullView && (Tt = null), A(), ue(f, "data-p95-theme", r.theme);
     const p = r.fullView ? "full" : "window";
     let v = null;
     p !== Yn && (v = Yn !== null ? a.getBoundingClientRect() : null, Yn = p, f.setAttribute("data-p95-view", p)), En(), v && (So(v), o.onViewChange?.(p));
@@ -5602,30 +5600,30 @@ function Ps(e, n, o = {}) {
     const C = M.get("record"), N = q.export.btn;
     if (s === "idle") Ne = "";
     else if (!Ne) {
-      const me = N.getBoundingClientRect().width;
-      me > 0 && (Ne = `${me}px`);
+      const fe = N.getBoundingClientRect().width;
+      fe > 0 && (Ne = `${fe}px`);
     }
     un(N, "--p95-export-w", Ne || "auto"), ue(N, "data-recording", s === "idle" ? null : ""), Wt(C.label, s === "idle" ? Yt.record.name : "Stop"), Wt(q.export.label, s === "idle" ? "Export" : "Stop"), ue(N, "aria-disabled", s === "finishing" ? "true" : null);
     const re = e.getRecordingCountdown();
     he(Te, !re), Wt(Te, re ? String(re.seconds) : ""), ue(Te, "data-pulse", re?.pulse ? "" : null), ue(C.btn, "title", r.recordingSupported ? jn({ type: "command", id: "record" }) : Dr), ue(C.btn, "data-help", r.recordingSupported ? Yt.record.help : Dr);
-    for (const [me, { btn: Oe }] of M)
-      ue(Oe, "aria-disabled", Ut({ type: "command", id: me }) ? null : "true");
+    for (const [fe, { btn: Je }] of M)
+      ue(Je, "aria-disabled", Ut({ type: "command", id: fe }) ? null : "true");
     ue(M.get("bloom").btn, "aria-checked", String(e.getBloomEnabled())), ue(M.get("warp").btn, "aria-checked", String(e.getWarpFx()));
-    for (const { theme: me, btn: Oe } of $) ue(Oe, "aria-checked", String(r.theme === me));
-    for (const me of Object.keys(q))
-      he(q[me].panel, r.openMenu !== me), ue(q[me].btn, "aria-expanded", String(r.openMenu === me));
-    for (const [me, Oe] of ie)
-      ue(Oe, "aria-pressed", String(tr(e, me))), ue(Oe, "aria-disabled", Bo(e, { type: "tool", id: me }) ? null : "true"), Rn(Oe, Rr(e, me));
-    ue(V, "aria-disabled", Sr(e) ? null : "true"), ue(V, "data-shape", e.getBrushShape()), H(), ue(_e, "aria-pressed", String(r.panMode || r.ctrlHeld)), Rt(_e, "pan"), tt.setPanMode(r.panMode), so = e.getViewZoom() > 1, Rt(ye, "zoomFit"), w();
+    for (const { theme: fe, btn: Je } of $) ue(Je, "aria-checked", String(r.theme === fe));
+    for (const fe of Object.keys(q))
+      he(q[fe].panel, r.openMenu !== fe), ue(q[fe].btn, "aria-expanded", String(r.openMenu === fe));
+    for (const [fe, Je] of ie)
+      ue(Je, "aria-pressed", String(tr(e, fe))), ue(Je, "aria-disabled", Bo(e, { type: "tool", id: fe }) ? null : "true"), Rn(Je, Rr(e, fe));
+    ue(V, "aria-disabled", Sr(e) ? null : "true"), ue(V, "data-shape", e.getBrushShape()), H(), ue(_e, "aria-pressed", String(r.panMode || r.ctrlHeld)), St(_e, "pan"), tt.setPanMode(r.panMode), so = e.getViewZoom() > 1, St(ye, "zoomFit"), w();
     const ee = r.openDialog !== Mn ? r.openDialog : null, Me = Mn === "mint" && r.openDialog !== "mint";
-    Mn = r.openDialog, ee && Xe[ee]?.onOpen?.();
+    Mn = r.openDialog, ee && Oe[ee].onOpen?.();
     const ke = Dt();
-    for (const [me, Oe] of Object.entries(Xe)) he(Oe.overlay, r.openDialog !== me);
+    for (const fe of Object.keys(Oe)) he(Oe[fe].overlay, r.openDialog !== fe);
     ue(T, "inert", r.openDialog ? "" : null);
-    for (const me of Un) he(me, !r.isAdmin);
-    ee && Xe[ee]?.okBtn?.focus(), ee === "newSeed" && Et.focus(), r.openDialog === "mint" && (ee === "mint" || ke) && Ce()?.focus(), Me && (o.onMintClose?.(), xe.phase === "leaving" && o.onMintDone?.()), ot && (r.fullView || Cs(ot)) && (ot = null), Wt(_t, ot?.getAttribute("data-help") || wn?.getAttribute("data-help") || bs);
-    const pe = Wr(e.getParams());
-    Wt(yt, pe === "None" ? "" : `Error: ${pe}`);
+    for (const fe of Un) he(fe, !r.isAdmin);
+    ee && Oe[ee].okBtn?.focus(), ee === "newSeed" && xt.focus(), r.openDialog === "mint" && (ee === "mint" || ke) && Ce()?.focus(), Me && (o.onMintClose?.(), xe.phase === "leaving" && o.onMintDone?.()), ot && (r.fullView || Cs(ot)) && (ot = null), Wt(wt, ot?.getAttribute("data-help") || wn?.getAttribute("data-help") || bs);
+    const me = Wr(e.getParams());
+    Wt(_t, me === "None" ? "" : `Error: ${me}`);
   }
   return ne(), {
     destroy() {
@@ -5638,10 +5636,10 @@ function Ps(e, n, o = {}) {
       g || m.set({ theme: r });
     },
     showUi() {
-      g || Qe(!1);
+      g || je(!1);
     },
     showFullView() {
-      g || Qe(!0);
+      g || je(!0);
     },
     setKeysEnabled(r) {
       rt = r;
