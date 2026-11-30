@@ -26,6 +26,7 @@ interface Sk3tchApp {
     newSeed: boolean;
     theme: Theme;
     onTitle(title: string): void;
+    about: { text: string; url: string };
   }): PaintUiHandle;
 }
 
@@ -71,6 +72,7 @@ const Sk3tchWindow: FC = () => {
           newSeed: true,
           theme,
           onTitle: setTitle,
+          about: { text: "An interactive glitchy painting app by EV3", url: "https://sk3tch.ev3.art" },
         })
         setApp({ engine, ui })
       })
