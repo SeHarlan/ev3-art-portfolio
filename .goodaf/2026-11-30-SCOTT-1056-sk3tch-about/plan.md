@@ -50,6 +50,7 @@ Portfolio (this worktree):
 ## Progress
 
 - 2026-11-30 plan written
+- 2026-11-30 step 1: sk3tch worktree created on goodaf/SCOTT-1056-sk3tch-about from sk3tch main 4a242a96, bun install, ignored env files linked; no checks
 
 ## Decisions
 
