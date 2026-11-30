@@ -52,6 +52,7 @@ Portfolio (this worktree):
 - 2026-11-30 plan written
 - 2026-11-30 step 1: sk3tch worktree created on goodaf/SCOTT-1056-sk3tch-about from sk3tch main 4a242a96, bun install, ignored env files linked; no checks
 - 2026-11-30 step 2: sk3tch `about` option, command, dialog id, About dialog and CSS, `mount.about.test.ts` (3 pass), `SPEC_COMMAND_IDS` gains `about`; sk3tch full check: `bun test ./src ./packages ./scripts` 1469 pass 0 fail, typecheck exit 0, lint exit 0 (3 pre-existing warnings in an untouched file); `vendor:bake` regenerated `server/src/vendor/bake/sketch-engine-bundle.js`, drift check exit 0 after commit; sk3tch commit 1695d5c3; checks 1, 2 (test half) pass
+- 2026-11-30 step 3: sk3tch `packages/sketch-engine` build exit 0; `public/sk3tch/app.js` replaced, header names 1695d5c3 on the sk3tch branch, body `cmp`-identical to dist; `yarn test` exit 0, `npx tsc --noEmit` exit 0; checks 1–3 (browser) run at step 4, since About needs the option passed there
 
 ## Decisions
 
