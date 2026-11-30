@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review SCOTT-1056</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e6; --panel: #f6f6f8;
+  --accent: #2856d8; --bad: #b3261e; --bad-bg: #fdecea; --ok: #1e7b34; --ok-bg: #e7f4ea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --fg: #e8e8ea; --muted: #a0a0a8; --line: #2e2e33; --panel: #1f1f23;
+    --accent: #8aa8ff; --bad: #ff8a80; --bad-bg: #3a1d1b; --ok: #7fd18f; --ok-bg: #18301e; --warn: #f0c060; --warn-bg: #352b14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.status { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.status p { margin: 2px 0; }
+.verdict { font-weight: 600; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.ask { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.ask.must { border-left-color: var(--bad); }
+.ask p { margin: 4px 0; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: var(--panel); color: var(--muted); margin-right: 6px; }
+.tag.must { background: var(--bad-bg); color: var(--bad); }
+.rec { font-weight: 600; }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+.elevated { background: var(--warn-bg); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.elevated p { margin: 3px 0; }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.wide { overflow-x: auto; }
+ul { padding-left: 20px; }
+.muted { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SCOTT-1056 Sk3tch About section</h1>
+<div class="status">
+  <p class="verdict ok">Ready for your check</p>
+  <p>Built on <code>goodaf/SCOTT-1056-sk3tch-about</code>, not merged · reviewed commit <code>ac11a24</code>, final <code>ac11a24</code> · ticket In Review</p>
+  <p>Sk3tch side: branch <code>goodaf/SCOTT-1056-sk3tch-about</code> at <code>a1bcafd2</code> in the sk3tch repo, not merged (merging it is your call, outside this task's wrap)</p>
+  <p>Review: general reviewer; no Codex pass: visual or device diff · 0 fix rounds</p>
+  <p>Running at <a href="http://localhost:3056">http://localhost:3056</a></p>
+</div>
+
+<h2>Asks</h2>
+<p class="muted">The recommendation happens unless you say otherwise.</p>
+<p>None.</p>
+
+<h2>Worth checking by hand</h2>
+<ul>
+  <li>Open Sk3tch from the 2026 folder, click About, then click the <code>sk3tch.ev3.art</code> link yourself → a new tab opens at https://sk3tch.ev3.art and the portfolio tab stays (the review's browser pane blocks agent-opened tabs, so it saw only the page's attempt)</li>
+</ul>
+
+<h2>Outcome</h2>
+<div class="wide"><table>
+  <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
+  <tr><td>1</td><td>About opens a dialog with the description; link opens sk3tch.ev3.art in a new tab</td><td class="pass">pass</td><td><code>bun test packages/sketch-engine/src/engine/ui/paint/mount.about.test.ts</code> → exit 0, 3 pass. Browser at 1280x800: About right after Help; dialog reads "An interactive glitchy painting app by EV3"; link <code>sk3tch.ev3.art</code>, <code>href="https://sk3tch.ev3.art"</code>, <code>target="_blank"</code>, <code>rel="noopener noreferrer"</code>; clicking it made the page open a tab at sk3tch.ev3.art (blocked by the pane), portfolio tab stayed; only the known hydration warning in the console</td></tr>
+  <tr><td>2</td><td>Sk3tch's keys do nothing while About is open</td><td class="pass">pass</td><td>Same test → exit 0. Browser: with About open, <code>c</code> left Round Brush pressed, and <code>z</code> left Square Brush pressed</td></tr>
+  <tr><td>3</td><td>Closing shows the same drawing; keys work again</td><td class="pass">pass</td><td>Browser: title <code>486d14d4 · Sk3tch</code> unchanged after OK and after Esc; paused canvas hash unchanged across open and close; <code>c</code> → Square Brush after closing</td></tr>
+  <tr><td>—</td><td>Full check, sk3tch</td><td class="pass">pass</td><td><code>bun test ./src ./packages ./scripts</code> → exit 0, 1469 pass; typecheck → exit 0; <code>bun run lint</code> → exit 0 (3 warnings, 0 errors)</td></tr>
+  <tr><td>—</td><td>Full check, portfolio</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0, 7 pass; <code>npx tsc --noEmit</code> → exit 0; <code>yarn build</code> → exit 0</td></tr>
+  <tr><td>—</td><td>Vendored bundle matches the sk3tch branch</td><td class="pass">pass</td><td>Rebuilt at <code>a1bcafd2</code>, body <code>cmp</code>-identical to <code>public/sk3tch/app.js</code>; bake drift check → exit 0</td></tr>
+</table></div>
+
+<h2>Deviations from the spec</h2>
+<p>None.</p>
+
+<h2>Elevated decisions</h2>
+<div class="elevated">
+  <p><strong>Where the sk3tch change lives</strong></p>
+  <p>Options: commit on sk3tch main; a sk3tch branch in its own worktree.</p>
+  <p>Chose: the branch, since nothing lands on a main before your check. The portfolio vendors a bundle built from that unmerged branch.</p>
+  <p>Reverse: delete the sk3tch branch and worktree, and restore <code>public/sk3tch/app.js</code> from main.</p>
+</div>
+<div class="elevated">
+  <p><strong>Simplify: About dialog always built, only its menubar button behind the option</strong></p>
+  <p>Options: build About only with the option, making the dialogs map partial with <code>?.</code> at four readers; or always build it, empty and unreachable without the option, as New Seed does.</p>
+  <p>Chose: always build it, so a missing dialog can't go unflagged; the standalone menubar is unchanged, which is all the spec constrains.</p>
+  <p>Reverse: build it only with the option, make the map partial, and restore the test's no-dialog assertion.</p>
+</div>
+
+<h2>Decided for you</h2>
+<details><summary>6 decisions</summary>
+<ul>
+  <li>Option shape: <code>about?: { text: string; url: string }</code>, link labeled with the URL's host</li>
+  <li>About is a menubar button right after Help, not a Help dropdown</li>
+  <li>No keyboard shortcut for About</li>
+  <li>About reuses Sk3tch's dialog box (title, OK, X), so it gets key blocking, inert and Esc close</li>
+  <li>Link styled <code>color: inherit; text-decoration: underline</code> so it reads in every theme</li>
+  <li>Ran <code>bun install --frozen-lockfile</code> in sk3tch's <code>server/</code> (lockfile matches main) so its tests could load</li>
+</ul>
+</details>
+
+<h2>Not verified or skipped</h2>
+<ul>
+  <li>The new tab itself in this review: the browser pane blocks agent-opened tabs, so the review saw only the page's attempt to open sk3tch.ev3.art. The executor verified the tab opening at <code>https://sk3tch.ev3.art/</code> in Playwright; it's listed under Worth checking by hand.</li>
+  <li>The stroke by eye: Sk3tch's noisy canvas made a drawn stroke hard to see in screenshots, so "same drawing" rests on the unchanged title and an unchanged canvas hash while paused.</li>
+  <li>Portfolio lint: none in this repo (<code>next lint</code> starts interactive setup).</li>
+</ul>
+
+<h2>Review</h2>
+<p>0 fixed · 0 tracked · 0 dropped · 0 asks</p>
+<p class="muted">The general reviewer read both diffs (portfolio and sk3tch) and found nothing.</p>
+
+<h2>Tracked follow-ups</h2>
+<p class="muted">Not done unless you pull one in. They don't become tickets.</p>
+<p>None.</p>
+
+<footer>
+  <p>Nothing needs an answer from you. Describe any bug you find in the review session.</p>
+  <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1056-sk3tch-about/.goodaf/2026-11-30-SCOTT-1056-sk3tch-about/review.md</code></p>
+</footer>
+
+</main>
+</body>
+</html>
