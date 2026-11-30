@@ -1,4 +1,4 @@
-// Sk3tch app bundle: sk3tch packages/sketch-engine dist/app.js at a1bcafd2 (branch goodaf/SCOTT-1056-sk3tch-about). Don't edit; rebuild there (bun run --cwd packages/sketch-engine build) and copy.
+// Sk3tch app bundle: sk3tch packages/sketch-engine dist/app.js at 0c5f9718 (branch goodaf/SCOTT-1056-sk3tch-about). Don't edit; rebuild there (bun run --cwd packages/sketch-engine build) and copy.
 const Hr = [
   [1, 256],
   [0.5, 44],
@@ -143,7 +143,7 @@ function No(e) {
   const t = 0.33, c = [
     a(222, 1111),
     a(222, 1111)
-  ], d = [
+  ], p = [
     a(50, 150),
     a(0.1, 1)
   ], u = cn(
@@ -155,12 +155,12 @@ function No(e) {
       [0.9, 4]
     ],
     i
-  ), g = [
+  ), v = [
     a(50, 100),
     a(100, 1e3)
   ], m = [
-    g[1],
-    g[0]
+    v[1],
+    v[0]
   ], f = cn(
     [
       ["normal", 389],
@@ -230,9 +230,9 @@ function No(e) {
     defaultWaterfallMode: y,
     resetEdgeThreshold: t,
     dirtNoiseScale: c,
-    blankStaticScale: d,
+    blankStaticScale: p,
     blankStaticThreshold: u,
-    extraFallStutterScale: g,
+    extraFallStutterScale: v,
     extraMoveStutterScale: m,
     cycleColorHueBaseSpeed: k,
     backgroundStyle: b,
@@ -1630,9 +1630,9 @@ function Qa(e, n, o) {
   const a = i;
   e.useProgram(a.program), e.uniform1i(a.uniformLocations.paintPrev, Co);
   const t = e.createBuffer(), c = new Float32Array(8);
-  let d, u, g, m, f, y, T = n, k = o, b = [], z = 0, I = 0, Z = 1, L = Da, B = Ho, E = Yr;
+  let p, u, v, m, f, y, T = n, k = o, b = [], z = 0, I = 0, Z = 1, L = Da, B = Ho, E = Yr;
   function J(D, U) {
-    d && e.deleteTexture(d), u && e.deleteFramebuffer(u), g && e.deleteTexture(g), m && e.deleteFramebuffer(m), f && e.deleteTexture(f), y && e.deleteFramebuffer(y), { texture: d, fbo: u } = Qn(e, D, U), e.clearColor(0, 0, 0, 0), e.clear(e.COLOR_BUFFER_BIT), { texture: g, fbo: m } = Qn(e, D, U), e.clearColor(0, 0, 0, 0), e.clear(e.COLOR_BUFFER_BIT), { texture: f, fbo: y } = Qn(e, D, U), e.bindFramebuffer(e.FRAMEBUFFER, null), e.bindTexture(e.TEXTURE_2D, null);
+    p && e.deleteTexture(p), u && e.deleteFramebuffer(u), v && e.deleteTexture(v), m && e.deleteFramebuffer(m), f && e.deleteTexture(f), y && e.deleteFramebuffer(y), { texture: p, fbo: u } = Qn(e, D, U), e.clearColor(0, 0, 0, 0), e.clear(e.COLOR_BUFFER_BIT), { texture: v, fbo: m } = Qn(e, D, U), e.clearColor(0, 0, 0, 0), e.clear(e.COLOR_BUFFER_BIT), { texture: f, fbo: y } = Qn(e, D, U), e.bindFramebuffer(e.FRAMEBUFFER, null), e.bindTexture(e.TEXTURE_2D, null);
   }
   function M() {
     const D = Math.min(T, k);
@@ -1749,8 +1749,8 @@ function Qa(e, n, o) {
     clearAll() {
       e.bindFramebuffer(e.FRAMEBUFFER, u), e.clearColor(0, 0, 0, 0), e.clear(e.COLOR_BUFFER_BIT), e.bindFramebuffer(e.FRAMEBUFFER, m), e.clearColor(0, 0, 0, 0), e.clear(e.COLOR_BUFFER_BIT), e.bindFramebuffer(e.FRAMEBUFFER, null);
     },
-    getMovementTexture: () => d,
-    getPaintTexture: () => g,
+    getMovementTexture: () => p,
+    getPaintTexture: () => v,
     getMovementFbo: () => u,
     getPaintFbo: () => m,
     setBrushSize(D) {
@@ -1788,7 +1788,7 @@ function Qa(e, n, o) {
       Z = D > 0 ? D : 1;
     },
     destroy() {
-      e.deleteTexture(d), e.deleteFramebuffer(u), e.deleteTexture(g), e.deleteFramebuffer(m), e.deleteTexture(f), e.deleteFramebuffer(y), e.deleteBuffer(t), e.deleteProgram(a.program);
+      e.deleteTexture(p), e.deleteFramebuffer(u), e.deleteTexture(v), e.deleteFramebuffer(m), e.deleteTexture(f), e.deleteFramebuffer(y), e.deleteBuffer(t), e.deleteProgram(a.program);
     }
   };
 }
@@ -1803,12 +1803,12 @@ function ei(e, n, o) {
   };
 }
 function ti(e, n, o, i, a) {
-  const t = Math.max(1, Math.round(o * 2)), c = Math.round(e - t / 2), d = Math.round(n - t / 2), u = Math.max(0, Math.min(i - 1, c)), g = Math.max(0, Math.min(a - 1, d));
+  const t = Math.max(1, Math.round(o * 2)), c = Math.round(e - t / 2), p = Math.round(n - t / 2), u = Math.max(0, Math.min(i - 1, c)), v = Math.max(0, Math.min(a - 1, p));
   return {
     x: u,
-    y: g,
+    y: v,
     w: Math.max(1, Math.min(i, c + t) - u),
-    h: Math.max(1, Math.min(a, d + t) - g)
+    h: Math.max(1, Math.min(a, p + t) - v)
   };
 }
 function ni(e, n, o) {
@@ -1822,8 +1822,8 @@ function Kr(e, n, o, i) {
 }
 function ri(e) {
   let n = null, o = null, i = 0;
-  function a(c, d, u) {
-    o = { x: c, y: d, t: u }, i = u;
+  function a(c, p, u) {
+    o = { x: c, y: p, t: u }, i = u;
   }
   function t(c) {
     return c === n ? !1 : (n = c, e(), !0);
@@ -1832,20 +1832,20 @@ function ri(e) {
     getSource: () => n,
     setSource: t,
     stampDown: a,
-    stampMove(c, d, u) {
-      const g = o;
-      if (!g)
-        return a(c, d, u), [];
-      const m = u - g.t;
+    stampMove(c, p, u) {
+      const v = o;
+      if (!v)
+        return a(c, p, u), [];
+      const m = u - v.t;
       if (m <= 0)
-        return o = { x: c, y: d, t: g.t }, [];
+        return o = { x: c, y: p, t: v.t }, [];
       if (m > Ja)
-        return a(c, d, u), [{ x: c, y: d }];
-      o = { x: c, y: d, t: u };
+        return a(c, p, u), [{ x: c, y: p }];
+      o = { x: c, y: p, t: u };
       const f = [];
       for (let y = i + dr; y <= u; y += dr) {
-        const T = (y - g.t) / m;
-        f.push({ x: g.x + (c - g.x) * T, y: g.y + (d - g.y) * T }), i = y;
+        const T = (y - v.t) / m;
+        f.push({ x: v.x + (c - v.x) * T, y: v.y + (p - v.y) * T }), i = y;
       }
       return f;
     }
@@ -2007,19 +2007,19 @@ function di(e, n, o) {
   );
 }
 function pi(e, n) {
-  const o = e.samples.length, i = We("stsd", 0, 0, P(1), di(e.width, e.height, e.avccDescription)), a = We("stts", 0, 0, P(1), P(o), P(1)), t = We("stsc", 0, 0, P(1), P(1), P(o), P(1)), c = We("stsz", 0, 0, P(0), P(o), e.samples.flatMap((m) => P(m.data.length))), d = We("stco", 0, 0, P(1), P(n)), u = [];
+  const o = e.samples.length, i = We("stsd", 0, 0, P(1), di(e.width, e.height, e.avccDescription)), a = We("stts", 0, 0, P(1), P(o), P(1)), t = We("stsc", 0, 0, P(1), P(1), P(o), P(1)), c = We("stsz", 0, 0, P(0), P(o), e.samples.flatMap((m) => P(m.data.length))), p = We("stco", 0, 0, P(1), P(n)), u = [];
   e.samples.forEach((m, f) => {
     m.isKey && u.push(...P(f + 1));
   });
-  const g = We("stss", 0, 0, P(u.length / 4), u);
-  return lt("stbl", i, a, t, c, d, g);
+  const v = We("stss", 0, 0, P(u.length / 4), u);
+  return lt("stbl", i, a, t, c, p, v);
 }
 function mi(e, n, o, i) {
   const a = lt("minf", ui(), fi(), pi(e, n)), t = lt("mdia", si(o, i), ci(), a), c = lt("trak", li(i, e.width, e.height), t);
   return lt("moov", ii(o, i), c);
 }
 function hi(e) {
-  const n = e.fps, o = e.samples.length, i = ai(), a = i.length + 8, t = lt("mdat", ko(e.samples.map((d) => d.data))), c = mi(e, a, n, o);
+  const n = e.fps, o = e.samples.length, i = ai(), a = i.length + 8, t = lt("mdat", ko(e.samples.map((p) => p.data))), c = mi(e, a, n, o);
   return ko([i, t, c]);
 }
 const jr = 51, pr = 30, ki = 6, Go = 6, gi = 6, vi = 12, bi = 1, mr = 2, mo = (e, n) => Math.max(n, Math.min(jr, e));
@@ -2029,7 +2029,7 @@ function wi(e) {
 function _i(e) {
   let n = mo(e.initialQp ?? e.qpFloor, e.qpFloor);
   const o = e.loopClose, i = mo(n - (o?.keyframeQpOffset ?? 0), e.qpFloor), a = Math.min(e.totalFrames - 1, o?.frames ?? 0), t = e.totalFrames - a;
-  let c = !1, d = 0, u = 0, g = 0, m = 0;
+  let c = !1, p = 0, u = 0, v = 0, m = 0;
   const f = [];
   function y(k) {
     return k === 0 ? i : k < t ? n : Math.round(n + (i - n) * ((k - t + 1) / a));
@@ -2042,16 +2042,16 @@ function _i(e) {
   }
   return {
     onChunk(k) {
-      if (d += k, u++, (!o || u > 1) && (f.push(k), f.length > pr && f.shift()), g++, g < ki) return;
-      g = 0;
+      if (p += k, u++, (!o || u > 1) && (f.push(k), f.length > pr && f.shift()), v++, v < ki) return;
+      v = 0;
       const b = Math.max(1, e.totalFrames - u), z = f.reduce((h, W) => h + W, 0) / f.length;
-      c = d + z * b > e.hardCapBytes;
+      c = p + z * b > e.hardCapBytes;
       let I;
-      const Z = e.softCapBytes - d - T(z);
+      const Z = e.softCapBytes - p - T(z);
       if (Z > 0)
         I = Z / b;
       else {
-        const h = e.hardCapBytes - d;
+        const h = e.hardCapBytes - p;
         if (h > 0)
           I = h / b;
         else {
@@ -2088,8 +2088,8 @@ function Ri(e) {
 let gr = null;
 function vr(e, n, o) {
   const i = new OffscreenCanvas(e, n), a = i.getContext("2d"), t = a.createImageData(e, n), c = t.data;
-  for (let d = 0; d < c.length; d += 4)
-    c[d] = Math.random() * 256 | 0, c[d + 1] = Math.random() * 256 | 0, c[d + 2] = Math.random() * 256 | 0, c[d + 3] = 255;
+  for (let p = 0; p < c.length; p += 4)
+    c[p] = Math.random() * 256 | 0, c[p + 1] = Math.random() * 256 | 0, c[p + 2] = Math.random() * 256 | 0, c[p + 3] = 255;
   return a.putImageData(t, 0, 0), new VideoFrame(i, { timestamp: o });
 }
 function Mi() {
@@ -2182,20 +2182,20 @@ function na(e, n, o, i) {
     ), e.readPixels(0, 0, a, t, e.RGBA, e.UNSIGNED_BYTE, c), e.bindFramebuffer(e.FRAMEBUFFER, null), e.deleteFramebuffer(y);
     for (let T = 3; T < c.length; T += 4) c[T] = 255;
   }
-  const d = document.createElement("canvas");
-  d.width = a, d.height = t;
-  const u = d.getContext("2d");
+  const p = document.createElement("canvas");
+  p.width = a, p.height = t;
+  const u = p.getContext("2d");
   if (!u) return null;
-  const g = u.createImageData(a, t);
+  const v = u.createImageData(a, t);
   for (let y = 0; y < t; y++) {
     const T = y * a * 4, k = (t - 1 - y) * a * 4;
-    g.data.set(c.subarray(T, T + a * 4), k);
+    v.data.set(c.subarray(T, T + a * 4), k);
   }
-  if (u.putImageData(g, 0, 0), a === n.width && t === n.height) return d;
+  if (u.putImageData(v, 0, 0), a === n.width && t === n.height) return p;
   const m = document.createElement("canvas");
   m.width = n.width, m.height = n.height;
   const f = m.getContext("2d");
-  return f ? (f.imageSmoothingEnabled = !1, f.drawImage(d, 0, 0, m.width, m.height), m) : null;
+  return f ? (f.imageSmoothingEnabled = !1, f.drawImage(p, 0, 0, m.width, m.height), m) : null;
 }
 function Di(e, n, o, i, a) {
   const t = na(e, n, o, i);
@@ -2208,12 +2208,12 @@ function Di(e, n, o, i, a) {
       console.error("Failed to create screenshot blob");
       return;
     }
-    const d = URL.createObjectURL(c), u = document.createElement("a");
-    u.href = d, u.download = a ? `${ta(a)}.png` : "screenshot.png", u.click(), URL.revokeObjectURL(d);
+    const p = URL.createObjectURL(c), u = document.createElement("a");
+    u.href = p, u.download = a ? `${ta(a)}.png` : "screenshot.png", u.click(), URL.revokeObjectURL(p);
   }, "image/png");
 }
 function Ii(e, n, o, i, a, t) {
-  let c = "idle", d = null, u = null, g = [], m = null, f = 0, y = jo, T = 0, k = null, b = 0, z = 0, I = 0, Z = 0, L = null, B = null, E = 0, J = !1, M = !1, h = null, W = Kn, G = 0;
+  let c = "idle", p = null, u = null, v = [], m = null, f = 0, y = jo, T = 0, k = null, b = 0, z = 0, I = 0, Z = 0, L = null, B = null, E = 0, J = !1, M = !1, h = null, W = Kn, G = 0;
   function ae(X) {
     X !== c && (c = X, o?.(X));
   }
@@ -2235,10 +2235,10 @@ function Ii(e, n, o, i, a, t) {
   function oe() {
     G++;
     try {
-      d?.close();
+      p?.close();
     } catch {
     }
-    d = null, u = null, g = [], m = null, f = 0, E = 0, J = !1, M = !1, h = null, W = Kn, L = null, B = null;
+    p = null, u = null, v = [], m = null, f = 0, E = 0, J = !1, M = !1, h = null, W = Kn, L = null, B = null;
   }
   function q() {
     oe(), ae("idle");
@@ -2254,14 +2254,14 @@ function Ii(e, n, o, i, a, t) {
     }, 1e3);
   }
   async function Ne() {
-    if (!d) {
+    if (!p) {
       q();
       return;
     }
     ae("finishing");
     const X = G;
     try {
-      if (await d.flush(), X !== G) return;
+      if (await p.flush(), X !== G) return;
       if (!m) throw new Error("No avcC description from encoder");
       const F = hi({
         // Record dims, not canvas dims — the composite path pads if they differ.
@@ -2269,7 +2269,7 @@ function Ii(e, n, o, i, a, t) {
         height: z,
         fps: Rt,
         avccDescription: m,
-        samples: g
+        samples: v
       });
       Te(new Blob([F], { type: "video/mp4" }));
     } catch (F) {
@@ -2279,14 +2279,14 @@ function Ii(e, n, o, i, a, t) {
     }
   }
   async function D() {
-    if (!d || !u) {
+    if (!p || !u) {
       q();
       return;
     }
     const X = G;
     try {
-      if (await d.flush(), X !== G) return;
-      d.close(), d = null, W = wi({
+      if (await p.flush(), X !== G) return;
+      p.close(), p = null, W = wi({
         measuredBytes: E,
         probeQp: hr,
         targetBytes: kr * y / (y + Si * T),
@@ -2298,16 +2298,16 @@ function Ii(e, n, o, i, a, t) {
         qpFloor: Kn,
         initialQp: W,
         loopClose: { frames: Ti, keyframeQpOffset: Ei }
-      }), d = new VideoEncoder({
+      }), p = new VideoEncoder({
         output: (F, Y) => {
           !m && Y?.decoderConfig?.description && (m = Fi(Y.decoderConfig.description));
           const j = new Uint8Array(F.byteLength);
-          F.copyTo(j), g.push({ data: j, isKey: F.type === "key" }), h?.onChunk(F.byteLength);
+          F.copyTo(j), v.push({ data: j, isKey: F.type === "key" }), h?.onChunk(F.byteLength);
         },
         error: (F) => {
           console.error("VideoEncoder error (pass B)", F), q();
         }
-      }), d.configure(le(u)), J = !1, M = !1;
+      }), p.configure(le(u)), J = !1, M = !1;
     } catch (F) {
       console.error("Recording pass transition failed", F), q();
     }
@@ -2329,35 +2329,35 @@ function Ii(e, n, o, i, a, t) {
       B.imageSmoothingEnabled = !1, B.fillStyle = "#000", B.fillRect(0, 0, b, z);
     } else
       L = null, B = null;
-    y = Ri(i?.()), T = yi(Qr, y), k = a?.() ?? null, g = [], m = null, f = 0, E = 0, J = !0, M = !1, h = null, W = Kn;
+    y = Ri(i?.()), T = yi(Qr, y), k = a?.() ?? null, v = [], m = null, f = 0, E = 0, J = !0, M = !1, h = null, W = Kn;
     try {
-      d = new VideoEncoder({
+      p = new VideoEncoder({
         output: (Y) => {
           E += Y.byteLength;
         },
         error: (Y) => {
           console.error("VideoEncoder error (pass A)", Y), q();
         }
-      }), d.configure(le(u));
+      }), p.configure(le(u));
     } catch (Y) {
       console.error("Recording unavailable: VideoEncoder setup failed at runtime", Y);
       try {
-        d?.close();
+        p?.close();
       } catch {
       }
-      d = null, u = null, L = null, B = null;
+      p = null, u = null, L = null, B = null;
       return;
     }
     ae("recording");
   }
   function K() {
-    if (c !== "recording" || !d || M) return null;
+    if (c !== "recording" || !p || M) return null;
     const X = Vo(f, y, T);
     return X.action === "done" ? null : X;
   }
   function _() {
     const X = K();
-    if (!X || !d) return;
+    if (!X || !p) return;
     if (X.action === "skip") {
       f++;
       return;
@@ -2372,7 +2372,7 @@ function Ii(e, n, o, i, a, t) {
       Z
     ), ie = L);
     const se = new VideoFrame(ie, { timestamp: Y, duration: j });
-    d.encode(se, {
+    p.encode(se, {
       keyFrame: F === 0,
       avc: { quantizer: J ? hr : h?.nextQp(F) ?? W }
     }), se.close(), f++, J ? f >= y && (M = !0, D()) : Vo(f, y, T).action === "done" && Ne();
@@ -2383,7 +2383,7 @@ function Ii(e, n, o, i, a, t) {
   return {
     isRecording: () => c !== "idle",
     getStatus: () => c,
-    isBackpressured: () => c === "recording" && !!d && d.encodeQueueSize > Ci,
+    isBackpressured: () => c === "recording" && !!p && p.encodeQueueSize > Ci,
     start: () => {
       U();
     },
@@ -2479,13 +2479,13 @@ async function Oi(e, n) {
   (e.length < 8 || oa.some((y, T) => e[T] !== y)) && Le("bad signature");
   let o = 0, i = 0, a = !1, t = !1;
   const c = [];
-  let d = 8;
-  for (; d < e.length && !t; ) {
-    d + 12 > e.length && Le("truncated chunk");
-    const y = uo(e, d);
-    d + 12 + y > e.length && Le("truncated chunk");
-    const T = e.subarray(d + 4, d + 8 + y), k = String.fromCharCode(T[0], T[1], T[2], T[3]);
-    ra(T) !== uo(e, d + 8 + y) && Le(`bad CRC on ${k}`);
+  let p = 8;
+  for (; p < e.length && !t; ) {
+    p + 12 > e.length && Le("truncated chunk");
+    const y = uo(e, p);
+    p + 12 + y > e.length && Le("truncated chunk");
+    const T = e.subarray(p + 4, p + 8 + y), k = String.fromCharCode(T[0], T[1], T[2], T[3]);
+    ra(T) !== uo(e, p + 8 + y) && Le(`bad CRC on ${k}`);
     const b = T.subarray(4);
     if (a)
       k === "IDAT" ? c.push(b) : k === "IEND" && (t = !0);
@@ -2494,11 +2494,11 @@ async function Oi(e, n) {
         throw new ia(o, i, n);
       a = !0;
     }
-    d += 12 + y;
+    p += 12 + y;
   }
   a || Le("missing IHDR"), c.length || Le("missing IDAT");
-  const u = o * pn, g = i * (u + 1), m = await zi(c, g);
-  m.length !== g && Le("image data has the wrong length");
+  const u = o * pn, v = i * (u + 1), m = await zi(c, v);
+  m.length !== v && Le("image data has the wrong length");
   const f = new Uint8Array(i * u);
   for (let y = 0; y < i; y++) {
     const T = m[y * (u + 1)], k = y * (u + 1) + 1, b = y * u;
@@ -2554,20 +2554,20 @@ function Po(e, n, o, i, a) {
     [e.UNPACK_FLIP_Y_WEBGL, !1],
     [e.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !1],
     [e.UNPACK_COLORSPACE_CONVERSION_WEBGL, e.NONE]
-  ], c = t.map(([d]) => e.getParameter(d));
+  ], c = t.map(([p]) => e.getParameter(p));
   e.bindTexture(e.TEXTURE_2D, n);
-  for (const [d, u] of t) e.pixelStorei(d, u);
-  e.texSubImage2D(e.TEXTURE_2D, 0, 0, 0, o, i, e.RGBA, e.UNSIGNED_BYTE, a), t.forEach(([d, u], g) => {
-    c[g] !== u && e.pixelStorei(d, c[g]);
+  for (const [p, u] of t) e.pixelStorei(p, u);
+  e.texSubImage2D(e.TEXTURE_2D, 0, 0, 0, o, i, e.RGBA, e.UNSIGNED_BYTE, a), t.forEach(([p, u], v) => {
+    c[v] !== u && e.pixelStorei(p, c[v]);
   }), e.bindTexture(e.TEXTURE_2D, null);
 }
 async function Ni(e) {
-  const { gl: n } = e, o = e.getSeed(), i = e.getFrame(), { width: a, height: t } = e.getSimSize(), c = Pn(Fo(n, e.getPaint().fbo, a, t), a, t), d = Pn(Fo(n, e.getMovement().fbo, a, t), a, t), u = Pn(Fo(n, e.getFeedback().fbo, a, t), a, t), [g, m, f] = await Promise.all([
+  const { gl: n } = e, o = e.getSeed(), i = e.getFrame(), { width: a, height: t } = e.getSimSize(), c = Pn(Fo(n, e.getPaint().fbo, a, t), a, t), p = Pn(Fo(n, e.getMovement().fbo, a, t), a, t), u = Pn(Fo(n, e.getFeedback().fbo, a, t), a, t), [v, m, f] = await Promise.all([
     Lo(c, a, t),
-    Lo(d, a, t),
+    Lo(p, a, t),
     Lo(u, a, t)
   ]);
-  return { seed: o, simWidth: a, simHeight: t, frame: i, paint: g, movement: m, state: f };
+  return { seed: o, simWidth: a, simHeight: t, frame: i, paint: v, movement: m, state: f };
 }
 async function Hi(e, n) {
   const { frame: o } = n;
@@ -2578,35 +2578,35 @@ async function Hi(e, n) {
     } catch (k) {
       throw k instanceof ia && fo(`${T} PNG is ${k.width}x${k.height}, seed "${n.seed}" needs ${i}x${a}`), k;
     }
-  }, c = await t("paint"), d = await t("movement"), u = await t("state");
+  }, c = await t("paint"), p = await t("movement"), u = await t("state");
   e.isRecording() && fo("cannot restore while recording");
-  const g = Pn(c.data, i, a), m = Pn(d.data, i, a), f = Pn(u.data, i, a), { gl: y } = e;
-  e.setSeed(n.seed), Po(y, e.getPaint().texture, i, a, g), Po(y, e.getMovement().texture, i, a, m), Po(y, e.getFeedback().texture, i, a, f), e.setFrame(o), e.present();
+  const v = Pn(c.data, i, a), m = Pn(p.data, i, a), f = Pn(u.data, i, a), { gl: y } = e;
+  e.setSeed(n.seed), Po(y, e.getPaint().texture, i, a, v), Po(y, e.getMovement().texture, i, a, m), Po(y, e.getFeedback().texture, i, a, f), e.setFrame(o), e.present();
 }
 function Xi(e, n, o) {
   return `${n ? `${e}_${n}` : e}_f${o}`;
 }
 function Gi(e, n, o, i, a = !1) {
-  const t = o.getBoundingClientRect(), { width: c, height: d } = i;
+  const t = o.getBoundingClientRect(), { width: c, height: p } = i;
   return a ? {
     x: c * ((n - t.top) / t.height),
-    y: d * ((e - t.left) / t.width)
+    y: p * ((e - t.left) / t.width)
   } : {
     x: (e - t.left) * (c / t.width),
-    y: d - (n - t.top) * (d / t.height)
+    y: p - (n - t.top) * (p / t.height)
   };
 }
 const la = 4;
 function Vi(e, n, o, i, a = !1) {
   if (Math.hypot(n.x - e.x, n.y - e.y) < la) return null;
   a && (n = Wi(e, n));
-  const t = n.x - e.x, c = n.y - e.y, d = Math.hypot(t, c), u = (b) => Math.min(Math.max(b, 0), o), g = (b) => Math.min(Math.max(b, 0), i), m = {
+  const t = n.x - e.x, c = n.y - e.y, p = Math.hypot(t, c), u = (b) => Math.min(Math.max(b, 0), o), v = (b) => Math.min(Math.max(b, 0), i), m = {
     x0: Math.min(e.x, n.x),
     y0: Math.min(e.y, n.y),
     x1: Math.max(e.x, n.x),
     y1: Math.max(e.y, n.y)
-  }, f = u(m.x0), y = u(m.x1), T = g(m.y0), k = g(m.y1);
-  return y - f < 1 || k - T < 1 ? null : { x0: f, y0: T, x1: y, y1: k, flowDir: [t / d, c / d], unclamped: m };
+  }, f = u(m.x0), y = u(m.x1), T = v(m.y0), k = v(m.y1);
+  return y - f < 1 || k - T < 1 ? null : { x0: f, y0: T, x1: y, y1: k, flowDir: [t / p, c / p], unclamped: m };
 }
 function Wi(e, n) {
   const o = n.x - e.x, i = n.y - e.y, a = Math.max(Math.abs(o), Math.abs(i));
@@ -2633,7 +2633,7 @@ function $i() {
 }
 function Ki(e, n) {
   const { gl: o } = e, i = [], a = [], t = [];
-  let c = null, d = 0, u = 0, g = !1;
+  let c = null, p = 0, u = 0, v = !1;
   const m = () => n;
   function f() {
     let L = !1;
@@ -2648,9 +2648,9 @@ function Ki(e, n) {
     const L = t.pop();
     if (L) return L;
     const { width: B, height: E } = e.getSimSize();
-    d = B, u = E;
+    p = B, u = E;
     const J = { paint: Qn(o, B, E), movement: Qn(o, B, E) };
-    return o.bindFramebuffer(o.FRAMEBUFFER, null), o.bindTexture(o.TEXTURE_2D, null), f() ? (t.push(J), k(), g = !0, e.onOutOfMemory(), null) : J;
+    return o.bindFramebuffer(o.FRAMEBUFFER, null), o.bindTexture(o.TEXTURE_2D, null), f() ? (t.push(J), k(), v = !0, e.onOutOfMemory(), null) : J;
   }
   function T() {
     for (const L of t.splice(0))
@@ -2661,7 +2661,7 @@ function Ki(e, n) {
     t.push(...i.splice(0), ...a.splice(0)), T();
   }
   function b(L, B) {
-    o.bindFramebuffer(o.READ_FRAMEBUFFER, L), o.bindFramebuffer(o.DRAW_FRAMEBUFFER, B), o.blitFramebuffer(0, 0, d, u, 0, 0, d, u, o.COLOR_BUFFER_BIT, o.NEAREST);
+    o.bindFramebuffer(o.READ_FRAMEBUFFER, L), o.bindFramebuffer(o.DRAW_FRAMEBUFFER, B), o.blitFramebuffer(0, 0, p, u, 0, 0, p, u, o.COLOR_BUFFER_BIT, o.NEAREST);
   }
   function z(L) {
     b(e.getPaintFbo(), L.paint.fbo), b(e.getMovementFbo(), L.movement.fbo), o.bindFramebuffer(o.FRAMEBUFFER, null);
@@ -2678,7 +2678,7 @@ function Ki(e, n) {
   }
   return {
     beforeWrite() {
-      c || g || (c = y(), c && z(c));
+      c || v || (c = y(), c && z(c));
     },
     commit() {
       if (!c) return !1;
@@ -2697,9 +2697,9 @@ function Ki(e, n) {
     limit: m,
     release: k,
     clear() {
-      g = !1, t.push(...i.splice(0), ...a.splice(0)), c && t.push(c), c = null;
+      v = !1, t.push(...i.splice(0), ...a.splice(0)), c && t.push(c), c = null;
       const { width: L, height: B } = e.getSimSize();
-      (L !== d || B !== u) && T();
+      (L !== p || B !== u) && T();
     },
     destroy() {
       this.clear(), T();
@@ -2719,8 +2719,8 @@ function sl(e, n) {
   const o = new Uint8Array(n * n * 4), i = Math.round($r(e)[0] * 255);
   for (let a = 0; a < n; a++) {
     const t = n - 1 - a, c = e === "solidCycle" ? Math.floor(t / n * 65535 + 0.5) : 0;
-    for (let d = 0; d < n; d++) {
-      const u = (a * n + d) * 4;
+    for (let p = 0; p < n; p++) {
+      const u = (a * n + p) * 4;
       o[u] = i, o[u + 1] = c >> 8, o[u + 2] = c & 255, o[u + 3] = 255;
     }
   }
@@ -2751,12 +2751,12 @@ function Fs(e) {
     depth: !1
   });
   if (!a) throw new Error("WebGL2 not supported");
-  const t = a, c = [t.COLOR_ATTACHMENT0], d = [t.COLOR];
+  const t = a, c = [t.COLOR_ATTACHMENT0], p = [t.COLOR];
   let u = !1;
-  const g = (l) => {
+  const v = (l) => {
     l.preventDefault(), u = !0, Qt = !1, cancelAnimationFrame(xt), Re.clear(), rt.emit(), e.onContextLost?.();
   };
-  n.addEventListener("webglcontextlost", g);
+  n.addEventListener("webglcontextlost", v);
   let m = e.seed ?? Vr(), f = No(m), y = f.canvasScale, T = e.disableWarpFx ?? !0;
   const k = () => 1440 * y, b = () => 1080 * y, z = () => ({ width: k(), height: b() }), I = () => n.width, Z = () => n.height, L = () => ({ width: I(), height: Z() }), B = () => wa(y, !T);
   n.width = k() * B(), n.height = b() * B(), t.viewport(0, 0, k(), b()), n.style.imageRendering = "-moz-crisp-edges", n.style.imageRendering = "pixelated", n.style.touchAction = "none", n.style.display = "block";
@@ -3125,7 +3125,7 @@ function Fs(e) {
     t.disable(t.BLEND), t.viewport(0, 0, I(), Z());
   }
   function So(l) {
-    t.bindFramebuffer(t.FRAMEBUFFER, null), t.invalidateFramebuffer(t.FRAMEBUFFER, d), t.viewport(0, 0, I(), Z()), t.useProgram(ae), mt && (t.uniform1f(oe.crtEnabled, T ? 0 : 1), t.uniform1f(oe.bloomEnabled, q ? 1 : 0), t.uniform1f(oe.bloomIntensity, Ne * f.globalBloomMult), t.uniform1f(oe.bloomEdgeFade, K), mt = !1), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, l), q && be.length > 0 && (t.activeTexture(t.TEXTURE2), t.bindTexture(t.TEXTURE_2D, be[0].texture)), t.uniform1f(oe.viewZoom, O), t.uniform2f(oe.viewCenter, Q, V), at(le), t.drawArrays(t.TRIANGLE_STRIP, 0, 4);
+    t.bindFramebuffer(t.FRAMEBUFFER, null), t.invalidateFramebuffer(t.FRAMEBUFFER, p), t.viewport(0, 0, I(), Z()), t.useProgram(ae), mt && (t.uniform1f(oe.crtEnabled, T ? 0 : 1), t.uniform1f(oe.bloomEnabled, q ? 1 : 0), t.uniform1f(oe.bloomIntensity, Ne * f.globalBloomMult), t.uniform1f(oe.bloomEdgeFade, K), mt = !1), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, l), q && be.length > 0 && (t.activeTexture(t.TEXTURE2), t.bindTexture(t.TEXTURE_2D, be[0].texture)), t.uniform1f(oe.viewZoom, O), t.uniform2f(oe.viewCenter, Q, V), at(le), t.drawArrays(t.TRIANGLE_STRIP, 0, 4);
   }
   function Sn(l, x) {
     return l?.action !== "blend" || !_t || !wt ? Ie.texture : (Wn(et[bt].texture, wt.fbo, x), t.bindFramebuffer(t.FRAMEBUFFER, _t.fbo), t.invalidateFramebuffer(t.FRAMEBUFFER, c), t.viewport(0, 0, k(), b()), t.disable(t.BLEND), t.useProgram(ze), t.uniform1f(qe.weight, l.weight), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, Ie.texture), t.activeTexture(t.TEXTURE3), t.bindTexture(t.TEXTURE_2D, wt.texture), at(Jn), t.drawArrays(t.TRIANGLE_STRIP, 0, 4), _t.texture);
@@ -3141,26 +3141,26 @@ function Fs(e) {
   function Yn(l, x) {
     if (ge.isRecording() || u) return null;
     if (l.length === 0) return [];
-    const w = Math.min(k(), b(), Math.max(1, Math.round(x) || 1)), A = t.getParameter(t.FRAMEBUFFER_BINDING), H = t.getParameter(t.VIEWPORT), ne = t.getParameter(t.ACTIVE_TEXTURE), r = t.getParameter(t.CURRENT_PROGRAM), s = Math.floor((k() - w) / 2), p = Math.floor((b() - w) / 2);
+    const w = Math.min(k(), b(), Math.max(1, Math.round(x) || 1)), A = t.getParameter(t.FRAMEBUFFER_BINDING), H = t.getParameter(t.VIEWPORT), ne = t.getParameter(t.ACTIVE_TEXTURE), r = t.getParameter(t.CURRENT_PROGRAM), s = Math.floor((k() - w) / 2), d = Math.floor((b() - w) / 2);
     t.activeTexture(t.TEXTURE0);
-    const v = Wo(t, 1, 1), S = Wo(t, k(), b()), C = vt(t, s + w, p + w), N = l.length * w, re = vt(t, N, w), ee = new Uint8Array(N * w * 4), Me = [];
+    const g = Wo(t, 1, 1), R = Wo(t, k(), b()), C = vt(t, s + w, d + w), N = l.length * w, re = vt(t, N, w), ee = new Uint8Array(N * w * 4), Me = [];
     try {
       t.useProgram(h), an(), t.useProgram(E), Vn(), pt = !1, t.uniform1f(M.staticLoopPhase, 0), t.uniform1f(M.steppedHuePhase, 0), t.uniform1f(M.globalFreeze, 0), t.uniform1f(M.noiseFreeze, 0), t.enable(t.SCISSOR_TEST);
       for (let me = 0; me < l.length; me++)
-        t.activeTexture(t.TEXTURE4), t.bindTexture(t.TEXTURE_2D, S), t.texSubImage2D(t.TEXTURE_2D, 0, s, p, w, w, t.RGBA, t.UNSIGNED_BYTE, sl(l[me], w)), t.activeTexture(t.TEXTURE1), t.bindTexture(t.TEXTURE_2D, v), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, v), t.bindFramebuffer(t.FRAMEBUFFER, C.fbo), t.viewport(0, 0, k(), b()), t.scissor(s, p, w, w), t.useProgram(E), at(J), t.drawArrays(t.TRIANGLE_STRIP, 0, 4), t.bindFramebuffer(t.FRAMEBUFFER, re.fbo), t.viewport(me * w - s, -p, s + w, p + w), t.scissor(me * w, 0, w, w), t.useProgram(h), t.bindTexture(t.TEXTURE_2D, C.texture), t.uniform1f(G.cycleHue, 0), t.uniform1f(G.cycleHueSmooth, 0), at(W), t.drawArrays(t.TRIANGLE_STRIP, 0, 4);
+        t.activeTexture(t.TEXTURE4), t.bindTexture(t.TEXTURE_2D, R), t.texSubImage2D(t.TEXTURE_2D, 0, s, d, w, w, t.RGBA, t.UNSIGNED_BYTE, sl(l[me], w)), t.activeTexture(t.TEXTURE1), t.bindTexture(t.TEXTURE_2D, g), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, g), t.bindFramebuffer(t.FRAMEBUFFER, C.fbo), t.viewport(0, 0, k(), b()), t.scissor(s, d, w, w), t.useProgram(E), at(J), t.drawArrays(t.TRIANGLE_STRIP, 0, 4), t.bindFramebuffer(t.FRAMEBUFFER, re.fbo), t.viewport(me * w - s, -d, s + w, d + w), t.scissor(me * w, 0, w, w), t.useProgram(h), t.bindTexture(t.TEXTURE_2D, C.texture), t.uniform1f(G.cycleHue, 0), t.uniform1f(G.cycleHueSmooth, 0), at(W), t.drawArrays(t.TRIANGLE_STRIP, 0, 4);
       t.readPixels(0, 0, N, w, t.RGBA, t.UNSIGNED_BYTE, ee);
       const ke = w * 4;
       for (let me = 0; me < l.length; me++) {
-        const fe = new Uint8ClampedArray(w * ke);
+        const de = new Uint8ClampedArray(w * ke);
         for (let Je = 0; Je < w; Je++) {
           const rr = (Je * N + me * w) * 4;
-          fe.set(ee.subarray(rr, rr + ke), (w - 1 - Je) * ke);
+          de.set(ee.subarray(rr, rr + ke), (w - 1 - Je) * ke);
         }
-        Me.push({ mode: l[me], width: w, height: w, data: fe });
+        Me.push({ mode: l[me], width: w, height: w, data: de });
       }
     } finally {
       t.disable(t.SCISSOR_TEST);
-      for (const ke of [v, S, C.texture, re.texture]) t.deleteTexture(ke);
+      for (const ke of [g, R, C.texture, re.texture]) t.deleteTexture(ke);
       t.deleteFramebuffer(C.fbo), t.deleteFramebuffer(re.fbo), t.bindFramebuffer(t.FRAMEBUFFER, A), t.viewport(H[0], H[1], H[2], H[3]), t.useProgram(r), t.activeTexture(ne);
     }
     return Me;
@@ -3174,14 +3174,14 @@ function Fs(e) {
     t.uniform1f(M.brushFrameCount, r), t.uniform1f(M.brushTime, r / Oe);
     const s = oo(ne, br);
     t.uniform1f(M.brushBlockTime, Math.floor(r * s / ne)), t.uniform1f(M.globalFreeze, xe() ? 1 : 0), t.uniform1f(M.noiseFreeze, gn ? 1 : 0);
-    const p = rn(w);
+    const d = rn(w);
     if (t.activeTexture(t.TEXTURE1), t.bindTexture(t.TEXTURE_2D, te.getMovementTexture()), t.activeTexture(t.TEXTURE4), t.bindTexture(t.TEXTURE_2D, te.getPaintTexture()), t.activeTexture(t.TEXTURE5), t.bindTexture(t.TEXTURE_2D, Ie.texture), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, ct[ut]), at(J), t.drawArrays(t.TRIANGLE_STRIP, 0, 4), x?.action === "blend" && et.length) {
-      const S = bt ^ 1;
-      t.bindFramebuffer(t.FRAMEBUFFER, et[S].fbo), t.invalidateFramebuffer(t.FRAMEBUFFER, c), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, et[bt].texture), t.drawArrays(t.TRIANGLE_STRIP, 0, 4), bt = S;
+      const R = bt ^ 1;
+      t.bindFramebuffer(t.FRAMEBUFFER, et[R].fbo), t.invalidateFramebuffer(t.FRAMEBUFFER, c), t.activeTexture(t.TEXTURE0), t.bindTexture(t.TEXTURE_2D, et[bt].texture), t.drawArrays(t.TRIANGLE_STRIP, 0, 4), bt = R;
     }
-    Rn(l, p, x), $ && ($ = !1, qn()), ut = l, ge.tick();
-    const v = ge.getCountdown();
-    (v?.seconds !== gt?.seconds || v?.pulse !== gt?.pulse) && (gt = v, En.emit());
+    Rn(l, d, x), $ && ($ = !1, qn()), ut = l, ge.tick();
+    const g = ge.getCountdown();
+    (g?.seconds !== gt?.seconds || g?.pulse !== gt?.pulse) && (gt = g, En.emit());
   }
   function qn() {
     Di(t, n, Ie.texture, z(), X());
@@ -3228,7 +3228,7 @@ function Fs(e) {
       be = [];
       for (let l = 0; l < 2; l++)
         t.deleteTexture(ct[l]), t.deleteFramebuffer($e[l]);
-      t.deleteTexture(Ie.texture), t.deleteFramebuffer(Ie.fbo), t.deleteBuffer(He), t.deleteBuffer(Ct), n.removeEventListener("webglcontextlost", g), zn?.removeEventListener("visibilitychange", yt);
+      t.deleteTexture(Ie.texture), t.deleteFramebuffer(Ie.fbo), t.deleteBuffer(He), t.deleteBuffer(Ct), n.removeEventListener("webglcontextlost", v), zn?.removeEventListener("visibilitychange", yt);
     },
     setSeed(l) {
       ao(l), To(), lo(), Re.clear(), rt.emit(), Eo();
@@ -3292,15 +3292,15 @@ function Fs(e) {
         if (Ut = A, ht = H, r.length === 0) return;
         Re.beforeWrite();
         const s = en();
-        for (const p of r) te.drawAt(p.x, p.y, Ce, Dt, s);
+        for (const d of r) te.drawAt(d.x, d.y, Ce, Dt, s);
         return;
       }
       let ne;
       if (Ce === "flow") {
-        const r = A - Ut, s = H - ht, p = Math.hypot(r, s);
-        if (p < wn) return;
-        const S = je === 0 && zt === 0 ? 1 : Ze;
-        je += (r / p - je) * S, zt += (s / p - zt) * S;
+        const r = A - Ut, s = H - ht, d = Math.hypot(r, s);
+        if (d < wn) return;
+        const R = je === 0 && zt === 0 ? 1 : Ze;
+        je += (r / d - je) * R, zt += (s / d - zt) * R;
         const C = Math.hypot(je, zt) || 1;
         ne = [je / C, zt / C];
       }
@@ -3462,18 +3462,18 @@ function Fs(e) {
         O = H, Q = ne, V = r, St();
       }
       if (!s) throw new Error("[sketch-engine] thumbnail: no 2D context");
-      let p = s;
-      const v = Math.max(s.width, s.height);
-      if (A !== void 0 && v > A) {
-        const S = A / v;
-        p = document.createElement("canvas"), p.width = Math.max(1, Math.round(s.width * S)), p.height = Math.max(1, Math.round(s.height * S));
-        const C = p.getContext("2d");
+      let d = s;
+      const g = Math.max(s.width, s.height);
+      if (A !== void 0 && g > A) {
+        const R = A / g;
+        d = document.createElement("canvas"), d.width = Math.max(1, Math.round(s.width * R)), d.height = Math.max(1, Math.round(s.height * R));
+        const C = d.getContext("2d");
         if (!C) throw new Error("[sketch-engine] thumbnail: no 2D context");
-        C.imageSmoothingQuality = "high", C.drawImage(s, 0, 0, p.width, p.height);
+        C.imageSmoothingQuality = "high", C.drawImage(s, 0, 0, d.width, d.height);
       }
-      return new Promise((S, C) => {
-        p.toBlob((N) => {
-          N ? S(N) : C(new Error("[sketch-engine] thumbnail: encoding failed"));
+      return new Promise((R, C) => {
+        d.toBlob((N) => {
+          N ? R(N) : C(new Error("[sketch-engine] thumbnail: encoding failed"));
         }, x, w);
       });
     },
@@ -3555,17 +3555,17 @@ function fl(e, n, o = document.body) {
   i.className = "sk-brush-ring", i.innerHTML = ul, o.appendChild(i);
   const a = document.createElement("div");
   a.className = "sk-rect-preview", o.appendChild(a);
-  let t = null, c = !1, d = null, u, g = !1, m, f = 0, y = !1, T = !1, k = !1, b = !1;
+  let t = null, c = !1, p = null, u, v = !1, m, f = 0, y = !1, T = !1, k = !1, b = !1;
   function z(_, $, X, F) {
     if (!b) return { x: $, y: X };
     const Y = n.getSimSize(), j = y ? F.width / Y.height : F.width / Y.width, ie = y ? F.height / Y.width : F.height / Y.height, se = $ - _.x, O = X - _.y, Q = Math.max(Math.abs(se) / j, Math.abs(O) / ie);
     return { x: _.x + (se < 0 ? -Q : Q) * j, y: _.y + (O < 0 ? -Q : Q) * ie };
   }
   function I(_, $, X) {
-    d = { x: _, y: $ };
+    p = { x: _, y: $ };
     const F = X ?? e.getBoundingClientRect(), Y = o.getBoundingClientRect();
     i.style.left = _ - Y.left + "px", i.style.top = $ - Y.top + "px";
-    const j = g || T || k;
+    const j = v || T || k;
     i.classList.toggle("sk-view-moving", j);
     const ie = n.getBrushShape(), se = n.usesRectDrag();
     i.classList.toggle("sk-crosshair", se && !j);
@@ -3595,8 +3595,8 @@ function fl(e, n, o = document.body) {
     n.isRectDragging() || Z();
   }
   function B() {
-    if (c && d)
-      I(d.x, d.y);
+    if (c && p)
+      I(p.x, p.y);
     else {
       const _ = e.getBoundingClientRect();
       I(_.left + _.width / 2, _.top + _.height / 2, _), clearTimeout(u), u = setTimeout(Z, 800);
@@ -3619,23 +3619,23 @@ function fl(e, n, o = document.body) {
     $ && I($.x, $.y);
   }
   function W(_) {
-    f = _.touches.length, f === 0 && (g = !1), Z();
+    f = _.touches.length, f === 0 && (v = !1), Z();
   }
   function G() {
-    g = !1, c && d && I(d.x, d.y);
+    v = !1, c && p && I(p.x, p.y);
   }
   const ae = n.onViewChange(() => {
-    const _ = g && c;
-    g = !0, _ || B(), clearTimeout(m), f === 0 && (m = setTimeout(G, cl));
+    const _ = v && c;
+    v = !0, _ || B(), clearTimeout(m), f === 0 && (m = setTimeout(G, cl));
   });
   function le(_) {
-    _ !== T && (T = _, c && d && I(d.x, d.y));
+    _ !== T && (T = _, c && p && I(p.x, p.y));
   }
   function oe(_) {
-    _ !== k && (k = _, c && d && I(d.x, d.y));
+    _ !== k && (k = _, c && p && I(p.x, p.y));
   }
   function q(_) {
-    _ !== b && (b = _, c && d && I(d.x, d.y));
+    _ !== b && (b = _, c && p && I(p.x, p.y));
   }
   function Te(_) {
     le(_.ctrlKey), _.pointerType !== "touch" && I(_.clientX, _.clientY);
@@ -3655,7 +3655,7 @@ function fl(e, n, o = document.body) {
   return e.addEventListener("mousemove", E), e.addEventListener("mouseenter", J), e.addEventListener("mouseleave", L), e.addEventListener("touchmove", M, { passive: !0 }), e.addEventListener("touchstart", h, { passive: !0 }), e.addEventListener("touchend", W), e.addEventListener("touchcancel", W), e.addEventListener("pointermove", Te), e.addEventListener("pointerleave", L), e.addEventListener("pointerdown", Ne), e.addEventListener("pointerup", D), e.addEventListener("pointercancel", D), window.addEventListener("keydown", U), window.addEventListener("keyup", U), window.addEventListener("blur", K), {
     refresh: B,
     setRotated(_) {
-      y = _, c && d && I(d.x, d.y);
+      y = _, c && p && I(p.x, p.y);
     },
     setPanHint: le,
     setPanMode: oe,
@@ -3680,9 +3680,9 @@ function vl(e, n, o = () => !1, i = { active: () => !1, onTap: () => {
 } }, a = () => {
 }) {
   const t = /* @__PURE__ */ new Map();
-  let c = !1, d = null, u = 0, g = null, m = 0, f = null, y = null, T = null, k = null;
+  let c = !1, p = null, u = 0, v = null, m = 0, f = null, y = null, T = null, k = null;
   function b() {
-    k && (clearTimeout(k.timer), e.handlePointerDown(k.start.x, k.start.y, k.start.t), k.last && e.handlePointerMove(k.last.x, k.last.y, k.last.t), g = k.id, m = performance.now(), k = null);
+    k && (clearTimeout(k.timer), e.handlePointerDown(k.start.x, k.start.y, k.start.t), k.last && e.handlePointerMove(k.last.x, k.last.y, k.last.t), v = k.id, m = performance.now(), k = null);
   }
   function z() {
     k && clearTimeout(k.timer), k = null;
@@ -3692,7 +3692,7 @@ function vl(e, n, o = () => !1, i = { active: () => !1, onTap: () => {
     return { mid: { x: (W.x + G.x) / 2, y: (W.y + G.y) / 2 }, dist: Math.hypot(W.x - G.x, W.y - G.y) };
   }
   function Z() {
-    ({ mid: d, dist: u } = I());
+    ({ mid: p, dist: u } = I());
   }
   function L(h) {
     T = { id: h.pointerId, prev: { x: h.clientX, y: h.clientY } };
@@ -3703,15 +3703,15 @@ function vl(e, n, o = () => !1, i = { active: () => !1, onTap: () => {
     return h === 2 || h === 3 ? h : null;
   }
   function E() {
-    z(), y = null, T = null, g !== null && (performance.now() - m <= hl ? e.handlePointerCancel({ revert: !0 }) : e.handlePointerCancel(), g = null), c = !0, Z();
+    z(), y = null, T = null, v !== null && (performance.now() - m <= hl ? e.handlePointerCancel({ revert: !0 }) : e.handlePointerCancel(), v = null), c = !0, Z();
   }
   function J() {
-    z(), g !== null && e.handlePointerCancel(), g = null, t.clear(), c = !1, d = null, u = 0, T = null, y = null, f = null;
+    z(), v !== null && e.handlePointerCancel(), v = null, t.clear(), c = !1, p = null, u = 0, T = null, y = null, f = null;
   }
   function M(h, W) {
-    if (t.delete(h.pointerId), f && W && (f.spoiled = !0), T && T.id === h.pointerId && (T = null), y === h.pointerId && (y = null, W || i.onTap()), k && k.id === h.pointerId && (W ? z() : b()), g === h.pointerId && (W ? e.handlePointerCancel() : e.handlePointerUp(), g = null), c)
+    if (t.delete(h.pointerId), f && W && (f.spoiled = !0), T && T.id === h.pointerId && (T = null), y === h.pointerId && (y = null, W || i.onTap()), k && k.id === h.pointerId && (W ? z() : b()), v === h.pointerId && (W ? e.handlePointerCancel() : e.handlePointerUp(), v = null), c)
       if (t.size === 0) {
-        c = !1, d = null;
+        c = !1, p = null;
         const G = B();
         G && a(G);
       } else t.size >= 2 && Z();
@@ -3736,7 +3736,7 @@ function vl(e, n, o = () => !1, i = { active: () => !1, onTap: () => {
         return;
       }
       const G = n(h.clientX, h.clientY);
-      h.pointerType === "touch" ? k = { id: h.pointerId, start: { ...G, t: h.timeStamp }, last: null, timer: setTimeout(b, ml) } : (g = h.pointerId, m = performance.now(), e.handlePointerDown(G.x, G.y, h.timeStamp));
+      h.pointerType === "touch" ? k = { id: h.pointerId, start: { ...G, t: h.timeStamp }, last: null, timer: setTimeout(b, ml) } : (v = h.pointerId, m = performance.now(), e.handlePointerDown(G.x, G.y, h.timeStamp));
     },
     move(h) {
       const W = t.get(h.pointerId);
@@ -3752,18 +3752,18 @@ function vl(e, n, o = () => !1, i = { active: () => !1, onTap: () => {
         return;
       }
       if (c) {
-        if (t.size < 2 || !d) return;
-        const { mid: le, dist: oe } = I(), q = n(d.x, d.y), Te = n(le.x, le.y);
-        e.panView(q.x, q.y, Te.x, Te.y), u > 0 && oe > 0 && e.zoomView(oe / u, Te.x, Te.y), d = le, u = oe;
+        if (t.size < 2 || !p) return;
+        const { mid: le, dist: oe } = I(), q = n(p.x, p.y), Te = n(le.x, le.y);
+        e.panView(q.x, q.y, Te.x, Te.y), u > 0 && oe > 0 && e.zoomView(oe / u, Te.x, Te.y), p = le, u = oe;
         return;
       }
       if (k && k.id === h.pointerId) {
         k.last = { ...n(h.clientX, h.clientY), t: h.timeStamp };
         return;
       }
-      if (g !== h.pointerId && y !== h.pointerId) return;
+      if (v !== h.pointerId && y !== h.pointerId) return;
       if (h.ctrlKey || o()) {
-        g === h.pointerId && e.handlePointerCancel(), g = null, y = null, L(h);
+        v === h.pointerId && e.handlePointerCancel(), v = null, y = null, L(h);
         return;
       }
       if (y === h.pointerId) return;
@@ -4732,17 +4732,17 @@ const Gl = {
   ]
 };
 function $l(e, n) {
-  const o = Array.from({ length: 16 }, () => Array(16).fill(".")), i = ql[e], a = { rows: Cr, x: 16 - Cr[0].length, y: 0 }, t = { rows: i, x: 0, y: 16 - i.length }, [c, d] = n ? [t, a] : [a, t], u = (g, m) => g.rows.forEach((f, y) => [...f].forEach((T, k) => {
-    T !== "." && m(g.x + k, g.y + y, T);
+  const o = Array.from({ length: 16 }, () => Array(16).fill(".")), i = ql[e], a = { rows: Cr, x: 16 - Cr[0].length, y: 0 }, t = { rows: i, x: 0, y: 16 - i.length }, [c, p] = n ? [t, a] : [a, t], u = (v, m) => v.rows.forEach((f, y) => [...f].forEach((T, k) => {
+    T !== "." && m(v.x + k, v.y + y, T);
   }));
-  return u(c, (g, m, f) => {
-    o[m][g] = f;
-  }), u(d, (g, m) => {
+  return u(c, (v, m, f) => {
+    o[m][v] = f;
+  }), u(p, (v, m) => {
     for (let f = -1; f <= 1; f++) for (let y = -1; y <= 1; y++)
-      o[m + f]?.[g + y] !== void 0 && (o[m + f][g + y] = ".");
-  }), u(d, (g, m, f) => {
-    o[m][g] = f;
-  }), o.map((g) => g.join(""));
+      o[m + f]?.[v + y] !== void 0 && (o[m + f][v + y] = ".");
+  }), u(p, (v, m, f) => {
+    o[m][v] = f;
+  }), o.map((v) => v.join(""));
 }
 function Kl(e) {
   return Yl.find((n) => tr(e, n)) ?? "circle";
@@ -4822,13 +4822,13 @@ function wo(e, n) {
   const o = Math.max(...e.map((t) => t.length)), i = e.length;
   let a = "";
   return e.forEach((t, c) => {
-    let d = 0;
-    for (; d < t.length; ) {
-      const u = t[d];
-      let g = d + 1;
-      for (; g < t.length && t[g] === u; ) g++;
+    let p = 0;
+    for (; p < t.length; ) {
+      const u = t[p];
+      let v = p + 1;
+      for (; v < t.length && t[v] === u; ) v++;
       const m = Ol[u];
-      m && (a += `<rect x="${d}" y="${c}" width="${g - d}" height="1" style="fill:var(${m})"/>`), d = g;
+      m && (a += `<rect x="${p}" y="${c}" width="${v - p}" height="1" style="fill:var(${m})"/>`), p = v;
     }
   }), `<svg class="${n}" style="--w:${o};--h:${i}" viewBox="0 0 ${o} ${i}" shape-rendering="crispEdges" aria-hidden="true">${a}</svg>`;
 }
@@ -4857,20 +4857,20 @@ function Ss(e) {
   const n = e;
   return n ? n.tagName === "INPUT" || n.tagName === "TEXTAREA" || n.tagName === "SELECT" || n.isContentEditable === !0 : !1;
 }
-function R(e, n = "", o = {}) {
+function S(e, n = "", o = {}) {
   const i = document.createElement(e);
   n && (i.className = n);
   for (const [a, t] of Object.entries(o)) i.setAttribute(a, t);
   return i;
 }
-function de(e, ...n) {
+function fe(e, ...n) {
   for (const o of n) e.appendChild(o);
 }
 function Ur(e, n) {
-  const o = R("tr"), i = R("td");
+  const o = S("tr"), i = S("td");
   i.textContent = e;
-  const a = R("td");
-  return a.textContent = n, de(o, i, a), o;
+  const a = S("td");
+  return a.textContent = n, fe(o, i, a), o;
 }
 function it(e) {
   return wo(Wl[e], "p95-glyph");
@@ -4919,8 +4919,8 @@ function un(e, n, o) {
 }
 function Ps(e, n, o = {}) {
   Ts();
-  const i = e.getDrawingManager(), a = e.getCanvas(), t = o.mode === "kiosk", c = o.frame === "host", d = window.self !== window.top || window.origin === "null", u = ls();
-  let g = !1;
+  const i = e.getDrawingManager(), a = e.getCanvas(), t = o.mode === "kiosk", c = o.frame === "host", p = window.self !== window.top || window.origin === "null", u = ls();
+  let v = !1;
   const m = ss({
     panMode: !1,
     openDialog: null,
@@ -4931,54 +4931,54 @@ function Ps(e, n, o = {}) {
     openMenu: null,
     recordingSupported: !0,
     ctrlHeld: !1
-  }, ne), f = R("div", "p95-root", c ? { "data-p95-frame": "host" } : {}), y = R("div", "p95-screen"), T = R("div", "p95-window");
+  }, ne), f = S("div", "p95-root", c ? { "data-p95-frame": "host" } : {}), y = S("div", "p95-screen"), T = S("div", "p95-window");
   c ? f.appendChild(T) : (f.appendChild(y), y.appendChild(T));
-  const k = R("div", "p95-titlebar"), b = R("span", "p95-app-icon");
+  const k = S("div", "p95-titlebar"), b = S("span", "p95-app-icon");
   b.innerHTML = it("app");
-  const z = R("div", "p95-title-text"), I = R("div", "p95-title-btns"), Z = R("button", "p95-title-btn p95-raised", { disabled: "", tabindex: "-1", "aria-hidden": "true" });
+  const z = S("div", "p95-title-text"), I = S("div", "p95-title-btns"), Z = S("button", "p95-title-btn p95-raised", { disabled: "", tabindex: "-1", "aria-hidden": "true" });
   Z.innerHTML = it("minimize");
-  const L = R("button", "p95-title-btn p95-raised", { "data-shell": "maximize", "data-help": Pr });
+  const L = S("button", "p95-title-btn p95-raised", { "data-shell": "maximize", "data-help": Pr });
   L.title = "Full View", L.innerHTML = it("maximize");
-  const B = R("button", "p95-title-btn p95-raised p95-gap", { disabled: "", tabindex: "-1", "aria-hidden": "true" });
-  B.innerHTML = it("close"), de(I, Z, L, B), de(k, b, z, I), c || T.appendChild(k);
-  const E = R("div", "p95-menubar", { role: "menubar" });
+  const B = S("button", "p95-title-btn p95-raised p95-gap", { disabled: "", tabindex: "-1", "aria-hidden": "true" });
+  B.innerHTML = it("close"), fe(I, Z, L, B), fe(k, b, z, I), c || T.appendChild(k);
+  const E = S("div", "p95-menubar", { role: "menubar" });
   T.appendChild(E);
-  function J(r, s, p = "p95-menu-item") {
-    const v = R("button", p, s), S = R("span", "p95-label");
-    return S.textContent = r, v.appendChild(S), { btn: v, label: S };
+  function J(r, s, d = "p95-menu-item") {
+    const g = S("button", d, s), R = S("span", "p95-label");
+    return R.textContent = r, g.appendChild(R), { btn: g, label: R };
   }
   const M = /* @__PURE__ */ new Map();
   function h(r, s = "p95-menu-item") {
-    const p = J(Yt[r].name, { "data-cmd": r }, s);
-    return p.btn.title = jn({ type: "command", id: r }), M.set(r, p), p.btn;
+    const d = J(Yt[r].name, { "data-cmd": r }, s);
+    return d.btn.title = jn({ type: "command", id: r }), M.set(r, d), d.btn;
   }
-  function W(r, s, p = !1) {
-    const v = R("div", "p95-menu"), S = J(s, { "data-shell": `${r}-menu`, "aria-haspopup": "true", "aria-expanded": "false" }), C = R("div", p ? "p95-dropdown p95-raised" : "p95-dropdown p95-raised p95-no-checks", { role: "menu" });
-    return C.hidden = !0, de(v, S.btn, C), { wrapper: v, btn: S.btn, label: S.label, panel: C };
+  function W(r, s, d = !1) {
+    const g = S("div", "p95-menu"), R = J(s, { "data-shell": `${r}-menu`, "aria-haspopup": "true", "aria-expanded": "false" }), C = S("div", d ? "p95-dropdown p95-raised" : "p95-dropdown p95-raised p95-no-checks", { role: "menu" });
+    return C.hidden = !0, fe(g, R.btn, C), { wrapper: g, btn: R.btn, label: R.label, panel: C };
   }
   const G = typeof navigator < "u" && /Mac|iPhone|iPad|iPod/.test(navigator.platform ?? ""), ae = bo("undo", G), le = bo("redo", G), oe = J("Collect", { "data-shell": "mint" }, "p95-menu-item p95-primary").btn, q = {
     export: W("export", "Export"),
     edit: W("edit", "Edit"),
     view: W("view", "View", !0)
-  }, Te = R("span", "p95-rec-count");
-  de(q.export.btn, Te);
+  }, Te = S("span", "p95-rec-count");
+  fe(q.export.btn, Te);
   let Ne = "";
-  de(E, oe, q.export.wrapper, q.edit.wrapper, h("properties")), de(E, q.view.wrapper, h("help")), o.about && E.appendChild(h("about"));
-  function D(r, s, p, v) {
-    const S = R("button", "p95-menu-item", { role: "menuitem", ...v }), C = R("span", "p95-check");
+  fe(E, oe, q.export.wrapper, q.edit.wrapper, h("properties")), fe(E, q.view.wrapper, h("help")), o.about && E.appendChild(h("about"));
+  function D(r, s, d, g) {
+    const R = S("button", "p95-menu-item", { role: "menuitem", ...g }), C = S("span", "p95-check");
     C.innerHTML = it("check");
-    const N = R("span", "p95-label");
+    const N = S("span", "p95-label");
     N.textContent = s;
-    const re = R("span", "p95-shortcut");
-    return re.textContent = p, de(S, C, N, re), r.appendChild(S), { btn: S, label: N };
+    const re = S("span", "p95-shortcut");
+    return re.textContent = d, fe(R, C, N, re), r.appendChild(R), { btn: R, label: N };
   }
-  function U(r, s, p = da({ type: "command", id: s })) {
-    const v = D(r, Yt[s].name, p, { "data-cmd": s, "data-help": Yt[s].help });
-    M.set(s, v);
+  function U(r, s, d = da({ type: "command", id: s })) {
+    const g = D(r, Yt[s].name, d, { "data-cmd": s, "data-help": Yt[s].help });
+    M.set(s, g);
   }
-  U(q.export.panel, "record"), U(q.export.panel, "screenshot"), U(q.edit.panel, "undo", ae), U(q.edit.panel, "redo", le), o.newSeed && (q.edit.panel.appendChild(R("div", "p95-separator")), U(q.edit.panel, "newSeedPrompt"));
+  U(q.export.panel, "record"), U(q.export.panel, "screenshot"), U(q.edit.panel, "undo", ae), U(q.edit.panel, "redo", le), o.newSeed && (q.edit.panel.appendChild(S("div", "p95-separator")), U(q.edit.panel, "newSeedPrompt"));
   const K = q.view.panel, _ = () => {
-    K.appendChild(R("div", "p95-separator"));
+    K.appendChild(S("div", "p95-separator"));
   };
   U(K, "zoomIn"), U(K, "zoomOut"), U(K, "zoomReset"), _(), U(K, "bloom"), U(K, "warp"), _();
   const $ = vs.map(({ theme: r, label: s }) => ({
@@ -4986,95 +4986,95 @@ function Ps(e, n, o = {}) {
     btn: D(K, s, "", { "data-shell": `theme-${r}`, "data-help": `${s} theme.` }).btn
   }));
   _();
-  const X = D(K, "Full View", "", { "data-shell": "full-view", "data-help": Pr }).btn, F = R("div", "p95-body"), Y = R("div", "p95-toolbox"), j = R("div", "p95-tools"), ie = /* @__PURE__ */ new Map();
+  const X = D(K, "Full View", "", { "data-shell": "full-view", "data-help": Pr }).btn, F = S("div", "p95-body"), Y = S("div", "p95-toolbox"), j = S("div", "p95-tools"), ie = /* @__PURE__ */ new Map();
   function se(r, s) {
-    const p = R("button", s, { "data-tool": r, "aria-label": Yo[r].name, "data-help": Yo[r].help });
-    return p.title = jn({ type: "tool", id: r }), ie.set(r, p), p;
+    const d = S("button", s, { "data-tool": r, "aria-label": Yo[r].name, "data-help": Yo[r].help });
+    return d.title = jn({ type: "tool", id: r }), ie.set(r, d), d;
   }
   const O = (r) => Jo(r).kind === "shape";
   Do.forEach((r, s) => {
-    s > 0 && O(Do[s - 1]) && !O(r) && j.appendChild(R("div", "p95-separator p95-tools-divider")), j.appendChild(se(r, "p95-tool p95-raised"));
+    s > 0 && O(Do[s - 1]) && !O(r) && j.appendChild(S("div", "p95-separator p95-tools-divider")), j.appendChild(se(r, "p95-tool p95-raised"));
   });
-  const Q = Array.from(j.children), V = R("div", "p95-size p95-sunken", {
+  const Q = Array.from(j.children), V = S("div", "p95-size p95-sunken", {
     role: "slider",
     "aria-label": "Brush Size",
     "data-help": "Brush size. Tap top or bottom to step, or drag."
   });
   V.title = "Brush Size ([ ])";
-  const Fe = R("span");
+  const Fe = S("span");
   Fe.innerHTML = it("up");
-  const Ye = R("span", "p95-size-preview"), Be = R("span");
-  Be.innerHTML = it("down"), de(V, Fe, Ye, Be);
-  const pe = R("div", "p95-toolbox-head"), _e = R("button", "p95-tool p95-raised", { "data-shell": "pan", "aria-label": "Pan", "data-help": ws });
-  _e.title = "Pan (hold Ctrl)", de(pe, se("pause", "p95-tool p95-raised p95-pause"), _e), de(Y, pe, R("div", "p95-separator p95-toolbox-divider"), j, V);
-  const Pe = R("div", "p95-frame p95-sunken"), Se = R("div", "p95-workspace");
-  function ve(r, s, p, v) {
-    const S = (ke) => {
-      const me = R("button", "p95-scroll-btn p95-raised", {
+  const Ye = S("span", "p95-size-preview"), Be = S("span");
+  Be.innerHTML = it("down"), fe(V, Fe, Ye, Be);
+  const pe = S("div", "p95-toolbox-head"), _e = S("button", "p95-tool p95-raised", { "data-shell": "pan", "aria-label": "Pan", "data-help": ws });
+  _e.title = "Pan (hold Ctrl)", fe(pe, se("pause", "p95-tool p95-raised p95-pause"), _e), fe(Y, pe, S("div", "p95-separator p95-toolbox-divider"), j, V);
+  const Pe = S("div", "p95-frame p95-sunken"), Se = S("div", "p95-workspace");
+  function ve(r, s, d, g) {
+    const R = (ke) => {
+      const me = S("button", "p95-scroll-btn p95-raised", {
         tabindex: "-1",
         "data-shell": `scroll-${ke}`,
         "data-help": `Scrolls the view ${ke}.`
       });
       return me.innerHTML = it(ke), me;
-    }, C = r === "y" ? "v" : "h", N = R("div", `p95-scroll p95-${C}scroll p95-inactive`, { "data-scroll": C }), re = R("div", "p95-track p95-dither", { "data-help": v }), ee = R("div", "p95-thumb p95-raised");
+    }, C = r === "y" ? "v" : "h", N = S("div", `p95-scroll p95-${C}scroll p95-inactive`, { "data-scroll": C }), re = S("div", "p95-track p95-dither", { "data-help": g }), ee = S("div", "p95-thumb p95-raised");
     re.appendChild(ee);
-    const Me = { axis: r, bar: N, back: S(s), track: re, thumb: ee, forward: S(p) };
-    return de(N, Me.back, re, Me.forward), Me;
+    const Me = { axis: r, bar: N, back: R(s), track: re, thumb: ee, forward: R(d) };
+    return fe(N, Me.back, re, Me.forward), Me;
   }
   const ce = [
     ve("y", "up", "down", "Click to page up or down, or drag the box."),
     ve("x", "left", "right", "Click to page left or right, or drag the box.")
-  ], Ue = R("div", "p95-corner"), ye = R("button", "p95-scroll-btn p95-raised", {
+  ], Ue = S("div", "p95-corner"), ye = S("button", "p95-scroll-btn p95-raised", {
     tabindex: "-1",
     "data-shell": "zoom-fit",
     "aria-label": "Zoom to Fit",
     "data-help": Yt.zoomReset.help
   });
-  ye.title = jn({ type: "command", id: "zoomReset" }), Ue.appendChild(ye), de(Pe, Se, ...ce.map((r) => r.bar), Ue), de(F, Y, Pe), T.appendChild(F);
-  const De = R("div", "p95-colorbox"), st = R("div", "p95-current p95-sunken", { "data-help": "The current paint or tool." }), $t = R("span", "p95-current-fill"), ze = R("span", "p95-current-tools p95-dither"), Jn = [R("span", "p95-current-slot"), R("span", "p95-current-slot")];
-  de(ze, ...Jn), de(st, $t, ze), De.appendChild(st);
+  ye.title = jn({ type: "command", id: "zoomReset" }), Ue.appendChild(ye), fe(Pe, Se, ...ce.map((r) => r.bar), Ue), fe(F, Y, Pe), T.appendChild(F);
+  const De = S("div", "p95-colorbox"), st = S("div", "p95-current p95-sunken", { "data-help": "The current paint or tool." }), $t = S("span", "p95-current-fill"), ze = S("span", "p95-current-tools p95-dither"), Jn = [S("span", "p95-current-slot"), S("span", "p95-current-slot")];
+  fe(ze, ...Jn), fe(st, $t, ze), De.appendChild(st);
   const qe = /* @__PURE__ */ new Map();
   for (const r of ho) {
-    const s = R("button", "p95-swatch p95-sunken", { "data-paint": r, "aria-label": qo[r].name, "data-help": qo[r].help });
+    const s = S("button", "p95-swatch p95-sunken", { "data-paint": r, "aria-label": qo[r].name, "data-help": qo[r].help });
     s.title = jn({ type: "paint", id: r });
-    const p = R("span", "p95-swatch-fill");
-    s.appendChild(p), De.appendChild(s), qe.set(r, { btn: s, fill: p });
+    const d = S("span", "p95-swatch-fill");
+    s.appendChild(d), De.appendChild(s), qe.set(r, { btn: s, fill: d });
   }
   let He;
   T.appendChild(De);
-  const Ct = R("div", "p95-strip-tools"), ct = R("div", "p95-separator p95-separator-v p95-strip-divider"), $e = R("div", "p95-strip-paints"), ut = Do.filter((r) => !O(r)).map((r) => ie.get(r)), Ie = [...qe.values()].map((r) => r.btn);
+  const Ct = S("div", "p95-strip-tools"), ct = S("div", "p95-separator p95-separator-v p95-strip-divider"), $e = S("div", "p95-strip-paints"), ut = Do.filter((r) => !O(r)).map((r) => ie.get(r)), Ie = [...qe.values()].map((r) => r.btn);
   un(f, "--p95-strip-tool-cols", String(Math.ceil(ut.length / 2))), un(f, "--p95-strip-paint-cols", String(Math.ceil(Ie.length / 2)));
   function et(r) {
     if (r !== (Ct.parentNode === De))
       if (r)
-        de(Ct, ...ut), de($e, st, ...Ie), de(De, Ct, ct, $e);
+        fe(Ct, ...ut), fe($e, st, ...Ie), fe(De, Ct, ct, $e);
       else {
-        de(j, ...Q), de(De, st, ...Ie);
+        fe(j, ...Q), fe(De, st, ...Ie);
         for (const s of [Ct, ct, $e]) s.remove();
       }
   }
-  const bt = R("div", "p95-statusbar"), wt = R("div", "p95-pane p95-pane-help p95-sunken"), _t = R("div", "p95-pane p95-pane-glitch p95-sunken"), Dn = R("div", "p95-pane p95-pane-coords p95-sunken"), mn = R("span");
+  const bt = S("div", "p95-statusbar"), wt = S("div", "p95-pane p95-pane-help p95-sunken"), _t = S("div", "p95-pane p95-pane-glitch p95-sunken"), Dn = S("div", "p95-pane p95-pane-coords p95-sunken"), mn = S("span");
   Dn.innerHTML = it("coords"), Dn.appendChild(mn);
-  const In = R("div", "p95-grip");
-  In.innerHTML = it("grip"), de(bt, wt, _t, Dn, In), T.appendChild(bt);
+  const In = S("div", "p95-grip");
+  In.innerHTML = it("grip"), fe(bt, wt, _t, Dn, In), T.appendChild(bt);
   function be(r, s = {}) {
-    const p = `Closes ${r}.`, v = R("div", "p95-dialog-overlay");
-    v.hidden = !0;
-    const S = R("div", `p95-dialog p95-raised ${s.className ?? ""}`.trim(), { role: "dialog", "aria-label": r }), C = R("div", "p95-titlebar"), N = R("div", "p95-title-text");
+    const d = `Closes ${r}.`, g = S("div", "p95-dialog-overlay");
+    g.hidden = !0;
+    const R = S("div", `p95-dialog p95-raised ${s.className ?? ""}`.trim(), { role: "dialog", "aria-label": r }), C = S("div", "p95-titlebar"), N = S("div", "p95-title-text");
     N.textContent = r;
-    const re = R("div", "p95-title-btns"), ee = R("button", "p95-title-btn p95-raised", { "data-shell": "dialog-close", "aria-label": "Close", "data-help": p });
-    ee.innerHTML = it("close"), re.appendChild(ee), de(C, N, re);
-    const Me = R("div", "p95-dialog-body"), ke = R("div", "p95-dialog-actions");
+    const re = S("div", "p95-title-btns"), ee = S("button", "p95-title-btn p95-raised", { "data-shell": "dialog-close", "aria-label": "Close", "data-help": d });
+    ee.innerHTML = it("close"), re.appendChild(ee), fe(C, N, re);
+    const Me = S("div", "p95-dialog-body"), ke = S("div", "p95-dialog-actions");
     let me = null;
-    return s.ok !== !1 && (me = R("button", "p95-btn p95-raised", { "data-shell": "dialog-close", "data-help": p }), me.textContent = "OK", ke.appendChild(me)), de(S, C, Me, ke), v.appendChild(S), f.appendChild(v), { overlay: v, body: Me, actions: ke, okBtn: me, closeBtn: ee, onOpen: s.onOpen };
+    return s.ok !== !1 && (me = S("button", "p95-btn p95-raised", { "data-shell": "dialog-close", "data-help": d }), me.textContent = "OK", ke.appendChild(me)), fe(R, C, Me, ke), g.appendChild(R), f.appendChild(g), { overlay: g, body: Me, actions: ke, okBtn: me, closeBtn: ee, onOpen: s.onOpen };
   }
-  const eo = be("Help"), Bn = R("table"), te = R("tbody"), Un = [];
+  const eo = be("Help"), Bn = S("table"), te = S("tbody"), Un = [];
   for (const r of zl(G)) {
-    const s = R("tr", "p95-help-heading"), p = R("th", "", { colspan: "2" });
-    p.textContent = r.title, s.appendChild(p), te.appendChild(s), r.adminOnly && Un.push(s);
-    for (const v of r.rows) {
-      const S = Ur(v.label, v.text);
-      te.appendChild(S), v.adminOnly && Un.push(S);
+    const s = S("tr", "p95-help-heading"), d = S("th", "", { colspan: "2" });
+    d.textContent = r.title, s.appendChild(d), te.appendChild(s), r.adminOnly && Un.push(s);
+    for (const g of r.rows) {
+      const R = Ur(g.label, g.text);
+      te.appendChild(R), g.adminOnly && Un.push(R);
     }
   }
   Bn.appendChild(te), eo.body.appendChild(Bn);
@@ -5082,30 +5082,34 @@ function Ps(e, n, o = {}) {
   function zn() {
     const r = [
       ["Name", Lr(e.getSeed())],
-      ...La(e.getParams()).map((v) => [v.trait_type, v.value])
-    ], s = R("tbody");
-    for (const [v, S] of r) s.appendChild(Ur(v, S));
-    const p = R("table");
-    p.appendChild(s), Re.body.replaceChildren(p);
+      ...La(e.getParams()).map((g) => [g.trait_type, g.value])
+    ], s = S("tbody");
+    for (const [g, R] of r) s.appendChild(Ur(g, R));
+    const d = S("table");
+    d.appendChild(s), Re.body.replaceChildren(d);
   }
-  const yt = be("Collect", { className: "p95-mint", ok: !1 }), At = R("p", "p95-mint-text"), On = R("div", "p95-progress p95-sunken");
-  On.appendChild(R("div", "p95-progress-fill"));
-  const Kt = R("div", "p95-mint-qr"), hn = R("p", "p95-mint-url");
-  de(yt.body, At, On, Kt, hn);
-  function ft(r, s, p, v) {
-    const S = R("button", "p95-btn p95-raised", { "data-shell": p, "data-help": v });
-    return S.textContent = s, r.actions.appendChild(S), S;
+  const yt = be("Collect", { className: "p95-mint", ok: !1 }), At = S("p", "p95-mint-text"), On = S("div", "p95-progress p95-sunken");
+  On.appendChild(S("div", "p95-progress-fill"));
+  const Kt = S("div", "p95-mint-qr"), hn = S("p", "p95-mint-url");
+  fe(yt.body, At, On, Kt, hn);
+  function ft(r, s, d, g) {
+    const R = S("button", "p95-btn p95-raised", { "data-shell": d, "data-help": g });
+    return R.textContent = s, r.actions.appendChild(R), R;
   }
-  const dt = (r, s, p) => ft(yt, r, s, p), Lt = dt("Mint", "mint-confirm", "Mints the piece and shows its QR code."), Zt = dt("Retry", "mint-confirm", "Tries the mint again."), kn = dt("Cancel", "mint-close", Ir), jt = dt("Close", "mint-close", Ir), Ft = dt("Close", "mint-leave", "Closes the QR code for good."), Ke = dt("Back", "mint-back", "Goes back to the QR code."), gn = [Lt, Zt, kn, jt, Ft, Ke];
+  const dt = (r, s, d) => ft(yt, r, s, d), Lt = dt("Mint", "mint-confirm", "Mints the piece and shows its QR code."), Zt = dt("Retry", "mint-confirm", "Tries the mint again."), kn = dt("Cancel", "mint-close", Ir), jt = dt("Close", "mint-close", Ir), Ft = dt("Close", "mint-leave", "Closes the QR code for good."), Ke = dt("Back", "mint-back", "Goes back to the QR code."), gn = [Lt, Zt, kn, jt, Ft, Ke];
   let xe = { phase: "confirm" }, pt = !1;
-  const mt = be("New Seed", { className: "p95-new-seed", ok: !1 }), vn = R("p", "p95-new-seed-text");
+  const mt = be("New Seed", { className: "p95-new-seed", ok: !1 }), vn = S("p", "p95-new-seed-text");
   vn.textContent = ys, mt.body.appendChild(vn);
   const Qt = ft(mt, "OK", "new-seed-confirm", Yt.newSeed.help), xt = ft(mt, "Cancel", "dialog-close", "Closes New Seed."), Pt = be("About", { className: "p95-about" });
   if (o.about) {
-    const r = R("p", "p95-about-text");
+    const r = S("p", "p95-about-text");
     r.textContent = o.about.text;
-    const s = R("a", "p95-about-link", { href: o.about.url, target: "_blank", rel: "noopener noreferrer" });
-    s.textContent = new URL(o.about.url).host, de(Pt.body, r, s);
+    const s = S("p", "p95-about-text");
+    s.textContent = "View the full standalone app ";
+    const d = S("a", "p95-about-link", { href: o.about.url, target: "_blank", rel: "noopener noreferrer" });
+    d.textContent = "here";
+    const g = S("span");
+    g.textContent = ".", fe(s, d, g), fe(Pt.body, r, s);
   }
   const Oe = {
     help: eo,
@@ -5153,15 +5157,15 @@ function Ps(e, n, o = {}) {
   function Dt() {
     if (xe === bn) return !1;
     bn = xe;
-    const r = xe, s = r.phase === "done" && !r.claimed, p = r.phase === "confirm" ? "Mint this sketch and get its QR code." : r.phase === "minting" ? "Minting..." : r.phase === "error" ? r.message : r.phase === "limit" ? Br : r.phase === "leaving" ? _s : r.claimed ? "Minting..." : r.qr ? "" : "QR code could not be generated";
-    return Wt(At, p), he(At, !p), he(On, r.phase !== "minting"), Kt.replaceChildren(), s && r.qr && Kt.appendChild(Ms(r.qr)), he(Kt, !(s && r.qr)), Wt(hn, s ? Rs(r.url) : ""), ue(hn, "title", s ? r.url : null), he(hn, !s), he(Lt, r.phase !== "confirm"), he(kn, r.phase !== "confirm"), he(Zt, r.phase !== "error"), he(jt, r.phase !== "done" && r.phase !== "error" && r.phase !== "limit"), he(Ft, r.phase !== "leaving"), he(Ke, r.phase !== "leaving"), he(yt.actions, r.phase === "minting"), ue(yt.closeBtn, "disabled", r.phase === "minting" ? "" : null), !0;
+    const r = xe, s = r.phase === "done" && !r.claimed, d = r.phase === "confirm" ? "Mint this sketch and get its QR code." : r.phase === "minting" ? "Minting..." : r.phase === "error" ? r.message : r.phase === "limit" ? Br : r.phase === "leaving" ? _s : r.claimed ? "Minting..." : r.qr ? "" : "QR code could not be generated";
+    return Wt(At, d), he(At, !d), he(On, r.phase !== "minting"), Kt.replaceChildren(), s && r.qr && Kt.appendChild(Ms(r.qr)), he(Kt, !(s && r.qr)), Wt(hn, s ? Rs(r.url) : ""), ue(hn, "title", s ? r.url : null), he(hn, !s), he(Lt, r.phase !== "confirm"), he(kn, r.phase !== "confirm"), he(Zt, r.phase !== "error"), he(jt, r.phase !== "done" && r.phase !== "error" && r.phase !== "limit"), he(Ft, r.phase !== "leaving"), he(Ke, r.phase !== "leaving"), he(yt.actions, r.phase === "minting"), ue(yt.closeBtn, "disabled", r.phase === "minting" ? "" : null), !0;
   }
   const It = a.parentNode, Bt = a.nextSibling;
   Se.appendChild(a), n.appendChild(f);
   const tt = fl(a, e, f);
   tt.setRotated(!1), u.add(() => tt.destroy());
   function Jt(r) {
-    if ((t || d) && (r === "record" || r === "screenshot")) return !1;
+    if ((t || p) && (r === "record" || r === "screenshot")) return !1;
     const s = e.getRecordingStatus();
     return r === "record" ? m.get().recordingSupported && s !== "finishing" : r === "screenshot" || r === "newSeed" || r === "newSeedPrompt" || r === "warp" ? s === "idle" : !0;
   }
@@ -5173,8 +5177,8 @@ function Ps(e, n, o = {}) {
     if (!Ut(r)) return;
     const s = Pl(e, r);
     s && !(s.type === "tool" && s.id === "pause") && (ht = s.type === "tool" ? ie.get(s.id) : qe.get(s.id).btn, wn = ht);
-    const p = Fl(e, r, m.get());
-    p.fullView !== void 0 ? je(p.fullView) : m.set(p), tt.refresh();
+    const d = Fl(e, r, m.get());
+    d.fullView !== void 0 ? je(d.fullView) : m.set(d), tt.refresh();
   }
   function je(r) {
     Qe.reset(), wn = ht, m.set(r ? { fullView: r, panMode: !1, openMenu: null } : { fullView: r, panMode: !1 });
@@ -5259,8 +5263,8 @@ function Ps(e, n, o = {}) {
   let nt = !1;
   u.listen(f, "pointerdown", (r) => {
     nt = !1;
-    const { openMenu: s, openDialog: p } = m.get(), v = r.target;
-    (s ? !q[s].wrapper.contains(v) && !yn.some((C) => C.contains(v)) : p !== null && v === Oe[p].overlay) && (r.preventDefault(), r.stopPropagation(), nt = !0, s ? m.set({ openMenu: null }) : Et());
+    const { openMenu: s, openDialog: d } = m.get(), g = r.target;
+    (s ? !q[s].wrapper.contains(g) && !yn.some((C) => C.contains(g)) : d !== null && g === Oe[d].overlay) && (r.preventDefault(), r.stopPropagation(), nt = !0, s ? m.set({ openMenu: null }) : Et());
   }, { capture: !0 }), u.listen(f, "click", (r) => {
     !nt || r.detail === 0 || (nt = !1, r.preventDefault(), r.stopPropagation());
   }, { capture: !0 });
@@ -5280,50 +5284,50 @@ function Ps(e, n, o = {}) {
     Ae.moved = Math.max(Ae.moved, Math.abs(s)), !Ar(Ae.moved) && (i.setBrushSize(Ql(i.getBrushSizeOptions(), Ae.size, s)), tt.refresh(), H());
   }), u.listen(V, "pointerup", (r) => {
     if (!Ae || r.pointerId !== Ae.id) return;
-    const { y: s, moved: p } = Ae;
-    if (Ae = null, !Ar(p)) return;
-    const v = V.getBoundingClientRect();
-    Ze({ type: "command", id: Jl(s, v.top, v.height) > 0 ? "sizeUp" : "sizeDown" });
+    const { y: s, moved: d } = Ae;
+    if (Ae = null, !Ar(d)) return;
+    const g = V.getBoundingClientRect();
+    Ze({ type: "command", id: Jl(s, g.top, g.height) > 0 ? "sizeUp" : "sizeDown" });
   }), u.listen(V, "pointercancel", () => {
     Ae = null;
   });
   function no(r, s) {
-    const p = e.getViewCenter();
-    e.setViewCenter(r === "x" ? s : p.x, r === "y" ? s : p.y);
+    const d = e.getViewCenter();
+    e.setViewCenter(r === "x" ? s : d.x, r === "y" ? s : d.y);
   }
-  function Ot(r, s, p) {
-    const v = e.getViewZoom();
-    if (v <= 1) return;
-    const S = e.getViewCenter();
-    no(r, as(r, v, r === "x" ? S.x : S.y, s, p));
+  function Ot(r, s, d) {
+    const g = e.getViewZoom();
+    if (g <= 1) return;
+    const R = e.getViewCenter();
+    no(r, as(r, g, r === "x" ? R.x : R.y, s, d));
   }
-  for (const { axis: r, track: s, thumb: p } of ce) {
+  for (const { axis: r, track: s, thumb: d } of ce) {
     u.listen(s, "pointerdown", (C) => {
-      if (C.target === p || C.button > 0 || e.getViewZoom() <= 1) return;
+      if (C.target === d || C.button > 0 || e.getViewZoom() <= 1) return;
       C.preventDefault();
-      const N = p.getBoundingClientRect();
+      const N = d.getBoundingClientRect();
       Ot(r, (r === "y" ? C.clientY < N.top : C.clientX < N.left) ? -1 : 1, !0);
     });
-    let v = null;
-    u.listen(p, "pointerdown", (C) => {
+    let g = null;
+    u.listen(d, "pointerdown", (C) => {
       if (C.button > 0 || e.getViewZoom() <= 1) return;
       C.preventDefault();
       try {
-        p.setPointerCapture(C.pointerId);
+        d.setPointerCapture(C.pointerId);
       } catch {
       }
       const N = e.getViewCenter();
-      v = r === "y" ? { id: C.pointerId, from: C.clientY, center: N.y, travel: s.clientHeight - p.clientHeight } : { id: C.pointerId, from: C.clientX, center: N.x, travel: s.clientWidth - p.clientWidth };
-    }), u.listen(p, "pointermove", (C) => {
+      g = r === "y" ? { id: C.pointerId, from: C.clientY, center: N.y, travel: s.clientHeight - d.clientHeight } : { id: C.pointerId, from: C.clientX, center: N.x, travel: s.clientWidth - d.clientWidth };
+    }), u.listen(d, "pointermove", (C) => {
       const N = e.getViewZoom();
-      if (!v || C.pointerId !== v.id || N <= 1) return;
-      const re = (r === "y" ? C.clientY : C.clientX) - v.from;
-      no(r, rs(r, N, v.center, re, v.travel));
+      if (!g || C.pointerId !== g.id || N <= 1) return;
+      const re = (r === "y" ? C.clientY : C.clientX) - g.from;
+      no(r, rs(r, N, g.center, re, g.travel));
     });
-    const S = (C) => {
-      v && C.pointerId === v.id && (v = null);
+    const R = (C) => {
+      g && C.pointerId === g.id && (g = null);
     };
-    u.listen(p, "pointerup", S), u.listen(p, "pointercancel", S);
+    u.listen(d, "pointerup", R), u.listen(d, "pointercancel", R);
   }
   const en = (r, s) => e.toSimCoords(r, s, !1), Hn = () => {
     const { panMode: r, fullView: s } = m.get();
@@ -5339,8 +5343,8 @@ function Ps(e, n, o = {}) {
   function tn() {
     let r = "0,0";
     if (Tt) {
-      const { width: s, height: p } = e.getSimSize(), v = e.toSimCoords(Tt.x, Tt.y, !1), S = v.x >= 0 && v.x < s && v.y > 0 && v.y <= p, C = e.getViewZoom(), N = e.getViewCenter(), re = Math.floor((N.x + (v.x / s - 0.5) / C) * s), ee = Math.floor(p - (N.y + (v.y / p - 0.5) / C) * p);
-      S && re >= 0 && re < s && ee >= 0 && ee < p && (r = `${re + 1},${ee + 1}`);
+      const { width: s, height: d } = e.getSimSize(), g = e.toSimCoords(Tt.x, Tt.y, !1), R = g.x >= 0 && g.x < s && g.y > 0 && g.y <= d, C = e.getViewZoom(), N = e.getViewCenter(), re = Math.floor((N.x + (g.x / s - 0.5) / C) * s), ee = Math.floor(d - (N.y + (g.y / d - 0.5) / C) * d);
+      R && re >= 0 && re < s && ee >= 0 && ee < d && (r = `${re + 1},${ee + 1}`);
     }
     Wt(mn, r);
   }
@@ -5376,11 +5380,11 @@ function Ps(e, n, o = {}) {
     const s = pl(e, r, en, Hn());
     s && (tt.refresh(), s === "size" && H());
   }, { passive: !1 });
-  function Xn(r, s, p) {
-    const v = (C) => {
-      C.key === r && p(C.type === "keydown");
-    }, S = (C) => p(C[s]);
-    u.listen(window, "keydown", v), u.listen(window, "keyup", v), u.listen(window, "blur", () => p(!1)), u.listen(f, "pointermove", S), u.listen(f, "pointerdown", S);
+  function Xn(r, s, d) {
+    const g = (C) => {
+      C.key === r && d(C.type === "keydown");
+    }, R = (C) => d(C[s]);
+    u.listen(window, "keydown", g), u.listen(window, "keyup", g), u.listen(window, "blur", () => d(!1)), u.listen(f, "pointermove", R), u.listen(f, "pointerdown", R);
   }
   Xn("Control", "ctrlKey", (r) => {
     m.get().ctrlHeld !== r && m.set({ ctrlHeld: r });
@@ -5416,31 +5420,31 @@ function Ps(e, n, o = {}) {
   let rt = !0;
   u.listen(window, "keydown", (r) => {
     if (!rt || Ss(r.target)) return;
-    const s = m.get(), p = r.key.toLowerCase();
-    if (p === "escape" && e.cancelRectDrag()) {
+    const s = m.get(), d = r.key.toLowerCase();
+    if (d === "escape" && e.cancelRectDrag()) {
       tt.refresh(), m.schedule();
       return;
     }
-    if (p === "escape" && s.openMenu) {
+    if (d === "escape" && s.openMenu) {
       m.set({ openMenu: null });
       return;
     }
-    if (p === "escape" && to()) return;
-    if (p === "escape" && s.openDialog === "mint") {
+    if (d === "escape" && to()) return;
+    if (d === "escape" && s.openDialog === "mint") {
       Et();
       return;
     }
-    if ((r.ctrlKey || r.metaKey) && !r.altKey && p === "z") {
+    if ((r.ctrlKey || r.metaKey) && !r.altKey && d === "z") {
       if (s.openDialog) return;
       r.preventDefault(), r.repeat || Ze({ type: "command", id: r.shiftKey ? "redo" : "undo" });
       return;
     }
-    if (Dl.includes(p)) {
-      !r.metaKey && !r.ctrlKey && !r.altKey && !r.repeat && !s.openDialog && o.onHostKey?.(p);
+    if (Dl.includes(d)) {
+      !r.metaKey && !r.ctrlKey && !r.altKey && !r.repeat && !s.openDialog && o.onHostKey?.(d);
       return;
     }
-    const v = Bl(r, { isAdmin: s.isAdmin, dialogOpen: s.openDialog !== null });
-    v && (v.preventDefault && r.preventDefault(), Ze(v.action));
+    const g = Bl(r, { isAdmin: s.isAdmin, dialogOpen: s.openDialog !== null });
+    g && (g.preventDefault && r.preventDefault(), Ze(g.action));
   });
   let nn = { x: 0, y: 0 };
   function En() {
@@ -5450,8 +5454,8 @@ function Ps(e, n, o = {}) {
   let gt = null;
   const ge = (r) => {
     gt && r.pointerId === gt.id && (gt = null);
-  }, ao = (r, s, p, v, S) => {
-    const C = p - (r - S), N = v - (s - S);
+  }, ao = (r, s, d, g, R) => {
+    const C = d - (r - R), N = g - (s - R);
     return C <= N ? [C, N] : [0, 0];
   }, To = (r, s) => {
     if (I.contains(r.target) || r.button !== 0 || m.get().fullView) return;
@@ -5460,27 +5464,27 @@ function Ps(e, n, o = {}) {
       s.setPointerCapture(r.pointerId);
     } catch {
     }
-    const p = T.getBoundingClientRect(), v = f.getBoundingClientRect(), S = nn, [C, N] = ao(p.left, p.right, v.left, v.right, S.x), [re, ee] = ao(p.top, p.bottom, v.top, v.bottom, S.y);
-    gt = { id: r.pointerId, x: r.clientX, y: r.clientY, from: S, min: { x: C, y: re }, max: { x: N, y: ee } };
+    const d = T.getBoundingClientRect(), g = f.getBoundingClientRect(), R = nn, [C, N] = ao(d.left, d.right, g.left, g.right, R.x), [re, ee] = ao(d.top, d.bottom, g.top, g.bottom, R.y);
+    gt = { id: r.pointerId, x: r.clientX, y: r.clientY, from: R, min: { x: C, y: re }, max: { x: N, y: ee } };
   }, io = (r) => {
     const s = gt;
     if (!s || r.pointerId !== s.id) return;
-    const p = Math.min(s.max.x, Math.max(s.min.x, Math.round(s.from.x + r.clientX - s.x))), v = Math.min(s.max.y, Math.max(s.min.y, Math.round(s.from.y + r.clientY - s.y)));
-    nn = { x: p, y: v }, En();
+    const d = Math.min(s.max.x, Math.max(s.min.x, Math.round(s.from.x + r.clientX - s.x))), g = Math.min(s.max.y, Math.max(s.min.y, Math.round(s.from.y + r.clientY - s.y)));
+    nn = { x: d, y: g }, En();
   };
   if (!c && !t)
     for (const r of [k, In])
       u.listen(r, "pointerdown", (s) => To(s, r)), u.listen(r, "pointermove", io), u.listen(r, "pointerup", ge), u.listen(r, "pointercancel", ge);
   let lo = Number.NaN, Vn = -1, Tn = -1;
   function on() {
-    if (g) return;
+    if (v) return;
     (f.clientWidth !== Vn || f.clientHeight !== Tn) && (Vn = f.clientWidth, Tn = f.clientHeight, gt = null, nn = { x: 0, y: 0 }, En());
     const r = ms({ width: f.clientWidth, height: f.clientHeight, frame: o.frame });
     ue(f, "data-p95-layout", r.compact ? "compact" : "regular"), et(r.compact);
     const s = a.clientWidth * window.devicePixelRatio >= a.width;
     a.style.imageRendering = s ? "pixelated" : "";
-    const p = a.clientWidth / a.width, v = a.clientHeight / a.height, S = v > 0 ? p / v : 1;
-    S !== lo && (lo = S, i.setDisplayAspectCompensation(S));
+    const d = a.clientWidth / a.width, g = a.clientHeight / a.height, R = g > 0 ? d / g : 1;
+    R !== lo && (lo = R, i.setDisplayAspectCompensation(R));
   }
   on();
   const rn = new ResizeObserver(on);
@@ -5500,9 +5504,9 @@ function Ps(e, n, o = {}) {
     if (r === an) return;
     const s = an !== "";
     an = r, on();
-    let p = at.get(r);
-    p || (p = Pi(a.width, a.height).catch(() => !1), at.set(r, p)), s && m.get().recordingSupported && m.set({ recordingSupported: !1 }), p.then((v) => {
-      !g && an === r && m.get().recordingSupported !== v && m.set({ recordingSupported: v });
+    let d = at.get(r);
+    d || (d = Pi(a.width, a.height).catch(() => !1), at.set(r, d)), s && m.get().recordingSupported && m.set({ recordingSupported: !1 }), d.then((g) => {
+      !v && an === r && m.get().recordingSupported !== g && m.set({ recordingSupported: g });
     });
   }
   Wn();
@@ -5511,10 +5515,10 @@ function Ps(e, n, o = {}) {
     if (Nt?.cancel(), Nt = null, typeof a.animate != "function" || typeof window.matchMedia == "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const s = a.getBoundingClientRect();
     if (!s.width || !s.height) return;
-    const p = r.left - s.left, v = r.top - s.top, S = r.width / s.width, C = r.height / s.height;
+    const d = r.left - s.left, g = r.top - s.top, R = r.width / s.width, C = r.height / s.height;
     Se.classList.add("p95-zooming");
     const N = a.animate(
-      [{ transform: `translate(${p}px, ${v}px) scale(${S}, ${C})` }, { transform: "none" }],
+      [{ transform: `translate(${d}px, ${g}px) scale(${R}, ${C})` }, { transform: "none" }],
       { duration: xs, easing: "cubic-bezier(0.2, 0, 0, 1)" }
     );
     Nt = N;
@@ -5526,8 +5530,8 @@ function Ps(e, n, o = {}) {
   u.add(() => Nt?.cancel());
   const Sn = /* @__PURE__ */ new Map();
   function Rn(r, s) {
-    const p = Kl(e), v = hs(s, p);
-    Sn.get(r) !== v && (Sn.set(r, v), r.innerHTML = ks(s, p));
+    const d = Kl(e), g = hs(s, d);
+    Sn.get(r) !== g && (Sn.set(r, g), r.innerHTML = ks(s, d));
   }
   function St(r, s) {
     Sn.get(r) !== s && (Sn.set(r, s), r.innerHTML = gs(s));
@@ -5538,16 +5542,16 @@ function Ps(e, n, o = {}) {
   const co = { solid1: 0, solid2: 1, solid3: 2 };
   function l(r) {
     const s = co[r];
-    return s === void 0 ? "" : `rgb(${e.getParams().palette.colors[s].map((p) => Math.round(p * 255)).join(",")})`;
+    return s === void 0 ? "" : `rgb(${e.getParams().palette.colors[s].map((d) => Math.round(d * 255)).join(",")})`;
   }
   function x(r) {
     const s = e.renderPaintSamples(ho, Math.round(e.getSimSize().height * Es));
     if (s && (ln = r, Cn++, typeof ImageData == "function"))
-      for (const p of s) {
-        const v = new ImageData(p.data, p.width, p.height);
-        sn.set(p.mode, v);
-        const S = qe.get(p.mode);
-        S && (S.sample === void 0 && (S.sample = zr("p95-swatch-sample"), S.sample && S.btn.appendChild(S.sample.canvas)), S.sample && Or(S.sample, v));
+      for (const d of s) {
+        const g = new ImageData(d.data, d.width, d.height);
+        sn.set(d.mode, g);
+        const R = qe.get(d.mode);
+        R && (R.sample === void 0 && (R.sample = zr("p95-swatch-sample"), R.sample && R.btn.appendChild(R.sample.canvas)), R.sample && Or(R.sample, g));
       }
   }
   function w() {
@@ -5558,12 +5562,12 @@ function Ps(e, n, o = {}) {
     }
     r !== ln && x(r);
     for (const [ee, { btn: Me, fill: ke, sample: me }] of qe) {
-      const fe = !!me && sn.has(ee);
-      he(ke, fe), me && he(me.canvas, !fe), ue(Me, "aria-pressed", String(Er(e, ee))), ue(Me, "aria-disabled", Bo(e, { type: "paint", id: ee }) ? null : "true");
+      const de = !!me && sn.has(ee);
+      he(ke, de), me && he(me.canvas, !de), ue(Me, "aria-pressed", String(Er(e, ee))), ue(Me, "aria-disabled", Bo(e, { type: "paint", id: ee }) ? null : "true");
     }
-    const s = ho.find((ee) => Er(e, ee)) ?? null, { panMode: p, ctrlHeld: v } = m.get(), S = [];
-    e.getFreezeLevel() > 0 && S.push("pause"), (p || v) && S.push("pan");
-    const C = S.length ? S : Tl(e);
+    const s = ho.find((ee) => Er(e, ee)) ?? null, { panMode: d, ctrlHeld: g } = m.get(), R = [];
+    e.getFreezeLevel() > 0 && R.push("pause"), (d || g) && R.push("pan");
+    const C = R.length ? R : Tl(e);
     if (ue(st, "data-current-paint", s), ue(st, "data-current-tool", C.length ? C.join(" ") : null), ue(ze, "data-count", C.length ? String(C.length) : null), he(ze, !C.length), Jn.forEach((ee, Me) => {
       const ke = C[Me];
       he(ee, !ke), ke === "pan" ? St(ee, "pan") : ke === "pause" ? Rn(ee, "pause") : ke && Rn(ee, Rr(e, ke));
@@ -5577,10 +5581,10 @@ function Ps(e, n, o = {}) {
   function A() {
     tn();
     const r = e.getViewZoom(), s = e.getViewCenter();
-    for (const { axis: p, bar: v, thumb: S } of ce) {
-      As(v, "p95-inactive", r <= 1);
-      const C = os(p, r, p === "x" ? s.x : s.y);
-      un(S, "--p95-thumb-pos", C.pos.toFixed(3)), un(S, "--p95-thumb-size", C.size.toFixed(3));
+    for (const { axis: d, bar: g, thumb: R } of ce) {
+      As(g, "p95-inactive", r <= 1);
+      const C = os(d, r, d === "x" ? s.x : s.y);
+      un(R, "--p95-thumb-pos", C.pos.toFixed(3)), un(R, "--p95-thumb-size", C.size.toFixed(3));
     }
     he(ye, r <= 1);
   }
@@ -5588,77 +5592,77 @@ function Ps(e, n, o = {}) {
     un(V, "--p95-size-f", Va(i.getBrushSizeOptions(), i.getBrushSize()).toFixed(3));
   }
   function ne() {
-    if (g) return;
+    if (v) return;
     Wn();
     const r = m.get(), s = e.getRecordingStatus();
     r.fullView && (Tt = null), A(), ue(f, "data-p95-theme", r.theme);
-    const p = r.fullView ? "full" : "window";
-    let v = null;
-    p !== Yn && (v = Yn !== null ? a.getBoundingClientRect() : null, Yn = p, f.setAttribute("data-p95-view", p)), En(), v && (So(v), o.onViewChange?.(p));
-    const S = Lr(e.getSeed());
-    z.textContent !== S && (z.textContent = S, o.onTitle?.(S)), he(oe, !t), ue(oe, "aria-disabled", pt ? "true" : null), ue(oe, "data-help", pt ? Br : null), he(q.export.wrapper, t);
+    const d = r.fullView ? "full" : "window";
+    let g = null;
+    d !== Yn && (g = Yn !== null ? a.getBoundingClientRect() : null, Yn = d, f.setAttribute("data-p95-view", d)), En(), g && (So(g), o.onViewChange?.(d));
+    const R = Lr(e.getSeed());
+    z.textContent !== R && (z.textContent = R, o.onTitle?.(R)), he(oe, !t), ue(oe, "aria-disabled", pt ? "true" : null), ue(oe, "data-help", pt ? Br : null), he(q.export.wrapper, t);
     const C = M.get("record"), N = q.export.btn;
     if (s === "idle") Ne = "";
     else if (!Ne) {
-      const fe = N.getBoundingClientRect().width;
-      fe > 0 && (Ne = `${fe}px`);
+      const de = N.getBoundingClientRect().width;
+      de > 0 && (Ne = `${de}px`);
     }
     un(N, "--p95-export-w", Ne || "auto"), ue(N, "data-recording", s === "idle" ? null : ""), Wt(C.label, s === "idle" ? Yt.record.name : "Stop"), Wt(q.export.label, s === "idle" ? "Export" : "Stop"), ue(N, "aria-disabled", s === "finishing" ? "true" : null);
     const re = e.getRecordingCountdown();
     he(Te, !re), Wt(Te, re ? String(re.seconds) : ""), ue(Te, "data-pulse", re?.pulse ? "" : null), ue(C.btn, "title", r.recordingSupported ? jn({ type: "command", id: "record" }) : Dr), ue(C.btn, "data-help", r.recordingSupported ? Yt.record.help : Dr);
-    for (const [fe, { btn: Je }] of M)
-      ue(Je, "aria-disabled", Ut({ type: "command", id: fe }) ? null : "true");
+    for (const [de, { btn: Je }] of M)
+      ue(Je, "aria-disabled", Ut({ type: "command", id: de }) ? null : "true");
     ue(M.get("bloom").btn, "aria-checked", String(e.getBloomEnabled())), ue(M.get("warp").btn, "aria-checked", String(e.getWarpFx()));
-    for (const { theme: fe, btn: Je } of $) ue(Je, "aria-checked", String(r.theme === fe));
-    for (const fe of Object.keys(q))
-      he(q[fe].panel, r.openMenu !== fe), ue(q[fe].btn, "aria-expanded", String(r.openMenu === fe));
-    for (const [fe, Je] of ie)
-      ue(Je, "aria-pressed", String(tr(e, fe))), ue(Je, "aria-disabled", Bo(e, { type: "tool", id: fe }) ? null : "true"), Rn(Je, Rr(e, fe));
+    for (const { theme: de, btn: Je } of $) ue(Je, "aria-checked", String(r.theme === de));
+    for (const de of Object.keys(q))
+      he(q[de].panel, r.openMenu !== de), ue(q[de].btn, "aria-expanded", String(r.openMenu === de));
+    for (const [de, Je] of ie)
+      ue(Je, "aria-pressed", String(tr(e, de))), ue(Je, "aria-disabled", Bo(e, { type: "tool", id: de }) ? null : "true"), Rn(Je, Rr(e, de));
     ue(V, "aria-disabled", Sr(e) ? null : "true"), ue(V, "data-shape", e.getBrushShape()), H(), ue(_e, "aria-pressed", String(r.panMode || r.ctrlHeld)), St(_e, "pan"), tt.setPanMode(r.panMode), so = e.getViewZoom() > 1, St(ye, "zoomFit"), w();
     const ee = r.openDialog !== Mn ? r.openDialog : null, Me = Mn === "mint" && r.openDialog !== "mint";
     Mn = r.openDialog, ee && Oe[ee].onOpen?.();
     const ke = Dt();
-    for (const fe of Object.keys(Oe)) he(Oe[fe].overlay, r.openDialog !== fe);
+    for (const de of Object.keys(Oe)) he(Oe[de].overlay, r.openDialog !== de);
     ue(T, "inert", r.openDialog ? "" : null);
-    for (const fe of Un) he(fe, !r.isAdmin);
+    for (const de of Un) he(de, !r.isAdmin);
     ee && Oe[ee].okBtn?.focus(), ee === "newSeed" && xt.focus(), r.openDialog === "mint" && (ee === "mint" || ke) && Ce()?.focus(), Me && (o.onMintClose?.(), xe.phase === "leaving" && o.onMintDone?.()), ot && (r.fullView || Cs(ot)) && (ot = null), Wt(wt, ot?.getAttribute("data-help") || wn?.getAttribute("data-help") || bs);
     const me = Wr(e.getParams());
     Wt(_t, me === "None" ? "" : `Error: ${me}`);
   }
   return ne(), {
     destroy() {
-      g || (g = !0, m.cancel(), u.run(), It && It.insertBefore(a, Bt && Bt.parentNode === It ? Bt : null), f.remove());
+      v || (v = !0, m.cancel(), u.run(), It && It.insertBefore(a, Bt && Bt.parentNode === It ? Bt : null), f.remove());
     },
     setAdmin(r) {
-      g || m.set({ isAdmin: r });
+      v || m.set({ isAdmin: r });
     },
     setTheme(r) {
-      g || m.set({ theme: r });
+      v || m.set({ theme: r });
     },
     showUi() {
-      g || je(!1);
+      v || je(!1);
     },
     showFullView() {
-      g || je(!0);
+      v || je(!0);
     },
     setKeysEnabled(r) {
       rt = r;
     },
     setMint(r) {
-      g || !t || (xe = r, m.set({ openDialog: "mint", openMenu: null }));
+      v || !t || (xe = r, m.set({ openDialog: "mint", openMenu: null }));
     },
     closeMint() {
-      if (g || m.get().openDialog !== "mint") return;
+      if (v || m.get().openDialog !== "mint") return;
       const r = xe;
       r.phase !== "done" && r.phase !== "leaving" || (xe = { ...r, phase: "leaving" }, m.set({ openDialog: null }));
     },
     setMintClaimed(r) {
-      if (g || m.get().openDialog !== "mint") return;
+      if (v || m.get().openDialog !== "mint") return;
       const s = xe;
       s.phase !== "done" && s.phase !== "leaving" || !!s.claimed !== r && (xe = { ...s, claimed: r }, m.schedule());
     },
     setMintDisabled(r) {
-      g || !t || (pt = r, m.schedule());
+      v || !t || (pt = r, m.schedule());
     }
   };
 }
