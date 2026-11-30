@@ -35,7 +35,7 @@ none
 
 ## Bug notes
 
-none
+- B1. 2026-11-30 "instead of the bare link use "View the full standalone app here." with "here" as the link"
 
 ## Follow-ups
 
