@@ -36,12 +36,12 @@ const OnBeingHumanWindow: FC = () => {
       function: () => setView("selector")
     },
     {
-      label: "About",
-      function: () => setView("about")
-    },
-    {
       label: "Purchase",
       function: () => window.open(PURCHASE_URL, "_blank", "noopener")
+    },
+    {
+      label: "About",
+      function: () => setView("about")
     },
   ]
 

@@ -78,12 +78,14 @@ test("B4: every selector window's menu says Select Piece, never Choose <x>", () 
   }
 });
 
-test("B5: every window's menu runs Select Piece, Seed, Refresh, About, Purchase, skipping what it lacks", () => {
-  const order = ["Select Piece", "Seed", "Refresh", "About", "Purchase"];
+test("B5: every window's menu runs Select Piece, Seed, Refresh, Purchase/Mint, About, skipping what it lacks, with About last", () => {
+  const order = ["Select Piece", "Seed", "Refresh", "Purchase", "Mint", "About"];
   for (const [name, render] of Object.entries(windows)) {
-    const labels = menuLabels(render()).filter((l) => order.includes(l));
+    const all = menuLabels(render());
+    const labels = all.filter((l) => order.includes(l));
     const sorted = [...labels].sort((a, b) => order.indexOf(a) - order.indexOf(b));
-    assert.deepEqual(labels, sorted, `${name}: ${labels.join(", ")}`);
+    assert.deepEqual(labels, sorted, `${name}: ${all.join(", ")}`);
+    if (all.includes("About")) assert.equal(all[all.length - 1], "About", `${name}: ${all.join(", ")}`);
   }
 });
 
