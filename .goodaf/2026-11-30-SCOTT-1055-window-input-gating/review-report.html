@@ -50,41 +50,35 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 
 <h1>SCOTT-1055 Selector icons can't be clicked or double-clicked; windows take input only while active</h1>
 <div class="status">
-  <p class="verdict bad">1 must-fix ask open</p>
-  <p>Built on <code>goodaf/SCOTT-1055-window-input-gating</code>, not merged · reviewed commit <code>a41ee82</code>, final <code>1fb5f03</code> · ticket In Review</p>
-  <p>Review: general reviewer, Codex · 2 fix rounds</p>
+  <p class="verdict ok">Ready for your check</p>
+  <p>Built on <code>goodaf/SCOTT-1055-window-input-gating</code>, not merged · reviewed commit <code>a41ee82</code>, final <code>1fb5f03</code>, follow-up 1 final <code>891921c</code> · ticket In Review</p>
+  <p>Review: general reviewer, Codex · 2 fix rounds · follow-up 1 (A1): general reviewer, Codex, no fix rounds needed</p>
   <p>Running at <a href="http://localhost:3055">http://localhost:3055</a></p>
 </div>
 
 <h2>Asks</h2>
 <p class="muted">The recommendation happens unless you say otherwise.</p>
-<div class="ask must">
-  <p><span class="tag must">A1 · must-fix</span><strong>While a work's Seed field is open, a click on another window or its taskbar button gets undone, and the seed window stays on top.</strong></p>
-  <p>Affects Maurer Expanse, it's just noise, DUET, ITB and remember.exe. Left as built, you can't switch windows by clicking until you close the Seed field with Escape, Use or Clear.</p>
-  <p class="rec">Recommend: change — give SeedDropdown's focus effect a <code>[seedOpen]</code> dependency list, so it focuses the field once on opening instead of after every render. The round-2 fixer tried this in the browser and the other window then stayed active; it isn't committed.</p>
-  <details><summary>Where</summary><p><code>components/SeedDropdown.tsx:31</code> refocuses its field after every render; with the new focus activation at <code>components/Window.tsx:116</code>, that refocus puts the seed window back on top after any click elsewhere re-renders it.</p></details>
-</div>
+<p>None. A1 (a click on another window was undone while a Seed field was open) was done in follow-up 1, <code>891921c</code>: SeedDropdown now focuses its field once when it opens.</p>
 
 <h2>Worth checking by hand</h2>
 <ul>
-  <li>Open Maurer Expanse (2023 folder), click Seed, then click another window's taskbar button → today Maurer stays active (A1); with A1's change, the other window comes forward.</li>
+  <li>Open Maurer Expanse (2023 folder), click Seed, then click another window or its taskbar button → the other window comes forward and stays active (A1, fixed). Back on Maurer, the Seed field is still open but not focused; click into it to type.</li>
   <li>With a folder active and Welcome open behind it, press Shift+Tab a few times → once focus enters Welcome, its title bar highlights and it takes the keys (new: focus now activates a window).</li>
   <li>In 2026, select "on being human" and press Enter → it opens its own piece selector, but that selector doesn't take keyboard focus; arrows do nothing until you click it.</li>
 </ul>
 
 <h2>Outcome</h2>
-<p class="muted">Each check ran on <code>a41ee82</code> before fixes and again on final <code>1fb5f03</code>.</p>
+<p class="muted">Each check ran on <code>a41ee82</code> before fixes, on <code>1fb5f03</code>, and again on follow-up 1's <code>891921c</code>.</p>
 <div class="wide"><table>
   <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
   <tr><td>1</td><td>After Sk3tch, one click selects and a double-click opens a selector icon, also from behind another window</td><td class="pass">pass</td><td>Browser check on <code>:3055</code> → with <code>#p95-paint-styles</code> still present, options have <code>pointer-events: auto</code>; one click set <code>aria-selected="true"</code> and highlighted 2026; from behind Welcome, one click selected and brought 2026 forward, a double-click opened the work</td></tr>
   <tr><td>2</td><td>After Enter opens a work, arrows don't move the selector; 3xGP keys only while 3xGP is active</td><td class="pass">pass</td><td>Browser check → after Enter then →→, the folder's selection unchanged, focus <code>BODY</code>; <code>c</code> defaultPrevented <code>true</code> with 3xGP active, <code>false</code> with 2024 active, <code>false</code> with R3MIX active (R3MIX case on <code>a41ee82</code> only)</td></tr>
   <tr><td>3</td><td>Closing or minimizing the top window makes the next one active</td><td class="pass">pass</td><td>Browser check → the next window got <code>bg-windowsHeader</code> and a pressed taskbar button after close and after minimize; Welcome's "My Computer" link acted on the first click</td></tr>
-  <tr><td>4</td><td>New tests</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0, 52 pass, 0 fail; <code>npx tsc --noEmit -p tsconfig.json</code> → exit 0</td></tr>
+  <tr><td>4</td><td>New tests</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0, 53 pass, 0 fail (with follow-up 1's A1 repro test); <code>npx tsc --noEmit -p tsconfig.json</code> → exit 0</td></tr>
 </table></div>
 
 <h2>Deviations from the spec</h2>
 <ul>
-  <li>"One click on a background window brings it forward" fails while a Seed field is open: that window takes activation back (A1).</li>
   <li>"Only the work's window responds" holds for sketches and HTML pieces, but a work that opens its own piece selector (such as "on being human") doesn't give that selector keyboard focus after Enter, so arrows reach no window until you click. The folder's selection no longer moves, which was the bug.</li>
   <li>Beyond the spec: moving keyboard focus into a window (Tab) now activates it, as in Windows 95, and a minimized window is <code>inert</code>. Both came from review findings F1 and F2.</li>
 </ul>
@@ -115,10 +109,12 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   <li>Browsers other than Chromium: every browser check ran in Chromium only.</li>
   <li>Clicking a piece window's title bar activates it but leaves focus on <code>BODY</code>. The round-2 re-review traced it to code unchanged since main; it wasn't checked on main in a browser.</li>
   <li>Fix round 1 fixed F2 in F1's commit <code>af77b18</code> instead of its own commit.</li>
+  <li>Follow-up 1 didn't rerun check 2's 3xGP key cases on <code>891921c</code>; its diff touches only SeedDropdown's focus effect, not key gating.</li>
+  <li>A1's repro test stands in for React's effect rerun rule (the repo's tests render to static markup, which runs no effects), so it pins the dependency list, not a real window switch; the switch was checked in the browser.</li>
 </ul>
 
 <h2>Review</h2>
-<p>4 fixed · 1 tracked · 0 dropped · 1 ask</p>
+<p>4 fixed · 1 tracked · 1 dropped · 1 ask, done in follow-up 1</p>
 <details><summary>Fixed</summary>
 <ul>
   <li>F1 Tab moved focus into a background window, which then took keys while another window stayed highlighted — <code>af77b18</code></li>
@@ -129,7 +125,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 </details>
 <details><summary>Dropped</summary>
 <ul>
-  <li>None.</li>
+  <li>F7 The A1 repro test mocks React's effects instead of switching windows — the test fails without the fix and pins it; the window switch is covered by the browser check</li>
 </ul>
 </details>
 
@@ -141,7 +137,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 </ul>
 
 <footer>
-  <p>Answer in the review session, one line: "A1 leave, T1 in", "all as recommended", or a bug you found.</p>
+  <p>Answer in the follow-up session, one line: "T1 in", or a bug you found.</p>
   <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1055-window-input-gating/.goodaf/2026-11-30-SCOTT-1055-window-input-gating/review.md</code></p>
 </footer>
 
