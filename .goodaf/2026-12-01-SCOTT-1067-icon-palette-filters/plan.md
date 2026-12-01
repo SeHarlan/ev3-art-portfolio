@@ -83,6 +83,7 @@ Icons are `<img>`s, so they can't read the `--p95-icon-*` tokens that recolor th
 - 2026-12-01 plan written
 - 2026-12-01 step 1: `iconKindClass` helper, kind classes on the five render sites, Maurer title-bar invert moved to `.ev3-icon-invert`; `yarn test` and `tsc` pass
 - 2026-12-01 step 2: `IconFilters.tsx` (threshold, inverted threshold, Bayer dither) mounted in `pages/index.tsx`; gray, bw, bw-dark icon rules in `globals.css`; `tsc` and `yarn test` pass, bw@1x smoke capture all #000/#fff
+- 2026-12-01 step 3: `capture.mjs` (icon-only hit-tested masks) and `pixelcount.mjs` (one-bit, `--gray`, `--against`); Chrome gray/bw/bw-dark at DPR 1 and 2, 24 shots, all exit 0; Maurer's logo reclassified as a pixel icon after it vanished under 1-Bit B
 
 ## Decisions
 
@@ -92,6 +93,7 @@ Icons are `<img>`s, so they can't read the `--p95-icon-*` tokens that recolor th
 - Normal: 1-Bit B inverts through a second threshold filter with an inverted table, not by chaining `invert(1)`: one pass, and alpha is untouched. Reverse: use `url(#ev3-threshold) invert(1)`.
 - Elevated: Firefox and Safari are judged in the user's check at the spike report, not by the executor. Options: install Playwright's Firefox/WebKit builds (a download, needs the user's yes), drive Safari with AppleScript (needs a Safari setting change), or the user's check. Chose the user's check: no download, no settings change, and visual correctness is the user's E2E. The Safari canvas fallback becomes a follow-up if it's needed. Reverse: approve the Playwright browser install and add them to `capture.mjs`.
 - Normal: the `--p95-bitmap-filter` EV3-logo rule on `.classic-button` stays. The new rules out-specify it on taskbar icons (`:root[attr] .class` beats `.classic-button img[src]`); confirm in step 3. Reverse: n/a.
+- Elevated: Maurer's `small-alt-logo.png` is a pixel icon after all, reversing the Normal line above. Situation: in the Chrome check under 1-Bit B, dithered as art (not inverted), the black-ink logo vanished on the black folder background and taskbar button, and its inverted title-bar copy vanished on the white active title bar. Options: keep it art and add Maurer-only invert rules, or class it with the pixel icons so it follows ink like them. Chose pixel: one list entry, and a dither of a solid black logo is a threshold anyway. The title-bar `.ev3-icon-invert` rules now invert first, then threshold (bw) or threshold-invert (bw-dark), so the logo matches the title text. Reverse: drop it from `PIXEL_ICONS` in `data/groups.ts` and restore the art-invert rules.
 
 ## Parked asks
 

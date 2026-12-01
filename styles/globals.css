@@ -382,11 +382,15 @@ html, body {
 :root[data-p95-theme^='bw'] .ev3-icon-art {
   filter: url(#ev3-dither);
 }
-:root[data-p95-theme='gray'] .ev3-icon-invert.ev3-icon-art {
+/* Maurer's title-bar logo: inverted first, so it reads as title text (paper). */
+:root[data-p95-theme='gray'] .ev3-icon-invert {
   filter: invert(1) grayscale(1);
 }
-:root[data-p95-theme^='bw'] .ev3-icon-invert.ev3-icon-art {
-  filter: invert(1) url(#ev3-dither);
+:root[data-p95-theme='bw'] .ev3-icon-invert {
+  filter: invert(1) url(#ev3-threshold);
+}
+:root[data-p95-theme='bw-dark'] .ev3-icon-invert {
+  filter: invert(1) url(#ev3-threshold-invert);
 }
 
 /* Pressed, and toggled on (taskbar item, open Start, aria-pressed): the
