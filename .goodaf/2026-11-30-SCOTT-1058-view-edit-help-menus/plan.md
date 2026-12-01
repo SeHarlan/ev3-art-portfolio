@@ -40,6 +40,7 @@ Replace the three `<p>` placeholders in `Window.tsx`'s `menu ? … : …` fallba
 - 2026-11-30 plan written
 - 2026-11-30 step 1: DefaultMenu (View/Edit/Help dropdowns) rendered from Window's fallback; checks 1, 2, 3 pass (browser: in-app pane for Folder, Find, My Computer open/close and Arrange by Media + Palette Classic; headless Playwright for each item's effect, keyboard Enter, small-screen Maximize disabled, social links opening new tabs)
 - 2026-11-30 step 2: static test SCOTT-1058 in windows.test (Folder, Find, My Computer titles are menu buttons, no placeholders; Welcome has none); checks 4 pass
+- 2026-11-30 simplify: 6 edits (dropped unused clsx import and the dead role override headlessui replaces; shared `hooks/useRandomPick.ts` for Find's Randomize and Random piece; Instagram/Twitter URLs exported from Links.tsx; one-expression minimizeAll; DefaultMenu memoized with a stable `handleMaximize` via useCallback so drag frames skip it); all checks pass (`yarn test`, `tsc`, checks 1–3 rerun headless). Skipped: altitude reviewer's proposal to make Window raise on focus only after Tab instead of deferring opens, since it changes activation for every window (left for review); reusing StartMenu's `Label`/divider (its extra span breaks the title markup); merging LinkItem into Item (minor)
 
 ## Decisions
 
