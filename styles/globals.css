@@ -126,6 +126,8 @@
   --p95-1bit-ink: #000000;
   --p95-1bit-paper: #ffffff;
   --p95-1bit-checker: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='2' height='2' fill='%23000' shape-rendering='crispEdges'><rect width='1' height='1'/><rect x='1' y='1' width='1' height='1'/></svg>");
+  /* Gray fills lighter than the checker: 25% ink, staggered dots. */
+  --p95-1bit-fill: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='2' fill='%23000' shape-rendering='crispEdges'><rect width='1' height='1'/><rect x='2' y='1' width='1' height='1'/></svg>") 0 0 / calc(4 * var(--u)) calc(2 * var(--u));
 }
 :root[data-p95-theme='bw-dark'] {
   --p95-1bit-ink: #ffffff;
@@ -180,8 +182,8 @@
     inset calc(2 * var(--u)) calc(2 * var(--u)) var(--p95-1bit-ink);
   --p95-bevel-window: var(--p95-bevel-raised);
   /* An SVG checker: conic-gradient's hard stops can anti-alias to gray.
-     Fills take a palette's own fill pattern when it has one (1-Bit Dark);
-     disabled text stays on the 50% checker, so 1px strokes keep pixels. */
+     Fills take each palette's 25% fill pattern; disabled text stays on the
+     50% checker, so 1px strokes keep pixels. */
   --p95-dither-text: var(--p95-1bit-checker) 0 0 / calc(2 * var(--u)) calc(2 * var(--u));
   --p95-dither: var(--p95-1bit-fill, var(--p95-dither-text));
 }
