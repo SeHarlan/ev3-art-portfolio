@@ -95,6 +95,7 @@ Run from the task folder `.goodaf/2026-12-01-SCOTT-1067-icon-palette-filters/` w
 - 2026-12-01 user change, canvas dither: `components/DitheredIcon.tsx` draws art under the 1-bit palettes as an 8×8 Bayer dither at device pixels (taskbar, title bar, Large Icons), SVG filter showing until it's ready; `tsc`, `yarn test` pass; Chrome gray/bw/bw-dark × 4 views × DPR 1, 2: 24 `pixelcount.mjs` exit 0, every visible 1-bit art icon is the canvas one; live switch bw → Monochrome → 1-Bit B swaps 5/5 art icons each way
 
 - 2026-12-01 promoted: Standard · spike · visual diff → Standard · visual diff; steps 6, 7, 8 added
+- 2026-12-01 step 6: per-pixel dither moved to `data/dither.ts` (`ditherPixels`), used by `DitheredIcon`; dither tests (flat grays 0–255: only 0/255, white share within 1/64, 8-px repeat; alpha cut at 128) in `components/icons.test.tsx`, `iconKindClass` test over every `ICONS` entry in `components/groups.test.tsx`; `yarn test` and `tsc` exit 0; check 2 (tests part) passes
 
 ## Decisions
 

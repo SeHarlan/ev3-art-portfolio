@@ -1,22 +1,13 @@
 import clsx from "clsx";
 import { FC, ReactElement, useEffect, useState } from "react";
 import { useThemeContext } from "../context/ThemeProvider";
+import { ditherPixels } from "../data/dither";
 import { iconKindClass } from "../data/groups";
 
 // Art icons under the one-bit palettes (SCOTT-1067): an 8×8 ordered (Bayer)
 // dither drawn on a canvas at device pixels, so a 2× screen gets 1-device-px
 // dots, which the SVG filter can't (Chrome rasterizes feImage per CSS px).
 // The SVG filter (components/IconFilters.tsx) shows until the canvas is ready.
-
-// Bayer matrix of size n, built up from 2×2.
-const bayer = (n: number): number[][] => {
-  if (n === 1) return [[0]]
-  const half = bayer(n / 2)
-  return Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) =>
-    4 * half[y % (n / 2)][x % (n / 2)] + [[0, 2], [3, 1]][Math.floor(y / (n / 2))][Math.floor(x / (n / 2))]))
-}
-// Thresholds (v + 0.5) / 64, row by row.
-const THRESHOLDS = bayer(8).flat().map(v => (v + 0.5) / 64)
 
 interface Dithered {
   url: string;
@@ -53,20 +44,7 @@ const dither = async (src: string, box: number, fill: boolean, dpr: number): Pro
   ctx.imageSmoothingQuality = "high"
   ctx.drawImage(img, Math.floor((w - dw) / 2), Math.floor((h - dh) / 2), dw, dh)
   const pixels = ctx.getImageData(0, 0, w, h)
-  const data = pixels.data
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const o = (y * w + x) * 4
-      if (data[o + 3] < 128) {
-        data[o + 3] = 0
-        continue
-      }
-      const luma = (0.2126 * data[o] + 0.7152 * data[o + 1] + 0.0722 * data[o + 2]) / 255
-      const v = luma > THRESHOLDS[(y % 8) * 8 + (x % 8)] ? 255 : 0
-      data[o] = data[o + 1] = data[o + 2] = v
-      data[o + 3] = 255
-    }
-  }
+  ditherPixels(pixels.data, w, h)
   ctx.putImageData(pixels, 0, 0)
   return { url: canvas.toDataURL(), width, height }
 }
