@@ -33,6 +33,8 @@ interface InitContext {
   setGroupBy: (groupBy: GroupBy) => void;
   /** False until the saved grouping is read, so nothing renders in the wrong grouping. */
   ready: boolean;
+  /** The window a work page opened in its server HTML, until the page hydrates; then none. */
+  serverWindow?: string;
 }
 
 const initContext: InitContext = {
@@ -79,15 +81,21 @@ export const activeWindowOf = (
 ): string | undefined =>
   [...orderList].reverse().find(key => openMap[key] && !minimizedMap[key])
 
-const defaultOpen = { ...defaultMin }
-defaultOpen[WINDOWS.HOME] = true
-const defaultOrder = Object.entries(defaultOpen).filter(([key, open]) => open).map(([key, open]) => key)
+/** Only `windowKey` open. */
+const onlyOpen = (windowKey: string) => ({ ...defaultMin, [windowKey]: true })
 
-export default function WindowsProvider({ children }: { children: ReactNode }) {
+interface WindowsProviderProps {
+  children: ReactNode;
+  /** The window a work page opens alone, Welcome closed, from its first render (SCOTT-997). */
+  initialWindow?: string;
+}
+
+export default function WindowsProvider({ children, initialWindow }: WindowsProviderProps) {
   const router = useRouter()
-  const orderState = useState(defaultOrder)
+  const firstWindow = initialWindow ?? WINDOWS.HOME
+  const orderState = useState([firstWindow])
   const minimizedState = useState(defaultMin)
-  const openState = useState(defaultOpen)
+  const openState = useState(() => onlyOpen(firstWindow))
 
   const [orderList, setOrderList] = orderState
   const [minimizedMap, setMinimizedMap] = minimizedState
@@ -96,18 +104,18 @@ export default function WindowsProvider({ children }: { children: ReactNode }) {
   const activeWindow = activeWindowOf(orderList, openMap, minimizedMap)
 
   const openWindow = (router.query.window as string)?.toUpperCase() as keyof typeof WINDOWS;
+  const queryWindow = openWindow && Object.keys(WINDOWS).includes(openWindow) ? WINDOWS[openWindow] : undefined
+  // `?window=` after hydration, or a work page reached by client navigation: that window alone.
+  const requestedWindow = queryWindow ?? initialWindow
 
   useEffect(() => {
-    if (openWindow && Object.keys(WINDOWS).includes(openWindow)) {
-      const windowKey = WINDOWS[openWindow] as string;
-      const defaultOpen = { ...defaultMin }
-      defaultOpen[windowKey] = true
-      const defaultOrder = Object.entries(defaultOpen).filter(([key, open]) => open).map(([key, open]) => key)
+    if (!requestedWindow) return
+    setOpenMap(onlyOpen(requestedWindow))
+    setOrderList([requestedWindow])
+  }, [requestedWindow])
 
-      setOpenMap(defaultOpen)
-      setOrderList(defaultOrder)
-    }
-  }, [openWindow])
+  const [hydrated, setHydrated] = useState(false)
+  useEffect(() => setHydrated(true), [])
 
   const [pieceRequest, setPieceRequest] = useState<PieceRequest>()
 
@@ -167,7 +175,8 @@ export default function WindowsProvider({ children }: { children: ReactNode }) {
         activeWindow,
         groupBy,
         setGroupBy,
-        ready
+        ready,
+        serverWindow: hydrated ? undefined : initialWindow
       }}
     >
       {children}

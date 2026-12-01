@@ -1,6 +1,7 @@
 import ThemeProvider from '@/context/ThemeProvider'
 import WindowsProvider from '@/context/WindowsProvider'
 import useVHOverride from '@/hooks/useVHOverride'
+import { workBySlug } from '@/data/works'
 import '@/styles/globals.css'
 import '@/styles/Maurer.css'
 import '@/styles/Noise.css'
@@ -24,7 +25,8 @@ export default function App({ Component, pageProps }: AppProps & { Component: Pa
   const getLayout = Component.getLayout ?? (page => page)
   return (
     <ThemeProvider>
-      <WindowsProvider>
+      {/* A work page's props carry its slug: its window opens alone. */}
+      <WindowsProvider initialWindow={pageProps.slug ? workBySlug(pageProps.slug)?.windowKey : undefined}>
         {getLayout(<Component {...pageProps} />)}
         <Analytics />
       </WindowsProvider>

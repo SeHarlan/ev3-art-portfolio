@@ -55,12 +55,19 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
     compact: aspect.compact && { below: plus(frame, aspect.compact.below), chrome: plus(frame, aspect.compact.around) },
   }
   const { dragRef, position, isDragging, isResizing, resizeRef, containerRef, size, handleMaximize, isMax } = useDragResize(initPosition, initSize, windowKey, fit)
-  const {orderState, minimizedState, openState, activeWindow} = useWindowsContext()
+  const {orderState, minimizedState, openState, activeWindow, serverWindow} = useWindowsContext()
   const [orderList, setOrderList] = orderState
   const [minimizedMap, setMinimizedMap] = minimizedState
   const [openMap, setOpenMap] = openState
 
-  const { isMdScreen } = useWindowSize()
+  const { width, isMdScreen } = useWindowSize()
+
+  // A window open in a work page's server HTML would paint at its initial size and place until it's
+  // fitted to the desktop (and maximized on a small screen), so it stays invisible till then, as Icons does.
+  const [fitting, setFitting] = useState(serverWindow === windowKey)
+  useEffect(() => {
+    if (fitting && width && (!isMdScreen || isMax)) setFitting(false)
+  }, [fitting, width, isMdScreen, isMax])
   
   const [isHidden, setIsHidden] = useState(false)
 
@@ -147,6 +154,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
       className={clsx(
         "absolute flex flex-col",
         "bg-windowsGray classic-border",
+        fitting && "invisible",
         // A minimized window only fades out (`flex` outranks `hidden`), so it must not take clicks.
         isMin ? "animate-exit pointer-events-none" : "animate-enter"
       )}
