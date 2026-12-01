@@ -181,17 +181,19 @@
   --p95-dither: var(--p95-1bit-checker) 0 0 / calc(2 * var(--u)) calc(2 * var(--u));
 }
 
-/* One-bit grays become the checker over paper: the desktop and an inactive
-   title bar (whose title sits on a paper box to stay legible). */
-:root[data-p95-theme^='bw'] :is(.bg-windowsBG, .ev3-title-inactive) {
+/* One-bit grays become the checker over paper: the desktop, an inactive
+   title bar and the Start menu's banner (their text sits on a paper box to
+   stay legible). */
+:root[data-p95-theme^='bw'] :is(.bg-windowsBG, .bg-windowsDarkGray) {
   background: var(--p95-dither), var(--p95-face);
   color: var(--p95-text);
 }
-/* Text on the checker sits on a paper box: an inactive title, a desktop icon
-   label, and the label of a toggled button (the active taskbar item, a
-   selected option). */
+/* Text on the checker sits on a paper box: an inactive title, the Start
+   menu's banner label, a desktop icon label, and the label of a toggled
+   button (the active taskbar item, a selected option). */
 :root[data-p95-theme^='bw'] :is(
   .ev3-title-inactive p,
+  .ev3-start-banner span,
   .ev3-desktop-label,
   .classic-button.active > :is(span, p),
   .classic-button[aria-pressed='true'] > :is(span, p)
@@ -199,6 +201,11 @@
   padding-inline: calc(2 * var(--u));
   background: var(--p95-face);
   color: var(--p95-text);
+}
+/* The banner's label is rotated, so its paper box lands on half pixels:
+   threshold the (opaque) banner, as with the tray logos. */
+:root[data-p95-theme^='bw'] .ev3-start-banner {
+  filter: contrast(1000);
 }
 /* The Instagram and X logos (tray, Welcome): Chrome anti-aliases their curves
    even under shape-rendering: crispEdges, so threshold them on an opaque box. */
