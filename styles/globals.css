@@ -367,10 +367,10 @@ html, body {
 .ev3-icon-invert {
   filter: invert(1);
 }
-/* Icons follow the palette (SCOTT-1067): gray under Monochrome; under the
+/* Icons follow the palette (SCOTT-1067): gray under Monochrome and Standard; under the
    one-bit palettes pixel icons are thresholded to ink and paper (inverted in
    1-Bit B) and art is dithered. Filters from components/IconFilters.tsx. */
-:root[data-p95-theme='gray'] :is(.ev3-icon-pixel, .ev3-icon-art) {
+:root:is([data-p95-theme='gray'], [data-p95-theme='standard']) :is(.ev3-icon-pixel, .ev3-icon-art) {
   filter: grayscale(1);
 }
 :root[data-p95-theme='bw'] .ev3-icon-pixel {
@@ -383,7 +383,7 @@ html, body {
   filter: url(#ev3-dither);
 }
 /* Maurer's title-bar logo: inverted first, so it reads as title text (paper). */
-:root[data-p95-theme='gray'] .ev3-icon-invert {
+:root:is([data-p95-theme='gray'], [data-p95-theme='standard']) .ev3-icon-invert {
   filter: invert(1) grayscale(1);
 }
 :root[data-p95-theme='bw'] .ev3-icon-invert {

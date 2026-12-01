@@ -87,6 +87,7 @@ Icons are `<img>`s, so they can't read the `--p95-icon-*` tokens that recolor th
 - 2026-12-01 step 4: missing-filter probe (`url(#ev3-missing)` on bw pixel icons) leaves icons unfiltered in color, so failure is graceful; DPR 2 dither probe: 2×2 cells with near-threshold flips and a 1-px seam, still pure 1-bit; Firefox and Safari left to the user's check
 - 2026-12-01 step 5: Classic and Standard against main (root checkout on a fresh port) at DPR 1, 8 shots: `pixelcount.mjs --against` exit 0, zero differing icon pixels; control pair fails as expected
 - 2026-12-01 spike report: `report.md` and `shots/` crops; verdict keep, pending the user's Firefox and Safari check
+- 2026-12-01 user change: Standard gets Monochrome's icon rules (`grayscale(1)`, Maurer title-bar `invert(1) grayscale(1)`); Chrome `pixelcount.mjs --gray` on standard × 4 views × DPR 1, 2: 8 exit 0; Classic against main: 4 exit 0
 
 ## Decisions
 
@@ -97,6 +98,8 @@ Icons are `<img>`s, so they can't read the `--p95-icon-*` tokens that recolor th
 - Elevated: Firefox and Safari are judged in the user's check at the spike report, not by the executor. Options: install Playwright's Firefox/WebKit builds (a download, needs the user's yes), drive Safari with AppleScript (needs a Safari setting change), or the user's check. Chose the user's check: no download, no settings change, and visual correctness is the user's E2E. The Safari canvas fallback becomes a follow-up if it's needed. Reverse: approve the Playwright browser install and add them to `capture.mjs`.
 - Normal: the `--p95-bitmap-filter` EV3-logo rule on `.classic-button` stays. The new rules out-specify it on taskbar icons (`:root[attr] .class` beats `.classic-button img[src]`); confirm in step 3. Reverse: n/a.
 - Elevated: Maurer's `small-alt-logo.png` is a pixel icon after all, reversing the Normal line above. Situation: in the Chrome check under 1-Bit B, dithered as art (not inverted), the black-ink logo vanished on the black folder background and taskbar button, and its inverted title-bar copy vanished on the white active title bar. Options: keep it art and add Maurer-only invert rules, or class it with the pixel icons so it follows ink like them. Chose pixel: one list entry, and a dither of a solid black logo is a threshold anyway. The title-bar `.ev3-icon-invert` rules now invert first, then threshold (bw) or threshold-invert (bw-dark), so the logo matches the title text. Reverse: drop it from `PIXEL_ICONS` in `data/groups.ts` and restore the art-invert rules.
+
+- User's direction (2026-12-01, after the report): Standard also gets the Monochrome icon filter, so Standard icons are no longer unchanged; only Classic is. Reverse: drop `[data-p95-theme='standard']` from the two `:is()` icon selectors in `styles/globals.css`.
 
 ## Parked asks
 
