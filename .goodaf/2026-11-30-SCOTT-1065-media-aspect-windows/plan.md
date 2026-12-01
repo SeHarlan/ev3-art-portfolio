@@ -78,6 +78,7 @@ Ratios, measured from the source files (spec discussion, 2026-11-30):
 - 2026-11-30 step 1: `fitAspect` in `hooks/useDragResize.tsx` with a unit test in `windows.test.tsx`; checks 1 pass
 - 2026-11-30 step 2: `aspect` prop on `Window`, fit in a layout effect on mount and on ratio change (skipped while maximized), resize clamp copies its input; `yarn test` and tsc pass (no checks for this step)
 - 2026-11-30 step 3: ratios for the zeums windows (PROGRESS keeps `size`), some days, remember.exe, 3xGP, Noise, Techtonic; Sk3tch with 86×136 chrome and the 86×146 compact refit below 553×486; checks 2, 4 pass. Browser at 1440×900 and 1024×640: inset chrome measured 12×76; bars ≤ 0.6px everywhere except ISAAC's display copy (2160×1216, encoder-rounded, ≤ 1.3px; Full Res is 3840×2160) and 3xGP (the sketch floors its canvas to even px, ≤ 2px, `STEV3-n1.jsx:132`). Techtonic content 1051×788 / 704×528. Sk3tch canvas = workspace within 0.3px at 971×728, 624×468, and in the compact layout at 800×520 (451×338)
+- 2026-11-30 step 4: per-piece `ratio` on `Work` for R3MIX and OBH; each window passes the open piece's ratio, else its default (1 / 9:16) on the selector and About; check 3 passes. R3MIX at 1440×900: selector 800×864 → DEGEN DOLLAR 1438×714 → Seeing Beyond 454×863, canvas within 2px (the RMX sketches floor to even px, like 3xGP). OBH: a 430×863 → c 1335×864; art 418×743 and 1322.7×744 above the 44px bar, ≤ 0.3px off
 
 ## Decisions
 

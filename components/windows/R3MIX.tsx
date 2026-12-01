@@ -1,5 +1,6 @@
 import { WINDOWS, usePieceRequest, useWindowsContext } from "@/context/WindowsProvider"
 import Window, { WindowMenuItem } from "../Window"
+import { INSET_CHROME } from "@/hooks/useDragResize"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import clsx from "clsx";
@@ -48,10 +49,9 @@ const R3MIX_Window: FC = () => {
     isActiveRef.current = activeWindow === WINDOWS.R3MIX
   }, [activeWindow])
 
-  const initSize = {
-    h: 800,
-    w: 800,
-  }
+  // The open piece's ratio; the selector and About keep the most common one, 1:1.
+  const ratio = (view === "sketch" && R3MIX_WORKS.find(w => w.id === activeRemix)?.ratio) || 1
+  const aspect = { ratio, chrome: INSET_CHROME }
   const initPos = {
     x: 130,
     y: 30
@@ -115,7 +115,7 @@ const R3MIX_Window: FC = () => {
 
 
   return (
-    <Window windowKey={WINDOWS.R3MIX} initSize={initSize} initPosition={initPos} menu={menu} inset={view !== "selector"} wrapperClassName="bg-windowsPaper">
+    <Window windowKey={WINDOWS.R3MIX} aspect={aspect} initPosition={initPos} menu={menu} inset={view !== "selector"} wrapperClassName="bg-windowsPaper">
       <div className={clsx("w-full h-full duration-200", view === "sketch" ? "opacity-100" : "opacity-0")}>
         {content}
       </div>
