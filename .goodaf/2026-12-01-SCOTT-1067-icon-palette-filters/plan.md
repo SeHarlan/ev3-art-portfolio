@@ -88,6 +88,7 @@ Icons are `<img>`s, so they can't read the `--p95-icon-*` tokens that recolor th
 - 2026-12-01 step 5: Classic and Standard against main (root checkout on a fresh port) at DPR 1, 8 shots: `pixelcount.mjs --against` exit 0, zero differing icon pixels; control pair fails as expected
 - 2026-12-01 spike report: `report.md` and `shots/` crops; verdict keep, pending the user's Firefox and Safari check
 - 2026-12-01 user change: Standard gets Monochrome's icon rules (`grayscale(1)`, Maurer title-bar `invert(1) grayscale(1)`); Chrome `pixelcount.mjs --gray` on standard × 4 views × DPR 1, 2: 8 exit 0; Classic against main: 4 exit 0
+- 2026-12-01 user ask, finer dither on 2× screens: tried a half-px Bayer tile (`feImage` 2 CSS px) and an 8×8 Bayer in a 4 px box; Chrome renders any `feImage` cell under 1 CSS px blank (art went solid black), so reverted; an 8×8 Bayer at 1 CSS px cells works
 
 ## Decisions
 
