@@ -69,7 +69,7 @@ const Footer: FC = () => {
               title={windowKey}
             >
               <Image src={iconFor(windowKey)} width={20} height={20} alt="" className="w-5 h-5 shrink-0 object-contain" />
-              <span className="truncate min-w-0">{windowKey}</span>
+              <span className="truncate min-w-0 py-0.5">{windowKey}</span>
             </Button>
           )
           })
