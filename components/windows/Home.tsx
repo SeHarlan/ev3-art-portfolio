@@ -1,6 +1,6 @@
 import { FC, useState, useEffect, useRef } from "react"
 import { WINDOWS, useWindowsContext } from "../../context/WindowsProvider"
-import { randomArtKey } from "../../data/groups"
+import { randomArtPick } from "../../data/groups"
 import { TECHTONIC_MINT } from "../../data/windows"
 import Window, { WindowMenuItem } from "../Window"
 import Links from "../Links"
@@ -33,7 +33,7 @@ const contentList: Line[] = [
   ] },
   { type: "p", segments: [
     text("To explore my full portfolio double click on any of the folders, or "),
-    { type: "window", text: "click here", windowKey: () => randomArtKey() },
+    { type: "window", text: "click here", windowKey: () => randomArtPick().windowKey },
     text(" for a random piece."),
   ] },
   { type: "p", segments: [

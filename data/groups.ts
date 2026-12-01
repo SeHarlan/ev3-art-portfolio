@@ -1,4 +1,5 @@
 // Group-by folders for the desktop and Start menu (SCOTT-995). Tags per the ticket's table.
+import { PIECES } from "./pieces";
 import { ICONS, WINDOWS } from "./windows";
 
 const GROUP_BYS =["year", "media", "experience"] as const
@@ -46,10 +47,19 @@ export const hasTags = (key: string) => key in TAGS
 /** The art windows' names, in WINDOWS order. */
 export const ART_KEYS: string[] = Object.values(WINDOWS).filter(hasTags)
 
-/** A random art window, never `exclude`. */
-export const randomArtKey = (exclude?: string): string => {
-  const pool = ART_KEYS.filter(key => key !== exclude)
-  return pool[Math.floor(Math.random() * pool.length)]
+export interface ArtPick {
+  windowKey: string;
+  /** Only for a window with more than one piece. */
+  pieceId?: string;
+}
+
+const randomOf = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)]
+
+/** A random art window, never `exclude`, each equally likely; then, for a multi-piece window, a random piece of it. */
+export const randomArtPick = (exclude?: string): ArtPick => {
+  const windowKey = randomOf(ART_KEYS.filter(key => key !== exclude))
+  const pieces = PIECES[windowKey]
+  return pieces ? { windowKey, pieceId: randomOf(pieces) } : { windowKey }
 }
 
 /** The WINDOWS enum key for each window name, e.g. "T3RRA" → "TERRA". */

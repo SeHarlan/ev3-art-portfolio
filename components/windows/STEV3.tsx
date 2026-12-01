@@ -4,7 +4,8 @@ import { FC, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import clsx from "clsx";
 import Link from "next/link";
-import WorkSelector, { Work } from "../WorkSelector";
+import WorkSelector from "../WorkSelector";
+import { GP_WORKS } from "@/data/pieces";
 
 const STEV3_3 = dynamic(() => import("../p5/Strakts/STEV3-n3/STEV3-n3"), {
   ssr: false,
@@ -21,11 +22,6 @@ const STEV3_1 = dynamic(() => import("../p5/Strakts/STEV3-n1/STEV3-n1"), {
 
 type View = "selector" | "sketch" | "about"
 
-const works: Work[] = [
-  { id: "1", title: "that which blooms in the desert", thumb: "/images/thumbs/3xgp-1.jpg" },
-  { id: "2", title: "floating on taken by the tempest", thumb: "/images/thumbs/3xgp-2.jpg" },
-  { id: "3", title: "icarus never did fall", thumb: "/images/thumbs/3xgp-3.jpg" },
-]
 
 const STEV3_Window: FC = () => {
   const [seed, setSeed] = useState("")
@@ -131,7 +127,7 @@ const STEV3_Window: FC = () => {
       </div>
 
       {view === "selector" && (
-        <WorkSelector works={works} selectedId={activeRemix} onOpen={openWork} />
+        <WorkSelector works={GP_WORKS} selectedId={activeRemix} onOpen={openWork} />
       )}
 
       <div

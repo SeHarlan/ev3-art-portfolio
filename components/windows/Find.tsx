@@ -1,5 +1,5 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
-import { ART_KEYS, matchesSearch, randomArtKey, selectorWorks, windowFromId } from "@/data/groups"
+import { ART_KEYS, matchesSearch, randomArtPick, selectorWorks, windowFromId } from "@/data/groups"
 import Window from "../Window"
 import WorkSelector from "../WorkSelector"
 import Button from "../Button"
@@ -17,9 +17,9 @@ const FindWindow: FC = () => {
 
   // From all the works, whatever the query, never the previous pick.
   const randomize = () => {
-    const pick = randomArtKey(lastPick.current)
-    lastPick.current = pick
-    handleOpen(pick)
+    const pick = randomArtPick(lastPick.current)
+    lastPick.current = pick.windowKey
+    handleOpen(pick.windowKey)
   }
 
   const works = selectorWorks(ART_KEYS.filter(key => matchesSearch(key, query)))

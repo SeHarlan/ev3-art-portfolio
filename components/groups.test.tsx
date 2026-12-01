@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { WINDOWS } from "../context/WindowsProvider";
-import { ART_KEYS, desktopKeys, groupsFor, hasTags, matchesSearch, TOP_LEVEL } from "../data/groups";
+import { ART_KEYS, desktopKeys, groupsFor, hasTags, matchesSearch, randomArtPick, TOP_LEVEL } from "../data/groups";
+import { PIECES } from "../data/pieces";
+import { ZEUMS } from "../data/zeums";
 
 const asObject = (groups: { name: string; keys: string[] }[]) =>
   groups.map(({ name, keys }) => [name, keys] as const);
@@ -68,4 +70,33 @@ test("B5: My Computer, Find and Welcome come first on the desktop and in Start, 
   assert.deepEqual(TOP_LEVEL, ["My Computer", "Find", "Welcome"]);
   assert.deepEqual(desktopKeys("year"), ["My Computer", "Find", "Welcome", "2026", "2025", "2024", "2023", "2022"]);
   assert.deepEqual(desktopKeys("media").slice(3), ["code", "video", "image", "audio"]);
+});
+
+test("SCOTT-1057: the eight multi-piece windows have piece lists; remember.exe has its 21 memories", () => {
+  assert.deepEqual(Object.keys(PIECES).sort(), [
+    "3xGP", "A Single Path", "R3MIX", "T3RRA", "Tune Out", "on being human", "remember.exe", "s34s0ns",
+  ].sort());
+  assert.equal(PIECES[WINDOWS.REMEMBER].length, 21);
+  assert.deepEqual(PIECES[WINDOWS.REMEMBER], ZEUMS.REMEMBER.items.map(i => i.id));
+});
+
+test("SCOTT-1057: a random pick names a piece of its own window for a multi-piece window, and none otherwise", () => {
+  const seen = new Set<string>();
+  for (let i = 0; i < 5000; i++) {
+    const { windowKey, pieceId } = randomArtPick();
+    seen.add(windowKey);
+    assert.ok(ART_KEYS.includes(windowKey), windowKey);
+    if (PIECES[windowKey]) assert.ok(pieceId && PIECES[windowKey].includes(pieceId), `${windowKey}: ${pieceId}`);
+    else assert.equal(pieceId, undefined, windowKey);
+  }
+  assert.equal(seen.size, ART_KEYS.length, "every art window comes up");
+});
+
+test("SCOTT-1057: a random pick never returns exclude, and every other window still comes up", () => {
+  for (const exclude of [WINDOWS.R3MIX, WINDOWS.DUET]) {
+    const seen = new Set<string>();
+    for (let i = 0; i < 5000; i++) seen.add(randomArtPick(exclude).windowKey);
+    assert.ok(!seen.has(exclude), exclude);
+    assert.equal(seen.size, ART_KEYS.length - 1, exclude);
+  }
 });

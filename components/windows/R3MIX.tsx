@@ -4,7 +4,8 @@ import { FC, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import clsx from "clsx";
 import Link from "next/link";
-import WorkSelector, { Work } from "../WorkSelector";
+import WorkSelector from "../WorkSelector";
+import { R3MIX_WORKS } from "@/data/pieces";
 const RMX_dithered_sky = dynamic(
   () => import("../p5/RMX/RMX-dithered-sky/RMX-dithered-sky"),
   { ssr: false }
@@ -33,15 +34,6 @@ const RMX_Bloom = dynamic(() => import("../p5/RMX/RMX-bloom/RMX-bloom"), {
 
 type View = "selector" | "sketch" | "about"
 
-const works: Work[] = [
-  { id: "dithered_sky", title: "dithered sky 11", thumb: "/images/thumbs/rmx-dithered-sky.jpg" },
-  { id: "degen_dollar", title: "DEGEN DOLLAR", thumb: "/images/thumbs/rmx-degen-dollar.jpg" },
-  { id: "seeing-beyond", title: "Seeing Beyond this Moment", thumb: "/images/thumbs/rmx-seeing-beyond.jpg" },
-  { id: "7_years", title: "7 years", thumb: "/images/thumbs/rmx-7-years.jpg" },
-  { id: "frame35", title: "Frame #35", thumb: "/images/thumbs/rmx-frame35.jpg" },
-  { id: "the-monitor", title: "The Monitor", thumb: "/images/thumbs/rmx-the-monitor.jpg" },
-  { id: "bloom", title: "In Bloom", thumb: "/images/thumbs/rmx-bloom.jpg" },
-]
 
 const R3MIX_Window: FC = () => {
   const [seed, setSeed] = useState("")
@@ -126,7 +118,7 @@ const R3MIX_Window: FC = () => {
         {content}
       </div>
 
-      {view === "selector" && <WorkSelector works={works} selectedId={activeRemix} onOpen={openWork} />}
+      {view === "selector" && <WorkSelector works={R3MIX_WORKS} selectedId={activeRemix} onOpen={openWork} />}
 
       <div className={clsx("p-4 absolute top-0 left-0 h-full w-full overflow-auto", view === "about" ? "block" : "hidden")}>
         <p>R3MIX is a series of glitch studies. Existing still art reimagined with constantly evolving movement.</p>

@@ -40,6 +40,7 @@ Random gets a piece-level picker and the open call learns to carry a piece. `ran
 ## Progress
 
 - 2026-11-30 plan written
+- 2026-11-30 step 1: `data/pieces.ts` (R3MIX, 3xGP lists moved; PIECES for the eight windows), `randomArtPick` replaces `randomArtKey`; Home and Find open `pick.windowKey` until step 3; checks 1 pass
 
 ## Decisions
 
@@ -47,5 +48,7 @@ Random gets a piece-level picker and the open call learns to carry a piece. `ran
 - Normal: how a window learns its piece: a request `{ windowKey, pieceId, nonce }` in WindowsContext, cleared by a plain `handleOpen`, read once on mount for initial state and on each new nonce while open. Reverse: drop the request and the optional argument.
 - Normal: pick shape: `{ windowKey: string; pieceId?: string }`, `pieceId` only for multi-piece windows. Reverse: return the window key alone as before.
 - Normal: Home's "click here" excludes nothing (as today); Find excludes its last pick's window only (as today). Reverse: n/a, unchanged behavior.
+
+- Normal: step 1 points Home and Find at `randomArtPick().windowKey` so the branch typechecks between steps; step 3 passes the piece. Reverse: n/a, superseded in step 3.
 
 ## Parked asks
