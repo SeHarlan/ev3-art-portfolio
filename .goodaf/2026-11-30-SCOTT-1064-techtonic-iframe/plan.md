@@ -64,6 +64,7 @@ Red run: <set by execute: the command, and the assertion it failed on>
 
 - 2026-11-30 plan written
 - 2026-11-30 plan check: 1 must-fix fixed, 2 notes adopted, 0 dismissed
+- 2026-11-30 step 1: Techtonic worktree on goodaf/SCOTT-1064-allow-ev3-framing (from main 366cc428), bun install --frozen-lockfile, .env linked; no checks
 
 ## Decisions
 
