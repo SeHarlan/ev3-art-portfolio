@@ -7,8 +7,7 @@ import MediaWindow from "../MediaWindow"
 const SOMEDAYS: ZeumsWindow = {
   title: "some days",
   about: [
-    "A poem about running from a dark melancholy: some days pulling free of the fog, some days caught in it, and choosing each time to begin the trek again.",
-    "The video was recorded from a GLSL algorithm EV3 wrote for it.",
+    "An original poem accompanied by a visual performance modified with code.",
   ],
   size: { w: 600, h: 900 },
   position: { x: 200, y: 10 },

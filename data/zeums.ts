@@ -96,7 +96,7 @@ export const ZEUMS = {
     about: [
       "Completed during the Primavera Digitale residency and exhibited in Florence, Italy.",
       "It explores two interpretations of the biblical sacrifice of Isaac, one cynical and one inspiring, each exalting him as a willing sacrifice and foreshadowing Christ.",
-      "Made with GLSL shaders and TouchDesigner from \"The Sacrifice of Isaac\" by Valdés Leal.",
+      "Made with GLSL shaders and TouchDesigner, using elements from the painting \"The Sacrifice of Isaac\" by Valdés Leal.",
     ],
     size: { w: 960, h: 600 },
     position: { x: 225, y: 75 },
@@ -191,7 +191,6 @@ export const ZEUMS = {
     title: "Tune Out",
     about: [
       "Original musical compositions looped and paired with GAN generated videos.",
-      "The series marked the transition from musician to creative technologist.",
     ],
     size: { w: 960, h: 600 },
     position: { x: 350, y: 150 },
