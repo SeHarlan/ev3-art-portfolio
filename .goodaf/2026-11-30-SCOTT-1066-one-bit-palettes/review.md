@@ -36,8 +36,9 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
 
 ## Bug notes
 
-none
+- B1. 2026-11-30 "make the "gray" dithered areas darker in the dark version"
+  Done: 2026-11-30, ecf55e3, small change, no repro test (1-Bit Dark gray fills use a staggered 25% dot pattern; disabled text keeps the 50% checker; check 2 rerun on 12 shots: `colors: #000000 #ffffff`)
 
 ## Follow-ups
 
-none
+- 2026-11-30 small changes in review: head ecf55e3; did B1; not reviewed
