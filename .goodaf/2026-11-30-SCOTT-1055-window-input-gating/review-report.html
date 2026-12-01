@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review SCOTT-1055</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e6; --panel: #f6f6f8;
+  --accent: #2856d8; --bad: #b3261e; --bad-bg: #fdecea; --ok: #1e7b34; --ok-bg: #e7f4ea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --fg: #e8e8ea; --muted: #a0a0a8; --line: #2e2e33; --panel: #1f1f23;
+    --accent: #8aa8ff; --bad: #ff8a80; --bad-bg: #3a1d1b; --ok: #7fd18f; --ok-bg: #18301e; --warn: #f0c060; --warn-bg: #352b14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.status { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.status p { margin: 2px 0; }
+.verdict { font-weight: 600; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.ask { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.ask.must { border-left-color: var(--bad); }
+.ask p { margin: 4px 0; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: var(--panel); color: var(--muted); margin-right: 6px; }
+.tag.must { background: var(--bad-bg); color: var(--bad); }
+.rec { font-weight: 600; }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+.elevated { background: var(--warn-bg); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.elevated p { margin: 3px 0; }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.wide { overflow-x: auto; }
+ul { padding-left: 20px; }
+.muted { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SCOTT-1055 Selector icons can't be clicked or double-clicked; windows take input only while active</h1>
+<div class="status">
+  <p class="verdict bad">1 must-fix ask open</p>
+  <p>Built on <code>goodaf/SCOTT-1055-window-input-gating</code>, not merged · reviewed commit <code>a41ee82</code>, final <code>1fb5f03</code> · ticket In Review</p>
+  <p>Review: general reviewer, Codex · 2 fix rounds</p>
+  <p>Running at <a href="http://localhost:3055">http://localhost:3055</a></p>
+</div>
+
+<h2>Asks</h2>
+<p class="muted">The recommendation happens unless you say otherwise.</p>
+<div class="ask must">
+  <p><span class="tag must">A1 · must-fix</span><strong>While a work's Seed field is open, a click on another window or its taskbar button gets undone, and the seed window stays on top.</strong></p>
+  <p>Affects Maurer Expanse, it's just noise, DUET, ITB and remember.exe. Left as built, you can't switch windows by clicking until you close the Seed field with Escape, Use or Clear.</p>
+  <p class="rec">Recommend: change — give SeedDropdown's focus effect a <code>[seedOpen]</code> dependency list, so it focuses the field once on opening instead of after every render. The round-2 fixer tried this in the browser and the other window then stayed active; it isn't committed.</p>
+  <details><summary>Where</summary><p><code>components/SeedDropdown.tsx:31</code> refocuses its field after every render; with the new focus activation at <code>components/Window.tsx:116</code>, that refocus puts the seed window back on top after any click elsewhere re-renders it.</p></details>
+</div>
+
+<h2>Worth checking by hand</h2>
+<ul>
+  <li>Open Maurer Expanse (2023 folder), click Seed, then click another window's taskbar button → today Maurer stays active (A1); with A1's change, the other window comes forward.</li>
+  <li>With a folder active and Welcome open behind it, press Shift+Tab a few times → once focus enters Welcome, its title bar highlights and it takes the keys (new: focus now activates a window).</li>
+  <li>In 2026, select "on being human" and press Enter → it opens its own piece selector, but that selector doesn't take keyboard focus; arrows do nothing until you click it.</li>
+</ul>
+
+<h2>Outcome</h2>
+<p class="muted">Each check ran on <code>a41ee82</code> before fixes and again on final <code>1fb5f03</code>.</p>
+<div class="wide"><table>
+  <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
+  <tr><td>1</td><td>After Sk3tch, one click selects and a double-click opens a selector icon, also from behind another window</td><td class="pass">pass</td><td>Browser check on <code>:3055</code> → with <code>#p95-paint-styles</code> still present, options have <code>pointer-events: auto</code>; one click set <code>aria-selected="true"</code> and highlighted 2026; from behind Welcome, one click selected and brought 2026 forward, a double-click opened the work</td></tr>
+  <tr><td>2</td><td>After Enter opens a work, arrows don't move the selector; 3xGP keys only while 3xGP is active</td><td class="pass">pass</td><td>Browser check → after Enter then →→, the folder's selection unchanged, focus <code>BODY</code>; <code>c</code> defaultPrevented <code>true</code> with 3xGP active, <code>false</code> with 2024 active, <code>false</code> with R3MIX active (R3MIX case on <code>a41ee82</code> only)</td></tr>
+  <tr><td>3</td><td>Closing or minimizing the top window makes the next one active</td><td class="pass">pass</td><td>Browser check → the next window got <code>bg-windowsHeader</code> and a pressed taskbar button after close and after minimize; Welcome's "My Computer" link acted on the first click</td></tr>
+  <tr><td>4</td><td>New tests</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0, 52 pass, 0 fail; <code>npx tsc --noEmit -p tsconfig.json</code> → exit 0</td></tr>
+</table></div>
+
+<h2>Deviations from the spec</h2>
+<ul>
+  <li>"One click on a background window brings it forward" fails while a Seed field is open: that window takes activation back (A1).</li>
+  <li>"Only the work's window responds" holds for sketches and HTML pieces, but a work that opens its own piece selector (such as "on being human") doesn't give that selector keyboard focus after Enter, so arrows reach no window until you click. The folder's selection no longer moves, which was the bug.</li>
+  <li>Beyond the spec: moving keyboard focus into a window (Tab) now activates it, as in Windows 95, and a minimized window is <code>inert</code>. Both came from review findings F1 and F2.</li>
+</ul>
+
+<h2>Elevated decisions</h2>
+<div class="elevated">
+  <p><strong>Review F1 and F3 needed two ways a window becomes active that the plan didn't settle: Tab could move focus into a background window, and Sk3tch's capture pointerdown <code>preventDefault</code> suppressed the bubbling <code>mousedown</code> that activated it.</strong></p>
+  <p>Options: activate on focus via <code>onFocusCapture</code>, or make background focusables unreachable (<code>inert</code> on every inactive window would block the required click-through); for Sk3tch, add a capture handler beside <code>onMouseDown</code> or replace it.</p>
+  <p>Chose: <code>onFocusCapture</code> activation, as Windows 95 activates a window on focus, plus <code>inert</code> only while minimized, and <code>onPointerDownCapture</code> in place of <code>onMouseDown</code>, so one activation handler runs before anything in the tree can cancel it.</p>
+  <p>Reverse: revert <code>af77b18</code> (focus activation, inert) and <code>aef21a1</code> (restores <code>onMouseDown={changeOrder}</code>).</p>
+</div>
+
+<h2>Decided for you</h2>
+<details><summary>5 decisions</summary>
+<ul>
+  <li>How to remove the class collision: rename the site's selector classes to <code>ev3-icon*</code> instead of patching the vendored Sk3tch bundle, which another task re-vendors.</li>
+  <li>Where the active window comes from: derived from the order plus open and minimized state, instead of reordering on close and minimize.</li>
+  <li>Iframes in an inactive window: they stay non-interactive, so the first click on one only activates the window (a cross-origin iframe can't take a forwarded click).</li>
+  <li>Minimized windows: their container ignores the pointer, since a minimized window only fades out and its invisible selector had caught a desktop double-click.</li>
+  <li>Redundant <code>&amp;&amp; !isMin</code> checks in <code>Sk3tch.tsx</code> and <code>usePieceFocus.tsx</code>: left as they are, harmless.</li>
+</ul>
+</details>
+
+<h2>Not verified or skipped</h2>
+<ul>
+  <li>The 3xGP check with R3MIX active was run before the fixes, not after; the 3xGP-active and 2024-active cases were run on the final commit.</li>
+  <li>That a parent-side <code>blur()</code> releases keyboard focus from inside a cross-origin piece iframe: only the listbox case was checked in the browser.</li>
+  <li>Browsers other than Chromium: every browser check ran in Chromium only.</li>
+  <li>Clicking a piece window's title bar activates it but leaves focus on <code>BODY</code>. The round-2 re-review traced it to code unchanged since main; it wasn't checked on main in a browser.</li>
+  <li>Fix round 1 fixed F2 in F1's commit <code>af77b18</code> instead of its own commit.</li>
+</ul>
+
+<h2>Review</h2>
+<p>4 fixed · 1 tracked · 0 dropped · 1 ask</p>
+<details><summary>Fixed</summary>
+<ul>
+  <li>F1 Tab moved focus into a background window, which then took keys while another window stayed highlighted — <code>af77b18</code></li>
+  <li>F2 A minimized Find's invisible Randomize still took clicks — <code>af77b18</code></li>
+  <li>F3 One click didn't bring an inactive Sk3tch forward when Sk3tch cancelled the pointerdown — <code>aef21a1</code></li>
+  <li>F5 A piece that finished loading in a background window pulled that window back on top — <code>1fb5f03</code></li>
+</ul>
+</details>
+<details><summary>Dropped</summary>
+<ul>
+  <li>None.</li>
+</ul>
+</details>
+
+<h2>Tracked follow-ups</h2>
+<p class="muted">Not done unless you pull one in. They don't become tickets.</p>
+<h3>test coverage</h3>
+<ul>
+  <li>T1 Add the other half of the two new guard tests (a background window's pointerdown pushes a new order; <code>focusPiece</code> on the active window focuses its iframe), so a guard that grows too broad fails a test.</li>
+</ul>
+
+<footer>
+  <p>Answer in the review session, one line: "A1 leave, T1 in", "all as recommended", or a bug you found.</p>
+  <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1055-window-input-gating/.goodaf/2026-11-30-SCOTT-1055-window-input-gating/review.md</code></p>
+</footer>
+
+</main>
+</body>
+</html>
