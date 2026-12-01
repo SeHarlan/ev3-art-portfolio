@@ -40,8 +40,13 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
   Done: 2026-11-30, ecf55e3, small change, no repro test (1-Bit Dark gray fills use a staggered 25% dot pattern; disabled text keeps the 50% checker; check 2 rerun on 12 shots: `colors: #000000 #ffffff`)
 - B2. 2026-11-30 "do the lightness equivalent fo the gray in  the light 1bit theme"
   Done: 2026-11-30, 88cf56c, small change, no repro test (1-Bit gray fills use a staggered 25% black dot pattern on white; disabled text keeps the 50% checker; check 2 rerun on 12 shots: `colors: #000000 #ffffff`, exit 0 each)
+- B3. 2026-11-30 "good, now just change the order and names so its "monochrome" (was standard), "1-bit B" (dark), "1-bit W" (light), "classic""
+  Done: 2026-11-30, 9f9ac5a, small change, no repro test (labels and order now Monochrome, 1-Bit B, 1-Bit W, Classic in My Computer and the View menu; keys unchanged, so saved choices carry over; browser check: order in both places, each applies and survives reload)
+- B4. 2026-11-30 "also lets darken the main bg color of monochrome"
+  Done: 2026-11-30, 683f216, small change, no repro test (read as Monochrome's desktop: `--p95-desktop` #606060 → #484848, a step above the #404040 workspace; browser check reads #484848)
 
 ## Follow-ups
 
 - 2026-11-30 small changes in review: head ecf55e3; did B1; not reviewed
 - 2026-11-30 small changes in review: head 88cf56c; did B2; not reviewed
+- 2026-11-30 small changes in review: head 683f216; did B3, B4; not reviewed
