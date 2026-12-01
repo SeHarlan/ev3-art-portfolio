@@ -1,6 +1,6 @@
 # Plan: SCOTT-1067 Icons follow the selected palette (Monochrome and 1-bit) via filters
 
-Tier: Standard · spike · visual diff
+Tier: Standard · visual diff
 Branch: goodaf/SCOTT-1067-icon-palette-filters · Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1067-icon-palette-filters
 Tags: visual: all of it (icon filters, CSS, render-site classes)
 
@@ -31,7 +31,7 @@ Icons are `<img>`s, so they can't read the `--p95-icon-*` tokens that recolor th
 - `bw-dark`: pixel icons get `url(#ev3-threshold-invert)`; art gets `url(#ev3-dither)`.
 - `win95` and `standard`: no rule.
 
-**Fallback:** if the dither shows nothing or stale output in Safari (WebKit has a history of `feImage` not rendering on HTML elements), replace it in Safari only with a canvas Bayer dither. Thumbnails are same-origin, so the canvas isn't tainted. Record it as Elevated.
+**Canvas dither:** art under the 1-bit palettes is drawn by `components/DitheredIcon.tsx` as an 8×8 Bayer dither on a canvas at device pixels, in every browser (taskbar, title bars, Large Icons); the `#ev3-dither` SVG filter shows until the canvas is ready, or if it fails. Thumbnails are same-origin, so the canvas isn't tainted.
 
 **Research** (checked 2026-11-30, nothing run in a browser yet):
 - **Threshold:** discrete transfer steps at k/n. `tableValues="0 1"` maps #808080 (luma 0.502 in sRGB) to white, so the step goes at 0.6 to split Win95 darks from lights like the chrome's glyph tokens (`styles/globals.css:176-186`). Sources: https://www.w3.org/TR/filter-effects-1/
@@ -60,21 +60,24 @@ Icons are `<img>`s, so they can't read the `--p95-icon-*` tokens that recolor th
    - Fix any non-#000/#fff pixels found.
 4. Firefox and Safari: computer-use gets only read access to browsers, so the executor can't switch palettes there. These two are judged in the user's own check at the spike report, with the dev server running. The report asks the user to view 1-Bit W, 1-Bit B and Monochrome in both browsers. If the Safari dither fails there, the canvas fallback is that reply's follow-up. Before the report, the executor confirms in the Chrome check that the filter fails gracefully (an icon whose filter errors still shows) by pointing one rule at a missing `#id`.
 5. Classic and Standard: screenshot against main at DPR 1. Icon regions must be pixel-identical.
+6. Tests. Move `DitheredIcon.tsx`'s per-pixel pass (Bayer thresholds, alpha cut at 128, luma) into a pure exported function in a module the node tests can import without React (e.g. `data/dither.ts`), used by `DitheredIcon`. In `components/icons.test.tsx`: a flat gray yields only 0 and 255 with a white share within 1/64 of its luma and an 8×8 repeat; pixels under alpha 128 come out transparent. In `components/groups.test.tsx`: `iconKindClass` gives `ev3-icon-pixel` for every `/svg/*-icon.svg`, the static icon and Maurer's logo, and `ev3-icon-art` for every other `ICONS` entry. Files: `components/DitheredIcon.tsx`, the new module, the two test files. Checks: 2
+7. Rerun the Chrome checks on the finished code: checks 1 and 2's commands, at DPR 1 and 2, all exit 0. Files: none (shots stay out of git unless a crop is needed for the review). Checks: 1, 2
+8. Hand check 3 to review: the Progress line for step 7 notes Firefox and Safari are the user's check in review, with the views listed in check 3. Files: `plan.md`. Checks: 3
 
-## Keep or discard (spike, in place of Acceptance checks)
+## Acceptance checks
 
-| Criterion (the ticket's line, in a few words) | How it's judged |
-|---|---|
-| Monochrome: every icon gray | Chrome shot under `gray`: `pixelcount.mjs` in a gray mode (every pixel has R=G=B) on icon boxes exits 0; Firefox and Safari by eye |
-| 1-bit: only #000/#fff in icons, DPR 1 and 2 | `node .goodaf/2026-12-01-SCOTT-1067-icon-palette-filters/pixelcount.mjs <png> <mask.json>` on Chrome shots under `bw` and `bw-dark` at DPR 1 and 2 prints `colors: #000000 #ffffff` (plus transparent-area desktop/chrome colors excluded by the mask) and exits 0; Firefox and Safari by eye at DPR 2 (Retina) |
-| Pixel icons crisp, art recognizably dithered | By eye at 16 px (title bar), 20 px (taskbar, Start) and 56/96 px (desktop, Large Icons) in all three browsers; screenshots go in the spike report |
-| Classic and Standard unchanged | Chrome shots under `win95` and `standard` diffed against main's at DPR 1: zero differing pixels |
-| Discard signal | No filter or fallback holds pure #000/#fff in one browser, or the art is unrecognizable at 16–20 px |
+Run from the task folder `.goodaf/2026-12-01-SCOTT-1067-icon-palette-filters/` with the worktree's dev server on the recorded port (`$(git rev-parse --git-dir)/goodaf-port`, 3067), and main's on a fresh port from the root checkout for check 1's Classic diff. Each `capture.mjs` run writes `<theme>@<scale>x-{open,folder,<work>}.png` plus a `.json` mask per view.
+
+| # | Done-when (the ticket's line, in a few words) | Command | Expected result | Verified by |
+|---|---|---|---|---|
+| 1 | Monochrome and Standard gray; Classic identical to main | `node capture.mjs http://localhost:3067 out gray,standard,win95 1,2`, `node capture.mjs http://localhost:<main port> main win95 1`, then `node pixelcount.mjs out/<shot>.png out/<shot>.json --gray` on every gray and standard shot, and `node pixelcount.mjs out/win95@1x-<view>.png out/win95@1x-<view>.json --against main/win95@1x-<view>.png` per view | every run exits 0: gray and standard shots have R=G=B on every icon pixel; win95 shots have zero differing icon pixels | the commands themselves |
+| 2 | 1-bit: only #000/#fff at DPR 1 and 2, pixel icons ink/paper, art device-pixel 8×8 Bayer | `node capture.mjs http://localhost:3067 out bw,bw-dark 1,2`, then `node pixelcount.mjs out/<shot>.png out/<shot>.json` on each; `yarn test` for the dither | every pixelcount run prints `colors: #000000 #ffffff` and exits 0, and its per-icon lines show art as `ev3-icon-dithered`; the dither tests pass | the commands; new tests in `components/icons.test.tsx` for the dither (step 6): it has branches (alpha, threshold per cell) and nothing else pins the 8×8 pattern |
+| 3 | Firefox and Safari match Chrome | browser check: http://localhost:3067 in Firefox and Safari at DPR 2; switch Monochrome, Standard, 1-Bit W, 1-Bit B; look at the desktop, the 2023 folder in Large Icons, DUET's and Maurer Expanse's title bars, the taskbar | icons gray, or ink and paper with dithered art, as in Chrome; Classic unchanged | the user's browser check in review (answer 1a at promotion) |
 
 ## Hard rules
 
 - Full check: `yarn test` and `npx tsc --noEmit -p tsconfig.json`; lint: none in this repo: `next lint` prompts to set up ESLint.
-- No new image files and no edits to existing icon images; filters only (the canvas fallback is the one exception, Safari only).
+- No new image files and no edits to existing icon images; icons change through filters and the runtime canvas dither only.
 - No new packages. Playwright comes from the global `@playwright/cli` (as in SCOTT-1066's `capture.mjs`) and drives installed Chrome. Installing Playwright's Firefox or WebKit builds is a download and needs the user's yes, so Firefox and Safari are checked through the installed apps.
 - `public/sk3tch/app.js` is untouched; Sk3tch's in-app icons are out of scope.
 
@@ -91,6 +94,8 @@ Icons are `<img>`s, so they can't read the `--p95-icon-*` tokens that recolor th
 - 2026-12-01 user ask, finer dither on 2× screens: tried a half-px Bayer tile (`feImage` 2 CSS px) and an 8×8 Bayer in a 4 px box; Chrome renders any `feImage` cell under 1 CSS px blank (art went solid black), so reverted; an 8×8 Bayer at 1 CSS px cells works
 - 2026-12-01 user change, canvas dither: `components/DitheredIcon.tsx` draws art under the 1-bit palettes as an 8×8 Bayer dither at device pixels (taskbar, title bar, Large Icons), SVG filter showing until it's ready; `tsc`, `yarn test` pass; Chrome gray/bw/bw-dark × 4 views × DPR 1, 2: 24 `pixelcount.mjs` exit 0, every visible 1-bit art icon is the canvas one; live switch bw → Monochrome → 1-Bit B swaps 5/5 art icons each way
 
+- 2026-12-01 promoted: Standard · spike · visual diff → Standard · visual diff; steps 6, 7, 8 added
+
 ## Decisions
 
 - Normal: icon kind marked by a class from one helper (`iconKindClass`), not by `src` attribute selectors: next/image rewrites PNG `src` to `/_next/image?url=…`, which would make the selectors brittle. Reverse: delete the helper and select on `src`.
@@ -106,4 +111,3 @@ Icons are `<img>`s, so they can't read the `--p95-icon-*` tokens that recolor th
 - User's direction (2026-12-01): art under the 1-bit palettes is dithered on a canvas at device pixels with an 8×8 Bayer matrix, in every browser, not only as Safari's fallback; this departs from the hard rule "filters only". The `#ev3-dither` SVG filter stays as what shows until the canvas is ready, or if it fails. Reverse: unwrap the three `DitheredIcon` uses and delete `components/DitheredIcon.tsx` and the `.ev3-icon-dithered` rule.
 
 ## Parked asks
-
