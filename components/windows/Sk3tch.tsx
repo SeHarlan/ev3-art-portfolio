@@ -1,7 +1,6 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import { Theme, useThemeContext } from "@/context/ThemeProvider"
-import Window from "../Window"
-import { Aspect } from "@/hooks/useDragResize"
+import Window, { MediaAspect } from "../Window"
 import { FC, useEffect, useRef, useState } from "react"
 
 // Sk3tch's app bundle, vendored as a static file (public/sk3tch/app.js) and
@@ -31,13 +30,13 @@ interface Sk3tchApp {
   }): PaintUiHandle;
 }
 
-// Sk3tch's 4:3 canvas, contain-fit in its workspace: the window adds its bare frame (8 x 30) to the
-// host, and Sk3tch its toolbox, scrollbars, menu, color box and status bar (78 x 106) to the canvas.
-// Below a host of about 545 x 456 Sk3tch switches to its compact layout, 10px taller (public/sk3tch/app.js `ms`).
-const SK3TCH_ASPECT: Aspect = {
+// Sk3tch's 4:3 canvas, contain-fit in its workspace: Sk3tch adds its toolbox, scrollbars, menu,
+// color box and status bar (78 x 106) around it. Below a host of about 545 x 456 Sk3tch switches
+// to its compact layout, 10px taller (public/sk3tch/app.js `ms`).
+const SK3TCH_ASPECT: MediaAspect = {
   ratio: 4 / 3,
-  chrome: { w: 86, h: 136 },
-  compact: { below: { w: 553, h: 486 }, chrome: { w: 86, h: 146 } },
+  around: { w: 78, h: 106 },
+  compact: { below: { w: 545, h: 456 }, around: { w: 78, h: 116 } },
 }
 
 const Sk3tchWindow: FC = () => {

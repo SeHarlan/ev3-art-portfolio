@@ -5,7 +5,6 @@ import clsx from "clsx"
 import { FC, useEffect, useState } from "react"
 import SeedDropdown from "../SeedDropdown"
 import Window, { WindowMenuItem } from "../Window"
-import { INSET_CHROME } from "@/hooks/useDragResize"
 import WorkSelector from "../WorkSelector"
 
 type View = "selector" | "work" | "about"
@@ -55,7 +54,7 @@ const RememberWindow: FC = () => {
   ]
 
   return (
-    <Window windowKey={windowKey} aspect={{ ratio: data.ratio, chrome: INSET_CHROME }} initPosition={data.position} menu={menu} inset={view !== "selector"} wrapperClassName="bg-windowsPaper">
+    <Window windowKey={windowKey} aspect={{ ratio: data.ratio }} initPosition={data.position} menu={menu} inset={view !== "selector"} wrapperClassName="bg-windowsPaper">
       <div className={clsx("absolute inset-0 bg-black", view !== "work" && "invisible")}>
         {seed !== undefined && (
           <iframe

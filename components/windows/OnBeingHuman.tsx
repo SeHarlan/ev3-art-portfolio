@@ -1,6 +1,5 @@
 import { WINDOWS, usePieceRequest } from "@/context/WindowsProvider"
 import Window, { WindowMenuItem } from "../Window"
-import { INSET_CHROME } from "@/hooks/useDragResize"
 import { FC, useEffect, useState } from "react"
 import clsx from "clsx"
 import WorkSelector from "../WorkSelector"
@@ -20,7 +19,7 @@ const OnBeingHumanWindow: FC = () => {
 
   const active = works.find(w => w.id === activeId)
   // The open piece's ratio, else 9:16, plus the 44px action bar each piece page keeps under its art.
-  const aspect = { ratio: (view === "piece" && active?.ratio) || 9 / 16, chrome: { w: INSET_CHROME.w, h: INSET_CHROME.h + 44 } }
+  const aspect = { ratio: (view === "piece" && active?.ratio) || 9 / 16, around: { w: 0, h: 44 } }
 
   const openWork = (id: string) => {
     setActiveId(id)

@@ -1,6 +1,5 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import Window, { WindowMenuItem } from "../Window"
-import { INSET_CHROME } from "@/hooks/useDragResize"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import SeedDropdown from "../SeedDropdown";
@@ -31,8 +30,6 @@ const NoiseWindow: FC = () => {
     setSeedOpen(prev => !prev)
   }
   
-  // The default "a" mode's 16:9 frame.
-  const aspect = { ratio: 16 / 9, chrome: INSET_CHROME }
   const initPos = {
     x: 120,
     y: 20
@@ -71,8 +68,9 @@ const NoiseWindow: FC = () => {
   ]
 
 
+  // 16:9 is the default "a" mode's frame.
   return (
-    <Window windowKey={WINDOWS.NOISE} aspect={aspect} initPosition={initPos} menu={menu} wrapperClassName="bg-windowsPaper">
+    <Window windowKey={WINDOWS.NOISE} aspect={{ ratio: 16 / 9 }} initPosition={initPos} menu={menu} wrapperClassName="bg-windowsPaper">
       {/* {content} */}
       <div className={clsx("w-full h-full duration-200", activeContent === 0 ? "opacity-100" : "opacity-0")}>
         <Noise className={sketchCounter} menuOpen={seedOpenRef} seed={seed} isActive={isActiveRef} />

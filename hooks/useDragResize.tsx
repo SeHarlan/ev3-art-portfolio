@@ -31,9 +31,6 @@ export interface Aspect {
   compact?: { below: Size; chrome: Size };
 }
 
-/** A normal window's frame, title bar, menu row, inset bevel and status row around its content. */
-export const INSET_CHROME: Size = { w: 12, h: 76 }
-
 /** The largest window at the aspect's ratio that fits the desktop, and the opening position
  *  moved up or left only as far as it takes to keep that window on the desktop. */
 export function fitAspect(aspect: Aspect, desktop: Size, position: Position): { size: Size; position: Position } {
