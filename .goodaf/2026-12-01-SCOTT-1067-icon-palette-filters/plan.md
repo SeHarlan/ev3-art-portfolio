@@ -86,6 +86,7 @@ Icons are `<img>`s, so they can't read the `--p95-icon-*` tokens that recolor th
 - 2026-12-01 step 3: `capture.mjs` (icon-only hit-tested masks) and `pixelcount.mjs` (one-bit, `--gray`, `--against`); Chrome gray/bw/bw-dark at DPR 1 and 2, 24 shots, all exit 0; Maurer's logo reclassified as a pixel icon after it vanished under 1-Bit B
 - 2026-12-01 step 4: missing-filter probe (`url(#ev3-missing)` on bw pixel icons) leaves icons unfiltered in color, so failure is graceful; DPR 2 dither probe: 2×2 cells with near-threshold flips and a 1-px seam, still pure 1-bit; Firefox and Safari left to the user's check
 - 2026-12-01 step 5: Classic and Standard against main (root checkout on a fresh port) at DPR 1, 8 shots: `pixelcount.mjs --against` exit 0, zero differing icon pixels; control pair fails as expected
+- 2026-12-01 spike report: `report.md` and `shots/` crops; verdict keep, pending the user's Firefox and Safari check
 
 ## Decisions
 
