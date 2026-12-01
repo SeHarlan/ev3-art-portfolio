@@ -134,6 +134,9 @@ const P5Wrapper: FC<P5WrapperProps> = ({
     return () => {
       cleanUp && cleanUp();
       observer && observer.disconnect();
+      // p5's remove() only blocks a pending preload from running setup when it finds
+      // its loading div by id, which fails once React has detached the container.
+      (p5InstanceRef.current as any)?._incrementPreload();
       p5InstanceRef.current?.remove();
     };
   }, [sketch, seed, initialized]);
