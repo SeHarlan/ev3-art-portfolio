@@ -474,6 +474,11 @@ html, body {
   & .p95-size[aria-disabled='true'] .p95-size-preview {
     background: var(--p95-dither);
   }
+  /* The round brush's preview disc anti-aliases: threshold the size box
+     (opaque face) as with the tray logos. */
+  & .p95-size[data-shape='circle'] {
+    filter: contrast(1000);
+  }
 }
 
 /* Menu bar, Start menu and dropdown items: the selection highlight on hover
