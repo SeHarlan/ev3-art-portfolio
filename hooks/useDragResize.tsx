@@ -93,12 +93,13 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
   }, [])
 
   // Fit to the aspect before the first paint, then again whenever its ratio changes (R3MIX, on being human).
+  // While maximized, fit the size and position the window restores to, and leave it maximized.
   useBrowserLayoutEffect(() => {
     const screen = document.getElementById("window-container")
-    if (!aspect || isMax.current || !screen) return
+    if (!aspect || !screen) return
     const fitted = fitAspect(aspect, { w: screen.offsetWidth, h: screen.offsetHeight }, initPositionRef.current)
     initPositionRef.current = fitted.position
-    setPosition(fitted.position)
+    if (!isMax.current) setPosition(fitted.position)
     setSize(fitted.size)
   }, [aspect?.ratio])
 

@@ -11,7 +11,7 @@ import { WINDOWS } from "../../data/windows";
 import { WindowsContext, activeWindowOf } from "../../context/WindowsProvider";
 import MediaWindow, { WorkMedia } from "../MediaWindow";
 import Window from "../Window";
-import { Aspect, Position, Size, fitAspect } from "../../hooks/useDragResize";
+import useDragResize, { Aspect, Position, Size, fitAspect } from "../../hooks/useDragResize";
 import usePieceFocus from "../../hooks/usePieceFocus";
 import DUETWindow from "./DUET";
 import { DEFAULT_GROUP_BY, groupsFor } from "../../data/groups";
@@ -482,4 +482,80 @@ test("SCOTT-1065: fitAspect gives the largest window at the media's ratio that f
   const sk3tch: Aspect = { ratio: 4 / 3, chrome: { w: 86, h: 136 }, compact: { below: { w: 553, h: 486 }, chrome: { w: 86, h: 146 } } };
   assert.deepEqual(fitAspect(sk3tch, { w: 500, h: 400 }, { x: 0, y: 0 }).size, fitAspect({ ratio: 4 / 3, chrome: { w: 86, h: 146 } }, { w: 500, h: 400 }, { x: 0, y: 0 }).size);
   assert.deepEqual(fitAspect(sk3tch, { w: 1440, h: 860 }, { x: 0, y: 0 }).size, fitAspect({ ratio: 4 / 3, chrome: { w: 86, h: 136 } }, { w: 1440, h: 860 }, { x: 0, y: 0 }).size);
+});
+
+test("SCOTT-1065 F1: a piece of another ratio opened while maximized is fitted when the window is restored", () => {
+  // Drive the real hook through a minimal React 18 dispatcher: state and refs persist by call order,
+  // and effects run by React's rule (no dependency list, or one of its dependencies changed).
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const internals = require("react").__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED.ReactCurrentDispatcher;
+  const slots: unknown[] = [];
+  const effectDeps: (unknown[] | undefined)[] = [];
+  let slot = 0;
+  let effect = 0;
+  let dirty = false;
+  let pending: (() => void)[] = [];
+  const dispatcher = {
+    useContext: () => ({ minimizedState: [{}, () => null] }),
+    useRef: (init: unknown) => {
+      const i = slot++;
+      if (!(i in slots)) slots[i] = { current: init };
+      return slots[i];
+    },
+    useState: (init: unknown) => {
+      const i = slot++;
+      if (!(i in slots)) slots[i] = [init, (v: unknown) => { (slots[i] as unknown[])[0] = v; dirty = true }];
+      return slots[i];
+    },
+    useCallback: (fn: unknown, deps: unknown[]) => {
+      const i = slot++;
+      const prev = slots[i] as [unknown, unknown[]] | undefined;
+      if (!prev || deps.some((d, j) => !Object.is(d, prev[1][j]))) slots[i] = [fn, deps];
+      return (slots[i] as [unknown, unknown[]])[0];
+    },
+    useEffect: (run: () => void, deps?: unknown[]) => {
+      const i = effect++;
+      const before = effectDeps[i];
+      if (i in effectDeps && deps && before && !deps.some((d, j) => !Object.is(d, before[j]))) return;
+      effectDeps[i] = deps;
+      pending.push(run);
+    },
+  };
+  const g = globalThis as unknown as Record<string, unknown>;
+  const desktop = { w: 1440, h: 860 };
+  g.document = { getElementById: () => ({ offsetWidth: desktop.w, offsetHeight: desktop.h }) };
+  g.window = { innerWidth: 1440, innerHeight: 900, addEventListener: () => null, removeEventListener: () => null };
+  const chrome = { w: 12, h: 76 };
+  let result: ReturnType<typeof useDragResize> | undefined;
+  const render = (ratio: number) => {
+    do {
+      dirty = false;
+      slot = 0;
+      effect = 0;
+      pending = [];
+      const prev = internals.current;
+      internals.current = { ...dispatcher, useLayoutEffect: dispatcher.useEffect };
+      try {
+        result = useDragResize({ x: 150, y: 30 }, undefined, "on being human", { ratio, chrome });
+      } finally {
+        internals.current = prev;
+      }
+      pending.forEach((run) => run());
+    } while (dirty);
+    return result!;
+  };
+  try {
+    // on being human opens on a 9:16 piece and is maximized, then c (16:9) opens, then it's restored.
+    const portrait = render(9 / 16);
+    assert.deepEqual(portrait.size, fitAspect({ ratio: 9 / 16, chrome }, desktop, { x: 150, y: 30 }).size);
+    portrait.handleMaximize();
+    assert.equal(render(9 / 16).isMax, true);
+    render(16 / 9).handleMaximize();
+    const restored = render(16 / 9);
+    assert.equal(restored.isMax, false);
+    assert.deepEqual(restored.size, fitAspect({ ratio: 16 / 9, chrome }, desktop, { x: 150, y: 30 }).size);
+  } finally {
+    delete g.document;
+    delete g.window;
+  }
 });
