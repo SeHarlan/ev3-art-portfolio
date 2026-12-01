@@ -1,13 +1,14 @@
 import { WINDOWS } from "@/context/WindowsProvider"
+import { TECHTONIC_SITE } from "@/data/windows"
+import { aboutOf } from "@/data/works"
 import usePieceFocus from "@/hooks/usePieceFocus"
 import clsx from "clsx"
 import { FC, useState } from "react"
 import SeedDropdown from "../SeedDropdown"
+import Lines from "../Lines"
 import Window, { WindowMenuItem } from "../Window"
 
 type View = "site" | "about"
-
-const TECHTONIC_SITE = "https://techtonic.ev3.art/"
 
 /** The framed site's URL: the plain site for no seed, else the site booted with `?seed=`. */
 export const techtonicSrc = (seed: string): string =>
@@ -61,9 +62,7 @@ const TechtonicWindow: FC = () => {
       </div>
 
       <div className={clsx("p-4 absolute top-0 left-0 h-full w-full overflow-auto bg-windowsPaper", view === "about" ? "block" : "hidden")}>
-        <p className="mb-4">An exploration of pixels and natural movement. Digital systems with a life of their own, colliding and breaking apart, ebbing and flowing over time.</p>
-        <p className="mb-4">This long-form generative collection has 999 unique pieces, each grown from its own seed. Every piece opens at its snapshot, 33 seconds along its unique path, and keeps evolving from there for as long as you watch.</p>
-        <p className="mb-4">View the full standalone app <a href="https://techtonic.ev3.art" target="_blank" rel="noopener noreferrer" className="underline">here</a>.</p>
+        <Lines lines={aboutOf(windowKey)} paragraphClassName="mb-4" />
         <button className="classic-button px-2" onClick={() => setView("site")}>
           <span>Go back</span>
         </button>

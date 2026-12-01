@@ -1,7 +1,8 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import Window, { WindowMenuItem } from "../Window"
+import Lines from "../Lines"
+import { aboutOf } from "@/data/works"
 import { FC, ReactNode, use, useEffect, useMemo, useRef, useState } from "react"
-import Link from "next/link"
 import dynamic from "next/dynamic";
 import SeedDropdown from "../SeedDropdown";
 import clsx from "clsx";
@@ -97,15 +98,7 @@ const MaurerWindow: FC = () => {
       </div>
 
       <div className={clsx("p-4 absolute top-0 left-0 h-full w-full overflow-auto", activeContent === 1 ? "block" : "hidden")}>
-        <p>The Maurer Expanse is an infinite space filled with every possible iteration of a Maurer Rose.</p>
-        <br />
-        <p>This interactive, generative art is meant to encourage exploration and appreciation of the vast variety and beauty that can emerge from a simple algorithm.</p>
-        <br />
-        <p>Every time you view the piece, you are dropped into a new location with different parameters. Once there, you can control the coordinates and parameters to view any other part of the Maurer Expanse.</p>
-        <br />
-        <p>There are three versions, each with a distinct color palette and increasing rarity/decreasing supply. Void, Ink, and Neon</p>
-        <br />
-        <p>Press "m" or swipe in from the top right to view a navigation menu.</p>
+        <Lines lines={aboutOf(WINDOWS.MAURER)} listClassName="list-disc list-inside" />
         <br />
         <button className="classic-button px-2" onClick={() => setActiveContent(0)}>
           <span>Go back</span>

@@ -1,5 +1,8 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import Window, { WindowMenuItem } from "../Window"
+import Lines from "../Lines"
+import { aboutOf } from "@/data/works"
+import { ITB_MINT } from "@/data/windows"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import SeedDropdown from "../SeedDropdown";
@@ -42,7 +45,7 @@ const ITBWindow: FC = () => {
 
   const visit = () => {
     typeof window !== "undefined" &&
-      window.open("https://gamma.io/ordinals/collections/itb", "_blank");
+      window.open(ITB_MINT, "_blank");
   }
 
   const useSeed = (s: string) => {
@@ -102,35 +105,7 @@ const ITBWindow: FC = () => {
           activeContent === 1 ? "block" : "hidden"
         )}
       >
-        <p>
-          "in the beginning" is interactive generative art that explores the
-          metaphysical conflict of beauty and chaos.
-        </p>
-        <p>
-          It's a simulation of primordial soup with imposed order and simple
-          environmental rules.
-        </p>
-        <br />
-        <p>From this arises two conflicting organic elements.</p>
-        <p>
-          Each fighting for space, each spontaneously arising out of the other,
-          each able to be molded by the viewer.
-        </p>
-        <br />
-        <p>
-          Both are finely tuned to balance each other and maintain the pieces
-          form.
-        </p>
-        <p>
-          This form constantly shifts and grows around its initial momentum as
-          well as the viewers modifications.
-        </p>
-        <br />
-        <ul className="list-disc list-inside">
-          <li>drag the mouse to introduce new organic material</li>
-          <li>Hold "e" and drag the mouse to erase organic material</li>
-          <li>Press "k" to enter kill mode</li>
-        </ul>
+        <Lines lines={aboutOf(WINDOWS.ITB)} listClassName="list-disc list-inside" />
         <br />
         <button
           className="classic-button px-2"

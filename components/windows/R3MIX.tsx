@@ -1,9 +1,10 @@
 import { WINDOWS, usePieceRequest, useWindowsContext } from "@/context/WindowsProvider"
 import Window, { WindowMenuItem } from "../Window"
+import Lines from "../Lines"
+import { aboutOf } from "@/data/works"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import clsx from "clsx";
-import Link from "next/link";
 import WorkSelector from "../WorkSelector";
 import { R3MIX_WORKS } from "@/data/pieces";
 const RMX_dithered_sky = dynamic(
@@ -121,21 +122,7 @@ const R3MIX_Window: FC = () => {
       {view === "selector" && <WorkSelector works={R3MIX_WORKS} selectedId={activeRemix} onOpen={openWork} />}
 
       <div className={clsx("p-4 absolute top-0 left-0 h-full w-full overflow-auto", view === "about" ? "block" : "hidden")}>
-        <p>R3MIX is a series of glitch studies. Existing still art reimagined with constantly evolving movement.</p>
-        <br />
-        <p>Press "c" to clear the glitch effects and view the original piece</p>        
-        <br />
-        <p>Current R3MIX pieces:</p>
-        <ul className="list-disc list-inside">
-          <li>"dithered sky #11" by <Link href="https://x.com/Rez_inProgress" target="_blank" className="underline">Rez</Link></li>
-          <li>"DEGEN DOLLAR" by <Link href="https://x.com/solanapoet" target="_blank" className="underline">degen poet</Link></li>
-          <li>"Seeing Beyond this Moment" by <Link href="https://x.com/culturehacker" target="_blank" className="underline">culturehacker</Link></li>
-          <li>"7 Years of Abundance" by <Link href="https://x.com/michaelmicasso" target="_blank" className="underline">MEK</Link></li>
-          <li>"Frame #35" by <Link href="https://x.com/IDerech" target="_blank" className="underline">Derech</Link></li>
-          <li>"The Monitor" by <Link href="https://x.com/EmpressTrash" target="_blank" className="underline">EmpressTrash</Link></li>
-          <li>"In Bloom" by <Link href="https://x.com/strakts" target="_blank" className="underline">Strakts</Link></li>
-        </ul>
-          
+        <Lines lines={aboutOf(WINDOWS.R3MIX)} listClassName="list-disc list-inside" />
         <br />
         <button className="classic-button px-2" onClick={() => setView(activeRemix ? "sketch" : "selector")}>
           <span>Go back</span>

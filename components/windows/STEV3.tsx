@@ -1,9 +1,10 @@
 import { WINDOWS, usePieceRequest, useWindowsContext } from "@/context/WindowsProvider"
 import Window, { WindowMenuItem } from "../Window"
+import Lines from "../Lines"
+import { aboutOf } from "@/data/works"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import clsx from "clsx";
-import Link from "next/link";
 import WorkSelector from "../WorkSelector";
 import { GP_WORKS } from "@/data/pieces";
 
@@ -135,42 +136,7 @@ const STEV3_Window: FC = () => {
           view === "about" ? "block" : "hidden"
         )}
       >
-        <p className="font-bold">Three Glitch Preludes</p>
-        <br />
-        <p>“that which blooms in the desert”</p>
-        <p>“floating on taken by the tempest”</p>
-        <p>“icarus never did fall”</p>
-        <br />
-        <p>
-          Original digital art by{" "}
-          <Link
-            href="https://x.com/strakts"
-            target="_blank"
-            className="underline"
-          >
-            Strakts
-          </Link>
-          , modified with code by EV3
-        </p>
-        <br />
-        <p>
-          The concept for the base images originates from a deliberate isolation
-          of abstract, gestural forms. The glitch algorithms then interpret
-          their flow and character, sometimes honoring them, sometimes
-          deliberately distorting them.
-        </p>
-        <br />
-        <p>
-          Each piece begins with a preview of three motifs shown in succession,
-          before entering a random flow state where tension rises and falls at
-          unpredictable intervals.
-        </p>
-        <br />
-        <p>
-          The pieces remain in constant flux, glitched in real-time with
-          randomized and interacting parameters. No two viewings are ever
-          exactly the same. 
-        </p>
+        <Lines lines={aboutOf(WINDOWS.GP)} listClassName="list-disc list-inside" />
         <br />
         <button
           className="classic-button px-2"

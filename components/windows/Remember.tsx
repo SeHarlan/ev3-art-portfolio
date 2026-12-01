@@ -1,7 +1,7 @@
 import { WINDOWS, usePieceRequest } from "@/context/WindowsProvider"
 import usePieceFocus from "@/hooks/usePieceFocus"
 import { ZEUMS, rememberSrc } from "@/data/zeums"
-import { workByWindowKey } from "@/data/works"
+import { aboutOf } from "@/data/works"
 import clsx from "clsx"
 import { FC, useEffect, useState } from "react"
 import SeedDropdown from "../SeedDropdown"
@@ -73,7 +73,7 @@ const RememberWindow: FC = () => {
       {view === "selector" && <WorkSelector works={data.items} selectedId={activeId} onOpen={openWork} />}
 
       <div className={clsx("p-4 absolute top-0 left-0 h-full w-full overflow-auto bg-windowsPaper", view === "about" ? "block" : "hidden")}>
-        <Lines lines={workByWindowKey(windowKey)?.about ?? []} paragraphClassName="mb-4" />
+        <Lines lines={aboutOf(windowKey)} paragraphClassName="mb-4" />
         <button className="classic-button px-2" onClick={() => setView(seed !== undefined ? "work" : "selector")}>
           <span>Go back</span>
         </button>

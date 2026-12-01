@@ -91,6 +91,7 @@ Run against a production build: `yarn build && yarn start -p <port>` in the work
 - 2026-11-30 plan check: 4 must-fix fixed, 4 notes adopted (F5, F6, F9, F7's Cache-Control half), 2 dismissed (F7's Link half, F8).
 - 2026-11-30 step 1: before screenshots (42: desktop, Welcome after Skip, 2024 folder, Start 2024 cascade, all 19 work windows via ?window= with About open where it has one, mobile desktop) in screens/before/, uncommitted; taken with Chrome + SwiftShader so WebGL pieces render; checks: none
 - 2026-11-30 step 2: works catalog `data/works.ts` (19 works, About, stills, items, links), `Line`/`Segment` in `data/lines.ts`, Welcome copy in `data/welcome.ts`, `TAGS` from the catalog, zeums About moved to the catalog (MediaWindow, Remember and Home render through the new `components/Lines.tsx`, needed once zeums lost `about`); new `components/works.test.tsx`; checks 1 pass (`yarn test`: 8 suites, 68 tests, 0 fail)
+- 2026-12-01 step 3: every window renders its About from the catalog through `Lines` (DUET, it's just noise, ITB, Maurer Expanse, 3xGP, R3MIX, techtonic, on being human, MediaWindow, remember.exe), Sk3tch's in-app About text and the ITB/techtonic/OBH/Sk3tch URLs from `data/windows.ts`; `yarn test` 8 suites 0 fail; check 7 (About part): the step 1 set retaken on the branch (screens/step3/) and pixel-diffed with the taskbar clock masked: all 18 About-open shots, Welcome after Skip, the Start cascade and every static gallery identical; remember.exe and R3MIX differ by one anti-aliased pixel in their unchanged menu row's text (stable across reruns on the branch; the before set reused one page across navigations, the retake opens a fresh page per work); the rest is live animation, Welcome's typing progress and video loading
 
 ## Decisions
 
@@ -119,5 +120,8 @@ Run against a production build: `yarn build && yarn start -p <port>` in the work
 - Normal: the windows' external URLs (ITB mint, techtonic site, Sk3tch site, on being human's Manifold page) moved to `data/windows.ts` beside `TECHTONIC_MINT`, shared by windows and catalog. Reverse: inline them again.
 - Normal: `Lines` renders every href with `rel="noopener noreferrer"` (Welcome's link had `noreferrer` only; no visible change). Reverse: a per-segment rel.
 - Normal: `MediaWindow` and `Remember` look their About up by `windowKey` in the catalog; a window key outside it (some tests use `"Progress"` unquoted) renders an empty About. Reverse: pass About as a prop.
+- Normal: the windows that space their About with `<br />` (DUET, it's just noise, ITB, Maurer Expanse, 3xGP, R3MIX, on being human) keep the closing `<br />` before Go back in the window, not in the catalog, since it spaces the button, not the text. Reverse: add a trailing `br` line to each About.
+- Normal: 3xGP's piece titles in its About and on being human's come from `GP_WORKS`/`OBH_WORKS` in the catalog, not a second list. Reverse: write them out.
+- Normal: `components/Links.tsx` imports its icons by relative path: `Lines` renders it, and `obh.test` renders `Lines` without the test-only `@/` alias. Reverse: restore `@/` and import `testAlias` in `obh.test.tsx`.
 
 ## Parked asks

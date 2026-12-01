@@ -2,6 +2,8 @@ import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import { Theme, useThemeContext } from "@/context/ThemeProvider"
 import Window, { MediaAspect } from "../Window"
 import { FC, useEffect, useRef, useState } from "react"
+import { SK3TCH_SITE } from "@/data/windows"
+import { workByWindowKey } from "@/data/works"
 
 // Sk3tch's app bundle, vendored as a static file (public/sk3tch/app.js) and
 // loaded at runtime, so webpack never re-bundles it. Only what this window uses.
@@ -33,6 +35,8 @@ interface Sk3tchApp {
 // Sk3tch's 4:3 canvas, contain-fit in its workspace: Sk3tch adds its toolbox, scrollbars, menu,
 // color box and status bar (78 x 106) around it. Below a host of about 545 x 456 Sk3tch switches
 // to its compact layout, 10px taller (public/sk3tch/app.js `ms`).
+const SK3TCH = workByWindowKey(WINDOWS.SK3TCH)!
+
 const SK3TCH_ASPECT: MediaAspect = {
   ratio: 4 / 3,
   around: { w: 78, h: 106 },
@@ -81,7 +85,7 @@ const Sk3tchWindow: FC = () => {
           newSeed: true,
           theme,
           onTitle: setTitle,
-          about: { text: "An interactive glitchy painting app by EV3", url: "https://sk3tch.ev3.art" },
+          about: { text: SK3TCH.description, url: SK3TCH_SITE },
         })
         setApp({ engine, ui })
       })

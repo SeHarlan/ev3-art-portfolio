@@ -1,5 +1,7 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import Window, { WindowMenuItem } from "../Window"
+import Lines from "../Lines"
+import { aboutOf } from "@/data/works"
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import clsx from "clsx";
@@ -79,24 +81,7 @@ const DuetWindow: FC = () => {
       </div>
 
       <div className={clsx("p-4 absolute top-0 left-0 h-full w-full overflow-auto", activeContent === 1 ? "block" : "hidden")}>
-        <p>DUET is an audio-visual art algorithm.</p>
-        <br />
-        <p>Each visual element corresponds to a musical one. Line length determines note value, rhythms correlate with line opacity, and each color palette belongs to a specific musical scale.</p>
-        <br />
-        <p>The arrangement of lines is an exploration and mutation of Epicycloid patterns. Because the lines' placement and distance come from mathematic formulas, more often than not, it leads to repeating patterns in the notes. </p>
-        <br />
-        <p>The line/note patterns combine with rhythms to form endless motifs and melodies generated in real time.</p>
-        <br />
-        <p>Tap the "Click Me" button to begin the DUET.</p>
-        <ul className="list-disc list-inside">
-          <li>"m" or swipe up/down from the bottom to toggle the menu</li>
-          <li>Space bar or double tap to play/pause</li>
-          <li>"e" to play the extended version</li>
-          <li>"f" to fast forward</li>
-          <li>"s" to save a screenshot</li>
-          <li>"r" to replay</li>
-          <li>"n" to generate a new DUET</li>
-        </ul>
+        <Lines lines={aboutOf(WINDOWS.DUET)} listClassName="list-disc list-inside" />
         <br />
         <button className="classic-button px-2" onClick={() => setActiveContent(0)}>
           <span>Go back</span>

@@ -346,3 +346,6 @@ export const absoluteUrl = (path: string): string => /^https?:\/\//.test(path) ?
 
 /** The work's page, root-relative. */
 export const workPath = (work: Work): string => `/work/${work.slug}`
+
+/** A window's About lines; none for a window outside the catalog. */
+export const aboutOf = (windowKey: string): Line[] => workByWindowKey(windowKey)?.about ?? []
