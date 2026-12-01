@@ -50,7 +50,7 @@ Portfolio (this worktree):
 
 Oracle commit: cf84fc12fa48ce96ac32ff9ca9c7f5440bec321a (Techtonic branch goodaf/SCOTT-1064-allow-ev3-framing)
 Oracle paths: /Users/scottharlan/Scottys art/Techtonic/.claude/worktrees/SCOTT-1064-allow-ev3-framing/src/pages/frame-headers.test.ts, /Users/scottharlan/Scottys art/Techtonic/.claude/worktrees/SCOTT-1064-allow-ev3-framing/src/pages/canvas/seed-url.framed.test.ts
-Red run: <set by execute: the command, and the assertion it failed on>
+Red run: skeleton Techtonic commit 3c49c7e5 (`pushSeed` inverted push/replace and drops other params; `vercel.json` adds a second `/` rule with a partial CSP and swaps the two redirects). `bun test src/pages/frame-headers.test.ts` → 0 pass 4 fail, all `expect`: sources `["/", "/(.*)"]` ≠ `["/(.*)"]`; first rule's headers ≠ the 4-header list; keys contain `x-frame-options`; redirects order ≠ main's. `bun test src/pages/canvas/seed-url.framed.test.ts` → 0 pass 5 fail, all `expect`: framed kinds `["push"]` ≠ `["replace"]`; framed `noWarp` kept false ≠ true; standalone kinds `["replace"]` ≠ `["push"]`; standalone `noWarp` false ≠ true; neither-set kinds `["replace"]` ≠ `["push"]`.
 
 ## Hard rules
 
