@@ -96,17 +96,21 @@
     0 0 / calc(2 * var(--u)) calc(2 * var(--u));
 }
 
-/* Grayscale: Win95 bevels, every hue mapped to a gray. */
-:root[data-p95-theme='gray'] {
-  --p95-face: #e0e0e0;
+/* Grayscale: Win95 bevels, every hue mapped to a gray. Standard (temporary,
+   for comparison) is Sk3tch's own gray, so it also sets Sk3tch's tokens,
+   which otherwise fall back to Classic for a key Sk3tch doesn't know.
+   Monochrome (gray) adjusts a few below. */
+:root:is([data-p95-theme='gray'], [data-p95-theme='standard']),
+:root[data-p95-theme='standard'] .p95-root {
+  --p95-face: #d8d8d8;
   --p95-light: #f2f2f2;
   /* 64 under the face, as Win95's #808080 is under its #c0c0c0. */
   --p95-shadow: #989898;
   --p95-text-disabled: #707070;
-  --p95-title-bg: #0e0e0e;
-  --p95-select-bg: #000000;
+  --p95-title-bg: #2a2a2a;
+  --p95-select-bg: #1a1a1a;
   --p95-workspace: #404040;
-  --p95-desktop: #3c3c3c;
+  --p95-desktop: #606060;
   --p95-icon-shadow: #505050;
   --p95-icon-silver: #a8a8a8;
   --p95-icon-blue: #1a1a1a;
@@ -117,6 +121,13 @@
   --p95-icon-red: #404040;
   --p95-icon-maroon: #303030;
   --p95-paper: #f7f7f7;
+}
+/* Monochrome: a brighter face, a darker desktop and highlights. */
+:root[data-p95-theme='gray'] {
+  --p95-face: #e0e0e0;
+  --p95-title-bg: #0e0e0e;
+  --p95-select-bg: #000000;
+  --p95-desktop: #3c3c3c;
 }
 
 /* One-bit: every chrome pixel is ink or paper. 1-Bit W is black ink on white
