@@ -120,7 +120,7 @@ export const WORKS: Work[] = [
       li("\"r\" to replay"),
       li("\"n\" to generate a new DUET"),
     ],
-    still: "/images/DUET-icon.png",
+    still: "/images/thumbs/duet.jpg",
   }),
   work({
     slug: "its-just-noise",
@@ -138,7 +138,7 @@ export const WORKS: Work[] = [
       li("Press \"b\" to re-generate in a banner aspect ratio"),
       li("Press \"n\" to generate brand new noise"),
     ],
-    still: "/images/its_just_noise-icon.png",
+    still: "/images/thumbs/its-just-noise.jpg",
   }),
   work({
     slug: "itb",
@@ -159,7 +159,7 @@ export const WORKS: Work[] = [
       li("Hold \"e\" and drag the mouse to erase organic material"),
       li("Press \"k\" to enter kill mode"),
     ],
-    still: "/images/ITB-icon.png",
+    still: "/images/thumbs/itb.jpg",
     links: [{ label: "Mint", url: ITB_MINT }],
   }),
   series({
@@ -200,7 +200,7 @@ export const WORKS: Work[] = [
       br,
       p("Press \"m\" or swipe in from the top right to view a navigation menu."),
     ],
-    still: "/images/small-alt-logo.png",
+    still: "/images/thumbs/maurer-expanse.jpg",
   }),
   work({
     slug: "some-days",
@@ -208,7 +208,7 @@ export const WORKS: Work[] = [
     year: "2024", media: ["video"], experience: "Fixed",
     description: "An original poem accompanied by a visual performance modified with code.",
     about: paragraphs("An original poem accompanied by a visual performance modified with code."),
-    still: SOMEDAYS.items[0].thumb,
+    still: "/images/thumbs/some-days.jpg",
     items: zeumsItems(SOMEDAYS.items),
   }),
   work({
@@ -221,7 +221,7 @@ export const WORKS: Work[] = [
       p("This long-form generative collection has 999 unique pieces, each grown from its own seed. Every piece opens at its snapshot, 33 seconds along its unique path, and keeps evolving from there for as long as you watch."),
       p("View the full standalone app ", href("here", "https://techtonic.ev3.art"), "."),
     ],
-    still: "/images/techtonic-icon.png",
+    still: "/images/thumbs/techtonic.jpg",
     links: [{ label: "Standalone app", url: TECHTONIC_SITE }, { label: "Mint", url: TECHTONIC_MINT }],
   }),
   series({
@@ -250,7 +250,7 @@ export const WORKS: Work[] = [
       "An interactive glitchy painting app by EV3",
       "Showcased as an interactive installation in London, 2026 for the “mallow x Caravana: A Group Show” exhibit.",
     ),
-    still: "/svg/sk3tch-icon.svg",
+    still: "/images/thumbs/sk3tch.jpg",
     links: [{ label: "Standalone app", url: SK3TCH_SITE }],
   }),
   zeums("CEASEFIRE", {
