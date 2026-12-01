@@ -58,3 +58,7 @@ export const ITB_MINT = "https://gamma.io/ordinals/collections/itb"
 export const SK3TCH_SITE = "https://sk3tch.ev3.art"
 // The Manifold page of the on being human collection (contract 0x4759A45c80eB04571902df74200F0D8d6c83F070).
 export const OBH_PURCHASE_URL = "https://manifold.xyz/@ev3/contract/124346608"
+
+// EV3's social links, shown in Welcome and the Start menu.
+export const INSTAGRAM_URL = "https://www.instagram.com/ev3_art/"
+export const TWITTER_URL = "https://twitter.com/EV3_art"

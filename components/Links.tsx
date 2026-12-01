@@ -5,9 +5,9 @@ import TwitterIcon from "../public/svg/twitter"
 import Image from "next/image"
 import Link from "next/link"
 import { FC } from "react"
+import { INSTAGRAM_URL, TWITTER_URL } from "../data/windows"
 
-export const INSTAGRAM_URL = "https://www.instagram.com/ev3_art/"
-export const TWITTER_URL = "https://twitter.com/EV3_art"
+export { INSTAGRAM_URL, TWITTER_URL }
 
 const Links: FC<{className?: string, tabIndex?: number}> = ({className, tabIndex}) => {
   return (

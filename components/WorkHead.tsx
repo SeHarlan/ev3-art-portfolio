@@ -2,13 +2,10 @@
 // Twitter, the Markdown alternate and JSON-LD. Every catalog URL here is absolute on SITE_URL.
 import Head from "next/head"
 import { FC } from "react"
-import { SITE_URL, WORKS, Work, WorkItem, absoluteUrl, workPath } from "../data/works"
+import { SITE_DESCRIPTION, SITE_URL, WORKS, Work, WorkItem, absoluteUrl, workPath } from "../data/works"
 
 const PERSON_ID = `${SITE_URL}/#ev3`
 const WEBSITE_ID = `${SITE_URL}/#website`
-
-const SITE_DESCRIPTION =
-  "Art portfolio of EV3 — generative and interactive works including techtonic, on being human, 3xGP, DUET, ITB, and R3MIX."
 
 const person = {
   "@type": "Person",

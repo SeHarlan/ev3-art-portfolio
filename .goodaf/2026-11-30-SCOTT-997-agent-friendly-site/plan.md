@@ -106,6 +106,7 @@ Run against a production build: `yarn build && yarn start -p <port>` in the work
 - 2026-12-01 step 11: stills captured from the branch's production build (Chrome + SwiftShader, the piece element only): `public/images/thumbs/{duet,its-just-noise,maurer-expanse,itb,techtonic,sk3tch,some-days}.jpg`, each 1200px on its long side (some days 801×1200), JPEG q85; catalog stills point at them; check 1 pass (`yarn test` exit 0, "every local still, thumb and piece file exists under public/" passes)
 - 2026-12-01 slice 3 checks on the production build (`yarn build && yarn start -p 3100`): check 2: every marker for all 19 slugs except the literal `<title>` (as in slice 2), the six `grep -F`s match, `/work/nope` 404; check 4: `19`, `1`, `1`; `og:image` on `/work/{duet,some-days,sk3tch}` is the new still, each served 200
 - 2026-12-01 slice 3 done (full check: `yarn test` exit 0, `yarn build` exit 0)
+- 2026-12-01 step 12: `lib/markdown.ts` (`linesMarkdown` over `Line`s, `workMarkdown`, `homeMarkdown`, `llmsTxt`, `llmsFullTxt`); `SITE_DESCRIPTION` moved to `data/works.ts`, social URLs to `data/windows.ts`; new `components/agentOutputs.test.tsx` (5 tests); checks 3 and 5 content part pass (`yarn test` exit 0)
 
 ## Decisions
 
@@ -155,5 +156,9 @@ Run against a production build: `yarn build && yarn start -p <port>` in the work
 - Normal: iframes already carried titles (MediaWindow, techtonic, remember.exe, on being human); Sk3tch's canvas, inside its own app UI, gets no `role="img"`. Reverse: none needed.
 - Normal: stills are the frame each piece shows on load with the seed it picks itself (none of these pieces has a fixed default seed), captured as an element screenshot of the piece so no window chrome or piece UI shows: DUET 20 s after Click Me (at 6 s only a few lines had drawn); some days its video's frame at 0 with controls and Play hidden; Maurer Expanse at device scale 2, since its window is a fixed 1088px wide; Sk3tch its opening noise canvas, which is how the app starts. Some days' still is the new 801×1200 frame, not its 64×96 selector thumb. Reverse: recapture with the scratchpad's `stills.js`, or point `still` elsewhere in `data/works.ts`.
 - Normal: new links and buttons set `-webkit-tap-highlight-color: transparent`, so a tap on a touch screen draws no gray flash the old divs didn't. Reverse: drop the class.
+- Normal: Markdown `window` segments link the work's page (`/work/<slug>`, absolute); one opening a random pick or a non-work window (Welcome's "click here", "My Computer") is plain text, since no URL opens it. Reverse: link them to `/`.
+- Normal: a work's Markdown order: H1 title, facts line (as the HTML details block), description as a blockquote summary, still image, `## About`, then `## Pieces` (series: each piece with its kind and image, linked where it has a file), `## Media` (non-series files), `## Links`, `Canonical URL:` line. Text isn't Markdown-escaped: agents read it raw. Reverse: edit `workMarkdown`.
+- Normal: `SITE_DESCRIPTION` moved from `WorkHead.tsx` to `data/works.ts`, and `INSTAGRAM_URL`/`TWITTER_URL` from `Links.tsx` to `data/windows.ts` (re-exported by `Links`), so `lib/` reads them without importing React components. Reverse: move them back.
+- Normal: home Markdown's works list is headed "All works", as the HTML nav, each entry linking the page and its Markdown with year, experience and description. Reverse: edit `homeMarkdown`.
 
 ## Parked asks

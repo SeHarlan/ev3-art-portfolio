@@ -8,6 +8,10 @@ import { isGallery, rememberSrc, SOMEDAYS, ZEUMS, ZeumsItem, ZeumsKey } from "./
 
 export const SITE_URL = "https://www.ev3.art"
 
+/** The site's one-line summary: the WebSite JSON-LD's description and llms.txt's. */
+export const SITE_DESCRIPTION =
+  "Art portfolio of EV3 — generative and interactive works including techtonic, on being human, 3xGP, DUET, ITB, and R3MIX."
+
 export const MEDIA = ["code", "video", "image", "audio"] as const
 export const EXPERIENCES = ["Interactive", "Generative", "Fixed"] as const
 

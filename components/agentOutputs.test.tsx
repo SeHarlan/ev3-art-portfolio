@@ -1,0 +1,86 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { lineText } from "../data/lines";
+import { absoluteUrl, workBySlug, WORKS } from "../data/works";
+import { homeMarkdown, llmsFullTxt, llmsTxt, workMarkdown } from "../lib/markdown";
+
+const h1s = (markdown: string) => markdown.split("\n").filter(line => line.startsWith("# "));
+
+// Every Markdown link target: absolute on the canonical host or another site, never root-relative.
+const linkTargets = (markdown: string) => Array.from(markdown.matchAll(/\]\(([^)]*)\)/g), m => m[1]);
+
+test("SCOTT-997: each work's Markdown has its title, facts, About, still and canonical URL", () => {
+  for (const work of WORKS) {
+    const md = workMarkdown(work);
+    assert.deepEqual(h1s(md), [`# ${work.title}`], work.slug);
+    for (const fact of [work.year, ...work.media, work.experience, work.description]) {
+      assert.ok(md.includes(fact), `${work.slug}: ${fact}`);
+    }
+    // Each About line whole, once its links are unwrapped to their text.
+    const plain = md.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+    for (const line of work.about.map(lineText).filter(Boolean)) {
+      assert.ok(plain.includes(line), `${work.slug}: About line ${line}`);
+    }
+    assert.ok(md.includes(`](${absoluteUrl(work.still)})`), `${work.slug}: still`);
+    assert.ok(md.includes(`Canonical URL: https://www.ev3.art/work/${work.slug}`), work.slug);
+    for (const url of linkTargets(md)) assert.match(url, /^https:\/\//, `${work.slug}: ${url}`);
+  }
+});
+
+test("SCOTT-997: a work's Markdown lists its series pieces with images, its media files and its external links", () => {
+  const duet = workMarkdown(workBySlug("duet")!);
+  assert.ok(duet.includes("DUET is an audio-visual art algorithm."));
+  assert.ok(!duet.includes("## Pieces"));
+
+  const r3mix = workMarkdown(workBySlug("r3mix")!);
+  assert.ok(r3mix.includes("## Pieces"));
+  for (const item of workBySlug("r3mix")!.items) assert.ok(r3mix.includes(`![${item.title}](${absoluteUrl(item.thumb)})`), item.id);
+  assert.ok(r3mix.includes("[Rez](https://x.com/Rez_inProgress)"));
+
+  const terra = workMarkdown(workBySlug("t3rra")!);
+  assert.ok(terra.includes("https://k4xw43ajr4eh6re3.public.blob.vercel-storage.com/terra/"));
+
+  const progress = workMarkdown(workBySlug("progress")!);
+  assert.ok(progress.includes("## Media"));
+  assert.ok(progress.includes("https://www.ev3.art/pieces/progress/"));
+
+  const techtonic = workMarkdown(workBySlug("techtonic")!);
+  assert.ok(techtonic.includes("## Links"));
+  assert.ok(techtonic.includes("[Standalone app](https://techtonic.ev3.art/)"));
+});
+
+test("SCOTT-997: the home Markdown has Welcome's text and links every work's page and Markdown", () => {
+  const md = homeMarkdown();
+  assert.deepEqual(h1s(md), ["# EV3"]);
+  assert.ok(md.includes("I am EV3."));
+  assert.ok(md.includes("I explore art with code."));
+  // Welcome's in-app Sk3tch link becomes its page; the random pick and My Computer stay text.
+  assert.ok(md.includes("[Sk3tch](https://www.ev3.art/work/sk3tch), an interactive glitch drawing program."));
+  assert.ok(md.includes("or click here for a random piece."));
+  assert.ok(md.includes("[Instagram](https://www.instagram.com/ev3_art/)"));
+  const pages = new Set(Array.from(md.matchAll(/https:\/\/www\.ev3\.art\/work\/[a-z0-9-]+(?=\))/g), m => m[0]));
+  assert.equal(pages.size, 19);
+  for (const work of WORKS) assert.ok(md.includes(`(https://www.ev3.art/work/${work.slug}.md)`), work.slug);
+});
+
+test("SCOTT-997: llms.txt follows llmstxt.org: H1, a summary, then each work's Markdown with its description", () => {
+  const txt = llmsTxt();
+  const lines = txt.split("\n");
+  assert.equal(lines[0], "# EV3");
+  assert.equal(lines[2], `> I am EV3. I explore art with code. Art portfolio of EV3 — generative and interactive works including techtonic, on being human, 3xGP, DUET, ITB, and R3MIX.`);
+  assert.equal(h1s(txt).length, 1);
+  assert.equal(txt.match(/\(https:\/\/www\.ev3\.art\/work\/[^)]*\.md\)/g)?.length, 19);
+  for (const work of WORKS) {
+    assert.ok(txt.includes(`- [${work.title}](https://www.ev3.art/work/${work.slug}.md): ${work.description}`), work.slug);
+  }
+  for (const heading of ["## Works", "## About", "## Optional"]) assert.ok(lines.includes(heading), heading);
+  assert.ok(txt.includes("(https://www.ev3.art/llms-full.txt)"));
+  assert.ok(txt.includes("(https://www.ev3.art/sitemap.xml)"));
+});
+
+test("SCOTT-997: llms-full.txt is the home Markdown then every work's, one H1 each", () => {
+  const full = llmsFullTxt();
+  assert.equal(h1s(full).length, 20);
+  assert.ok(full.startsWith(homeMarkdown()));
+  for (const work of WORKS) assert.ok(full.includes(workMarkdown(work)), work.slug);
+});
