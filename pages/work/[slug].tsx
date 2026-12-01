@@ -1,6 +1,6 @@
 import type { GetStaticPaths, GetStaticProps } from 'next'
-import Head from 'next/head'
 import { desktopLayout } from '@/components/Desktop'
+import { WorkHead } from '@/components/WorkHead'
 import { WORKS, workBySlug } from '@/data/works'
 
 interface WorkPageProps {
@@ -9,12 +9,7 @@ interface WorkPageProps {
 
 /** One work's URL: the desktop with only that work's window open (SCOTT-997). */
 export default function WorkPage({ slug }: WorkPageProps) {
-  const work = workBySlug(slug)!
-  return (
-    <Head>
-      <title>{`${work.title} — EV3`}</title>
-    </Head>
-  )
+  return <WorkHead work={workBySlug(slug)!} />
 }
 
 WorkPage.getLayout = desktopLayout

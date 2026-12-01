@@ -95,6 +95,7 @@ Run against a production build: `yarn build && yarn start -p <port>` in the work
 - 2026-12-01 slice 1 done (full check: `yarn test` 8 suites 0 fail, `yarn build` exit 0)
 - 2026-12-01 step 4: desktop moved into `components/Desktop.tsx`, given to `/` by `getLayout` in `_app.tsx`; `pages/index.tsx` keeps only its head; checks: none (`yarn test` 0 fail, typecheck clean)
 - 2026-12-01 step 5: `pages/work/[slug].tsx` (19 static paths, `fallback: false`, props `{ slug }`), `WindowsProvider` `initialWindow` from `_app` (only that window open; also on client navigation), `serverWindow` until hydration, `Window` `invisible` until it has the viewport and, on a small screen, is maximized; check 2 partial (the rest lands in steps 6-7): `/work/duet` server HTML has only DUET's window, `invisible`, with its About; `/work/nope` → 404; `yarn build` exit 0; `yarn test` 0 fail
+- 2026-12-01 step 6: `components/WorkHead.tsx` (`HomeHead`, `WorkHead`): title, description, canonical and `og:url` on www, absolute `og:image`/`twitter:image`, Markdown alternate link, JSON-LD Person + WebSite (ids on www) on every page, `ItemList` of 19 works on `/`, `VisualArtwork` per work; checks 2 and 4 partial (dev server): `/work/r3mix` and `/work/some-days` heads and JSON-LD as planned, `/` one `ItemList`; `yarn test` 0 fail
 
 ## Decisions
 
@@ -125,6 +126,7 @@ Run against a production build: `yarn build && yarn start -p <port>` in the work
 - Normal: `MediaWindow` and `Remember` look their About up by `windowKey` in the catalog; a window key outside it (some tests use `"Progress"` unquoted) renders an empty About. Reverse: pass About as a prop.
 - Normal: the windows that space their About with `<br />` (DUET, it's just noise, ITB, Maurer Expanse, 3xGP, R3MIX, on being human) keep the closing `<br />` before Go back in the window, not in the catalog, since it spaces the button, not the text. Reverse: add a trailing `br` line to each About.
 - Normal: 3xGP's piece titles in its About and on being human's come from `GP_WORKS`/`OBH_WORKS` in the catalog, not a second list. Reverse: write them out.
+- Normal: in `VisualArtwork`, a "Standalone app" link is `sameAs` and Mint/Purchase links are `offers` (`Offer` with the link's URL); `artform` is "Generative art"/"Interactive art", or "Digital art" for Fixed works; `artMedium` the media joined; series pieces are `hasPart` `VisualArtwork`s with their thumbnail as `image` and their file or page as `url` where they have one; a non-series work's image files join `image` after the still. Reverse: edit `visualArtwork` in `components/WorkHead.tsx`.
 - Normal: `components/Links.tsx` imports its icons by relative path: `Lines` renders it, and `obh.test` renders `Lines` without the test-only `@/` alias. Reverse: restore `@/` and import `testAlias` in `obh.test.tsx`.
 
 ## Parked asks
