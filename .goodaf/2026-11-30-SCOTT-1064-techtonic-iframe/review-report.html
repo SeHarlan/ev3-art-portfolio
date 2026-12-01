@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review SCOTT-1064</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e6; --panel: #f6f6f8;
+  --accent: #2856d8; --bad: #b3261e; --bad-bg: #fdecea; --ok: #1e7b34; --ok-bg: #e7f4ea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --fg: #e8e8ea; --muted: #a0a0a8; --line: #2e2e33; --panel: #1f1f23;
+    --accent: #8aa8ff; --bad: #ff8a80; --bad-bg: #3a1d1b; --ok: #7fd18f; --ok-bg: #18301e; --warn: #f0c060; --warn-bg: #352b14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.status { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.status p { margin: 2px 0; }
+.verdict { font-weight: 600; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.ask { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.ask.must { border-left-color: var(--bad); }
+.ask p { margin: 4px 0; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: var(--panel); color: var(--muted); margin-right: 6px; }
+.tag.must { background: var(--bad-bg); color: var(--bad); }
+.rec { font-weight: 600; }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+.elevated { background: var(--warn-bg); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.elevated p { margin: 3px 0; }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.wide { overflow-x: auto; }
+ul { padding-left: 20px; }
+.muted { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SCOTT-1064 Techtonic window: iframe the site, Seed and About menus</h1>
+<div class="status">
+  <p class="verdict ok">Ready for your check</p>
+  <p>Built on <code>goodaf/SCOTT-1064-techtonic-iframe</code>, not merged · reviewed commit <code>878ee7d</code>, final <code>878ee7d</code> · ticket In Review</p>
+  <p>Techtonic side: branch <code>goodaf/SCOTT-1064-allow-ev3-framing</code> at <code>9b68bacb</code>, not merged or deployed (your call, outside this task's wrap)</p>
+  <p>Review: general reviewer, risk lens (security headers); no Codex pass: visual or device diff · 0 fix rounds</p>
+  <p>Running at <a href="http://localhost:3064/?window=techtonic">http://localhost:3064</a></p>
+</div>
+
+<h2>Asks</h2>
+<p>None.</p>
+
+<h2>Worth checking by hand</h2>
+<ul>
+  <li>Open the Techtonic window (<code>http://localhost:3064/?window=techtonic</code>) → the frame shows the browser's blocked-frame page, because production techtonic.ev3.art still sends <code>frame-ancestors 'none'</code> until the Techtonic branch is deployed. Seed, About and Go back work regardless.</li>
+  <li>After deploying the Techtonic branch, run <code>curl -sI https://techtonic.ev3.art/</code> and <code>curl -sI https://techtonic.ev3.art/lab</code> → <code>content-security-policy: frame-ancestors 'self' https://ev3.art https://www.ev3.art http://localhost:*</code> and no <code>x-frame-options</code>; the local window then shows the live site.</li>
+</ul>
+
+<h2>Outcome</h2>
+<div class="wide"><table>
+  <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
+  <tr><td>1</td><td>Window frames the site; menu Seed, About; seed reloads with <code>?seed=</code>, even unchanged; About text and link; Go back doesn't reload</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0, both SCOTT-1064 tests pass. Browser at 1280x800: iframe <code>src="https://techtonic.ev3.art/"</code>; pointed at the local Techtonic server, the framed site draws and takes keys after a click; Seed 42, 42 again, clear, clear again → each a new frame and a load, at <code>?seed=42</code> or the plain URL; parent history length flat at 4; About shows both paragraphs and the <code>here</code> link (<code>_blank</code>, <code>noopener noreferrer</code>); Go back → same frame, 0 loads</td></tr>
+  <tr><td>2</td><td>Techtonic CSP <code>frame-ancestors</code>, no <code>X-Frame-Options</code>, other headers unchanged</td><td class="pass">pass</td><td><code>bun test src/pages/frame-headers.test.ts</code> → 0 fail; oracle unchanged since <code>cf84fc1</code></td></tr>
+  <tr><td>3</td><td>Framed new seed replaces the history entry; standalone still adds one</td><td class="pass">pass</td><td><code>bun test src/pages/canvas/seed-url.framed.test.ts</code> and <code>seed-url.test.ts</code> → 16 pass, 0 fail across the three files</td></tr>
+  <tr><td>—</td><td>Full check, portfolio</td><td class="pass">pass</td><td><code>yarn test</code>, <code>npx tsc --noEmit</code>, <code>yarn build</code> → all exit 0</td></tr>
+  <tr><td>—</td><td>Full check, Techtonic</td><td class="pass">pass</td><td><code>bun test ./src ./packages ./scripts</code> → 1063 pass, 0 fail; <code>bun run build</code>, <code>bun run lint</code> → exit 0</td></tr>
+</table></div>
+
+<h2>Deviations from the spec</h2>
+<p>None.</p>
+
+<h2>Elevated decisions</h2>
+<div class="elevated">
+  <p><strong>Where the Techtonic header and history change lives</strong></p>
+  <p>Options: commit on Techtonic main; a Techtonic branch</p>
+  <p>Chose: its own branch, <code>goodaf/SCOTT-1064-allow-ev3-framing</code>, in its own Techtonic worktree, since nothing lands on a main before your check</p>
+  <p>Reverse: delete the Techtonic branch and worktree</p>
+</div>
+
+<h2>Decided for you</h2>
+<details><summary>8 decisions</summary>
+<ul>
+  <li>The frame loads Techtonic's root <code>/</code> (the canvas page, which boots from <code>?seed=</code>): change <code>techtonicSrc</code>'s path to reverse</li>
+  <li>The seed is URL-encoded with no validation, since Techtonic accepts any string</li>
+  <li>The iframe gets <code>allow="fullscreen"</code> so the lab's fullscreen key works; no <code>sandbox</code></li>
+  <li>The frame takes keyboard focus like Remember's, so Techtonic's keys work once the window is active</li>
+  <li>Techtonic's no-WebGL2 fallback link to ev3.art is left as is; a visitor without WebGL2 would load ev3.art inside the frame</li>
+  <li>Vercel preview URLs (<code>*.vercel.app</code>) aren't allowed to frame Techtonic, so previews show a blocked frame; allowing them would let any Vercel site frame it</li>
+  <li>The window keeps its size (1300x800), position and black background</li>
+  <li>The browser check ran in Playwright's Chromium, since the app's browser pane can't render a cross-origin frame</li>
+</ul>
+</details>
+
+<h2>Not verified or skipped</h2>
+<ul>
+  <li>The production headers: Vite's dev server doesn't apply <code>vercel.json</code>, so the CSP and missing <code>X-Frame-Options</code> are checked only by the oracle against the file. A Vercel dashboard header override could still add one back; the <code>curl -sI</code> check above settles it after you deploy.</li>
+  <li>The framed site rendering was seen only against the local Techtonic dev server, set from the console; production can't be framed until the deploy.</li>
+  <li>No Codex pass: the task is tagged visual.</li>
+</ul>
+
+<h2>Review</h2>
+<p>0 fixed · 0 tracked · 0 dropped · 0 asks</p>
+<p class="muted">Both reviewers returned no findings.</p>
+
+<h2>Tracked follow-ups</h2>
+<p>None.</p>
+
+<footer>
+  <p>Nothing needs an answer from you. Describe any bug you find in the review session.</p>
+  <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1064-techtonic-iframe/.goodaf/2026-11-30-SCOTT-1064-techtonic-iframe/review.md</code></p>
+</footer>
+
+</main>
+</body>
+</html>
