@@ -30,10 +30,6 @@ const NoiseWindow: FC = () => {
     setSeedOpen(prev => !prev)
   }
   
-  const initSize = {
-    h: 800,
-    w: 1300,
-  }
   const initPos = {
     x: 120,
     y: 20
@@ -72,8 +68,9 @@ const NoiseWindow: FC = () => {
   ]
 
 
+  // 16:9 is the default "a" mode's frame.
   return (
-    <Window windowKey={WINDOWS.NOISE} initSize={initSize} initPosition={initPos} menu={menu} wrapperClassName="bg-windowsPaper">
+    <Window windowKey={WINDOWS.NOISE} aspect={{ ratio: 16 / 9 }} initPosition={initPos} menu={menu} wrapperClassName="bg-windowsPaper">
       {/* {content} */}
       <div className={clsx("w-full h-full duration-200", activeContent === 0 ? "opacity-100" : "opacity-0")}>
         <Noise className={sketchCounter} menuOpen={seedOpenRef} seed={seed} isActive={isActiveRef} />

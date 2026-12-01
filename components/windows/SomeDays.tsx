@@ -9,7 +9,7 @@ const SOMEDAYS: ZeumsWindow = {
   about: [
     "An original poem accompanied by a visual performance modified with code.",
   ],
-  size: { w: 600, h: 900 },
+  ratio: 562 / 842,
   position: { x: 200, y: 10 },
   items: [
     {

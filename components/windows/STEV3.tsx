@@ -37,10 +37,6 @@ const STEV3_Window: FC = () => {
   }, [activeWindow])
 
 
-   const initSize = {
-     h: 890 * 1.4,
-     w: 560 * 1.4,
-   };
   const initPos = {
     x: 160,
     y: 0
@@ -113,7 +109,8 @@ const STEV3_Window: FC = () => {
   return (
     <Window
       windowKey={WINDOWS.GP}
-      initSize={initSize}
+      // All three pieces draw at 2:3.
+      aspect={{ ratio: 2 / 3 }}
       initPosition={initPos}
       menu={menu}
       inset={view !== "selector"}

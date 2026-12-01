@@ -1,6 +1,6 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import { Theme, useThemeContext } from "@/context/ThemeProvider"
-import Window from "../Window"
+import Window, { MediaAspect } from "../Window"
 import { FC, useEffect, useRef, useState } from "react"
 
 // Sk3tch's app bundle, vendored as a static file (public/sk3tch/app.js) and
@@ -28,6 +28,15 @@ interface Sk3tchApp {
     onTitle(title: string): void;
     about: { text: string; url: string };
   }): PaintUiHandle;
+}
+
+// Sk3tch's 4:3 canvas, contain-fit in its workspace: Sk3tch adds its toolbox, scrollbars, menu,
+// color box and status bar (78 x 106) around it. Below a host of about 545 x 456 Sk3tch switches
+// to its compact layout, 10px taller (public/sk3tch/app.js `ms`).
+const SK3TCH_ASPECT: MediaAspect = {
+  ratio: 4 / 3,
+  around: { w: 78, h: 106 },
+  compact: { below: { w: 545, h: 456 }, around: { w: 78, h: 116 } },
 }
 
 const Sk3tchWindow: FC = () => {
@@ -103,17 +112,13 @@ const Sk3tchWindow: FC = () => {
     else app?.engine.start()
   }, [app, isMin])
 
-  const initSize = {
-    h: 700,
-    w: 800,
-  }
   const initPos = {
     x: 220,
     y: 40
   }
 
   return (
-    <Window windowKey={WINDOWS.SK3TCH} title={title} bare initSize={initSize} initPosition={initPos}>
+    <Window windowKey={WINDOWS.SK3TCH} title={title} bare aspect={SK3TCH_ASPECT} initPosition={initPos}>
       <div ref={boxRef} data-sk3tch-host className="absolute inset-0">
         {error ? <p className="p95-chrome text-windowsText p-3">{error}</p> : null}
       </div>

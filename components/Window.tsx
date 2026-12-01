@@ -1,4 +1,4 @@
-import useDragResize, { Position, Size } from "../hooks/useDragResize";
+import useDragResize, { Aspect, Position, Size } from "../hooks/useDragResize";
 import clsx from "clsx";
 import Image from "next/image";
 import { FC, MouseEventHandler, ReactNode, useEffect, useRef, useState } from "react";
@@ -15,10 +15,28 @@ export interface WindowMenuItem {
   function: () => void;
   component?: ReactNode;
 }
+/** Sizes a window to its media, in place of initSize. */
+export interface MediaAspect {
+  /** The media's width / height. */
+  ratio: number;
+  /** Px the piece itself keeps around its media inside the content box (on being human's action bar). */
+  around?: Size;
+  /** A piece that switches layout below a content box size, keeping other px around its media there (Sk3tch). */
+  compact?: { below: Size; around: Size };
+}
+
+// Px a window adds around its content box: a bare window its border and title bar; any other
+// also its menu row, inset bevel and status row.
+const BARE_FRAME: Size = { w: 8, h: 30 }
+const INSET_FRAME: Size = { w: 12, h: 76 }
+const plus = (a: Size, b?: Size): Size => (b ? { w: a.w + b.w, h: a.h + b.h } : a)
+
 interface WindowProps {
   children: ReactNode;
   initPosition?: Position;
   initSize?: Size
+  /** Size to the media's aspect ratio, as large as fits the desktop, in place of initSize. */
+  aspect?: MediaAspect;
   windowKey: string;
   /** Shown in the title bar instead of windowKey. */
   title?: string;
@@ -29,8 +47,14 @@ interface WindowProps {
   menu?: WindowMenuItem[];
   wrapperClassName?: string;
 }
-const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bare = false, initSize, inset = true, menu, wrapperClassName = "bg-windowsGray" }) => {
-  const { dragRef, position, isDragging, isResizing, resizeRef, containerRef, size, handleMaximize, isMax } = useDragResize(initPosition, initSize, windowKey)
+const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bare = false, initSize, aspect, inset = true, menu, wrapperClassName = "bg-windowsGray" }) => {
+  const frame = bare ? BARE_FRAME : INSET_FRAME
+  const fit: Aspect | undefined = aspect && {
+    ratio: aspect.ratio,
+    chrome: plus(frame, aspect.around),
+    compact: aspect.compact && { below: plus(frame, aspect.compact.below), chrome: plus(frame, aspect.compact.around) },
+  }
+  const { dragRef, position, isDragging, isResizing, resizeRef, containerRef, size, handleMaximize, isMax } = useDragResize(initPosition, initSize, windowKey, fit)
   const {orderState, minimizedState, openState, activeWindow} = useWindowsContext()
   const [orderList, setOrderList] = orderState
   const [minimizedMap, setMinimizedMap] = minimizedState

@@ -1,5 +1,5 @@
 import { useWindowsContext } from "@/context/WindowsProvider";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import useWindowSize from "./useWindowSize";
 
 export interface Position {
@@ -20,7 +20,50 @@ const defaultSize: Size = {
   w: 500,
   h: 300
 }
-export default function useDragResize(initPosition = defaultPosition, initSize = defaultSize, windowKey: string ) {
+
+/** Sizes a window to its media's aspect ratio instead of a fixed size. */
+export interface Aspect {
+  /** The media's width / height. */
+  ratio: number;
+  /** Px the window adds around the media: w across, h down. */
+  chrome: Size;
+  /** A piece that switches layout below a window size, with other chrome there (Sk3tch). */
+  compact?: { below: Size; chrome: Size };
+}
+
+/** The largest window at the aspect's ratio that fits the desktop, and the opening position
+ *  moved up or left only as far as it takes to keep that window on the desktop. */
+export function fitAspect(aspect: Aspect, desktop: Size, position: Position): { size: Size; position: Position } {
+  const { ratio } = aspect
+  // Whole px on the short side, the long side rounded to it, so the media's bars stay under 1px.
+  const fit = (chrome: Size): Size => {
+    const maxW = desktop.w - chrome.w
+    const maxH = desktop.h - chrome.h
+    let cw, ch
+    if (ratio >= 1) {
+      ch = Math.floor(Math.min(maxH, maxW / ratio))
+      cw = Math.round(ch * ratio)
+    } else {
+      cw = Math.floor(Math.min(maxW, maxH * ratio))
+      ch = Math.round(cw / ratio)
+    }
+    return { w: cw + chrome.w, h: ch + chrome.h }
+  }
+  let size = fit(aspect.chrome)
+  const { compact } = aspect
+  if (compact && (size.w < compact.below.w || size.h < compact.below.h)) size = fit(compact.chrome)
+  return {
+    size,
+    position: {
+      x: Math.max(0, Math.min(position.x, desktop.w - size.w)),
+      y: Math.max(0, Math.min(position.y, desktop.h - size.h)),
+    },
+  }
+}
+// useLayoutEffect warns on the server (the tests' static render); the fit only matters in the browser.
+const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
+
+export default function useDragResize(initPosition = defaultPosition, initSize = defaultSize, windowKey: string, aspect?: Aspect) {
   const [position, setPosition] = useState<Position>(initPosition);
   const [size, setSize] = useState(initSize)
   const [isDragging, setIsDragging] = useState(false)
@@ -46,9 +89,19 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
   
 
   useEffect(() => {
-    const newSize = checkResizeBounds(size)
-    setSize(newSize)
+    if (!aspect) setSize(checkResizeBounds(size))
   }, [])
+
+  // Fit to the aspect before the first paint, then again whenever its ratio changes (R3MIX, on being human).
+  // While maximized, fit the size and position the window restores to, and leave it maximized.
+  useBrowserLayoutEffect(() => {
+    const screen = document.getElementById("window-container")
+    if (!aspect || !screen) return
+    const fitted = fitAspect(aspect, { w: screen.offsetWidth, h: screen.offsetHeight }, initPositionRef.current)
+    initPositionRef.current = fitted.position
+    if (!isMax.current) setPosition(fitted.position)
+    setSize(fitted.size)
+  }, [aspect?.ratio])
 
   //---------------DRAG LOGIC---------------
 
@@ -105,9 +158,10 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
 
   //---------------RESIZE LOGIC---------------
 
-  const checkResizeBounds = (size: Size) => {
+  const checkResizeBounds = (input: Size) => {
     const screen = document.getElementById("window-container")
-    if (!containerRef?.current || !screen) return size
+    if (!containerRef?.current || !screen) return input
+    const size = { ...input }
 
     const minW = 200
     const minH = 200

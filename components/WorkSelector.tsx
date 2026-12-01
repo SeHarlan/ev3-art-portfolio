@@ -6,6 +6,8 @@ export interface Work {
   id: string;
   title: string;
   thumb: string;
+  /** The work's width / height, for a window that refits to each work it opens. */
+  ratio?: number;
 }
 
 interface WorkSelectorProps {

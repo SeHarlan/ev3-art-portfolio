@@ -11,6 +11,7 @@ import { WINDOWS } from "../../data/windows";
 import { WindowsContext, activeWindowOf } from "../../context/WindowsProvider";
 import MediaWindow, { WorkMedia } from "../MediaWindow";
 import Window from "../Window";
+import useDragResize, { Aspect, Position, Size, fitAspect } from "../../hooks/useDragResize";
 import usePieceFocus from "../../hooks/usePieceFocus";
 import DUETWindow from "./DUET";
 import { DEFAULT_GROUP_BY, groupsFor } from "../../data/groups";
@@ -446,4 +447,115 @@ test("SCOTT-1064: a Techtonic seed loads the site with ?seed=, and no seed loads
   assert.equal(techtonicSrc(""), "https://techtonic.ev3.art/");
   assert.equal(techtonicSrc("42"), "https://techtonic.ev3.art/?seed=42");
   assert.equal(techtonicSrc("a b&c"), "https://techtonic.ev3.art/?seed=a%20b%26c");
+});
+
+test("SCOTT-1065: fitAspect gives the largest window at the media's ratio that fits the desktop, pulled back on-screen", () => {
+  const inset = { w: 12, h: 76 };
+  const check = (name: string, aspect: Aspect, desktop: Size, position: Position) => {
+    const { size, position: at } = fitAspect(aspect, desktop, position);
+    const cw = size.w - aspect.chrome.w;
+    const ch = size.h - aspect.chrome.h;
+    // The media, contain-fit in the content box, leaves under 1px of bars.
+    const bars = cw / ch > aspect.ratio ? cw - ch * aspect.ratio : ch - cw / aspect.ratio;
+    assert.ok(bars <= 1, `${name}: content ${cw}x${ch} leaves ${bars}px bars at ${aspect.ratio}`);
+    assert.ok(at.x >= 0 && at.y >= 0 && at.x + size.w <= desktop.w && at.y + size.h <= desktop.h, `${name}: ${JSON.stringify({ size, at })} leaves ${JSON.stringify(desktop)}`);
+    // As large as fits: the window meets the desktop's edge on its limiting axis, short by
+    // less than one px step of its short side.
+    const step = Math.max(aspect.ratio, 1 / aspect.ratio) + 1;
+    assert.ok(desktop.w - size.w < step || desktop.h - size.h < step, `${name}: ${size.w}x${size.h} could be larger in ${desktop.w}x${desktop.h}`);
+    return { size, at };
+  };
+  // Landscape on a wide desktop: height-limited.
+  const wide = check("16:9", { ratio: 16 / 9, chrome: inset }, { w: 1440, h: 860 }, { x: 150, y: 30 });
+  assert.equal(wide.size.h, 860);
+  assert.deepEqual(wide.at, { x: 1440 - wide.size.w, y: 0 });
+  // Portrait: height-limited, position kept where it fits.
+  const tall = check("CEASEFIRE", { ratio: 0.625, chrome: inset }, { w: 1440, h: 860 }, { x: 150, y: 30 });
+  assert.ok(tall.size.w < tall.size.h);
+  assert.equal(tall.at.x, 150);
+  // A desktop smaller than the ideal: wide media becomes width-limited and shrinks on both axes.
+  const small = check("DEGEN DOLLAR", { ratio: 4000 / 1789, chrome: inset }, { w: 1024, h: 600 }, { x: 400, y: 200 });
+  assert.ok(small.size.w <= 1024 && small.size.h < 600);
+  // Pulled back only as far as needed.
+  assert.deepEqual(small.at, { x: Math.min(400, 1024 - small.size.w), y: Math.min(200, 600 - small.size.h) });
+  // Sk3tch: a fit below its compact threshold refits with the compact chrome.
+  const sk3tch: Aspect = { ratio: 4 / 3, chrome: { w: 86, h: 136 }, compact: { below: { w: 553, h: 486 }, chrome: { w: 86, h: 146 } } };
+  assert.deepEqual(fitAspect(sk3tch, { w: 500, h: 400 }, { x: 0, y: 0 }).size, fitAspect({ ratio: 4 / 3, chrome: { w: 86, h: 146 } }, { w: 500, h: 400 }, { x: 0, y: 0 }).size);
+  assert.deepEqual(fitAspect(sk3tch, { w: 1440, h: 860 }, { x: 0, y: 0 }).size, fitAspect({ ratio: 4 / 3, chrome: { w: 86, h: 136 } }, { w: 1440, h: 860 }, { x: 0, y: 0 }).size);
+});
+
+test("SCOTT-1065 F1: a piece of another ratio opened while maximized is fitted when the window is restored", () => {
+  // Drive the real hook through a minimal React 18 dispatcher: state and refs persist by call order,
+  // and effects run by React's rule (no dependency list, or one of its dependencies changed).
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const internals = require("react").__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED.ReactCurrentDispatcher;
+  const slots: unknown[] = [];
+  const effectDeps: (unknown[] | undefined)[] = [];
+  let slot = 0;
+  let effect = 0;
+  let dirty = false;
+  let pending: (() => void)[] = [];
+  const dispatcher = {
+    useContext: () => ({ minimizedState: [{}, () => null] }),
+    useRef: (init: unknown) => {
+      const i = slot++;
+      if (!(i in slots)) slots[i] = { current: init };
+      return slots[i];
+    },
+    useState: (init: unknown) => {
+      const i = slot++;
+      if (!(i in slots)) slots[i] = [init, (v: unknown) => { (slots[i] as unknown[])[0] = v; dirty = true }];
+      return slots[i];
+    },
+    useCallback: (fn: unknown, deps: unknown[]) => {
+      const i = slot++;
+      const prev = slots[i] as [unknown, unknown[]] | undefined;
+      if (!prev || deps.some((d, j) => !Object.is(d, prev[1][j]))) slots[i] = [fn, deps];
+      return (slots[i] as [unknown, unknown[]])[0];
+    },
+    useEffect: (run: () => void, deps?: unknown[]) => {
+      const i = effect++;
+      const before = effectDeps[i];
+      if (i in effectDeps && deps && before && !deps.some((d, j) => !Object.is(d, before[j]))) return;
+      effectDeps[i] = deps;
+      pending.push(run);
+    },
+  };
+  const g = globalThis as unknown as Record<string, unknown>;
+  const desktop = { w: 1440, h: 860 };
+  g.document = { getElementById: () => ({ offsetWidth: desktop.w, offsetHeight: desktop.h }) };
+  g.window = { innerWidth: 1440, innerHeight: 900, addEventListener: () => null, removeEventListener: () => null };
+  const chrome = { w: 12, h: 76 };
+  let result: ReturnType<typeof useDragResize> | undefined;
+  const render = (ratio: number) => {
+    do {
+      dirty = false;
+      slot = 0;
+      effect = 0;
+      pending = [];
+      const prev = internals.current;
+      internals.current = { ...dispatcher, useLayoutEffect: dispatcher.useEffect };
+      try {
+        result = useDragResize({ x: 150, y: 30 }, undefined, "on being human", { ratio, chrome });
+      } finally {
+        internals.current = prev;
+      }
+      pending.forEach((run) => run());
+    } while (dirty);
+    return result!;
+  };
+  try {
+    // on being human opens on a 9:16 piece and is maximized, then c (16:9) opens, then it's restored.
+    const portrait = render(9 / 16);
+    assert.deepEqual(portrait.size, fitAspect({ ratio: 9 / 16, chrome }, desktop, { x: 150, y: 30 }).size);
+    portrait.handleMaximize();
+    assert.equal(render(9 / 16).isMax, true);
+    render(16 / 9).handleMaximize();
+    const restored = render(16 / 9);
+    assert.equal(restored.isMax, false);
+    assert.deepEqual(restored.size, fitAspect({ ratio: 16 / 9, chrome }, desktop, { x: 150, y: 30 }).size);
+  } finally {
+    delete g.document;
+    delete g.window;
+  }
 });

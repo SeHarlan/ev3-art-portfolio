@@ -12,16 +12,14 @@ const OnBeingHumanWindow: FC = () => {
   const [view, setView] = useState<View>(initialPiece ? "piece" : "selector")
   const [activeId, setActiveId] = useState(initialPiece)
 
-  const initSize = {
-    h: 890 * 1.4,
-    w: 560 * 1.4,
-  }
   const initPos = {
     x: 200,
     y: 0
   }
 
   const active = works.find(w => w.id === activeId)
+  // The open piece's ratio, else 9:16, plus the 44px action bar each piece page keeps under its art.
+  const aspect = { ratio: (view === "piece" && active?.ratio) || 9 / 16, around: { w: 0, h: 44 } }
 
   const openWork = (id: string) => {
     setActiveId(id)
@@ -48,7 +46,7 @@ const OnBeingHumanWindow: FC = () => {
   return (
     <Window
       windowKey={WINDOWS.OBH}
-      initSize={initSize}
+      aspect={aspect}
       initPosition={initPos}
       menu={menu}
       inset={view !== "selector"}

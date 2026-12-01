@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review SCOTT-1065</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e6; --panel: #f6f6f8;
+  --accent: #2856d8; --bad: #b3261e; --bad-bg: #fdecea; --ok: #1e7b34; --ok-bg: #e7f4ea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --fg: #e8e8ea; --muted: #a0a0a8; --line: #2e2e33; --panel: #1f1f23;
+    --accent: #8aa8ff; --bad: #ff8a80; --bad-bg: #3a1d1b; --ok: #7fd18f; --ok-bg: #18301e; --warn: #f0c060; --warn-bg: #352b14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.status { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.status p { margin: 2px 0; }
+.verdict { font-weight: 600; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.ask { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.ask.must { border-left-color: var(--bad); }
+.ask p { margin: 4px 0; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: var(--panel); color: var(--muted); margin-right: 6px; }
+.tag.must { background: var(--bad-bg); color: var(--bad); }
+.rec { font-weight: 600; }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+.elevated { background: var(--warn-bg); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.elevated p { margin: 3px 0; }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.wide { overflow-x: auto; }
+ul { padding-left: 20px; }
+.muted { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SCOTT-1065 Size windows to their media's aspect ratio</h1>
+<div class="status">
+  <p class="verdict ok">Ready for your check</p>
+  <p>Built on <code>goodaf/SCOTT-1065-media-aspect-windows</code>, not merged · reviewed commit <code>76f9342</code>, final <code>4eeabea</code> · ticket In Review</p>
+  <p>Review: general reviewer; no Codex pass: visual or device diff · 1 fix round</p>
+  <p>Running at <a href="http://localhost:3065">http://localhost:3065</a></p>
+</div>
+
+<h2>Asks</h2>
+<p>None.</p>
+
+<h2>Worth checking by hand</h2>
+<ul>
+  <li>Open on being human, open A, maximize, Select Piece, open C, then restore (Maximize again) → the window comes back landscape, not in A's portrait shape. Same in R3MIX: maximize on the selector, open DEGEN DOLLAR, restore → a wide window.</li>
+</ul>
+
+<h2>Outcome</h2>
+<div class="wide"><table>
+  <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
+  <tr><td>1</td><td>Fit keeps the ratio and fits the desktop</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0; the fitAspect test and the new F1 restore test pass</td></tr>
+  <tr><td>2</td><td>Each media window opens with its media flush, as large as fits</td><td class="pass">pass</td><td>Browser at 1440×900: bars ≤ 0.6px on CEASEFIRE, Flower, some days, Tune Out, s34s0ns, A Single Path, Noise, Techtonic; Isaac 1.3px (encoder-rounded display copy); 3xGP ≤ 2px (sketch floors to even px); remember.exe keeps its own ×0.9 margin. At 1024×640: bars ≤ 1.1px.</td></tr>
+  <tr><td>3</td><td>R3MIX and OBH refit per piece</td><td class="pass">pass</td><td>R3MIX selector 800×864 → DEGEN DOLLAR 1438×714 → Seeing Beyond 454×863, canvas within 2px; OBH a 430×863 → c 1335×864, art ≤ 0.3px above the 44px bar. After the F1 fix, a → maximize → c → restore gives 1335×864.</td></tr>
+  <tr><td>4</td><td>Techtonic 4:3; Sk3tch canvas flush</td><td class="pass">pass</td><td>Techtonic content 1051×788 and 704×528; Sk3tch canvas 970.66×728 in a 971×728 workspace, 624×468 in 624×468</td></tr>
+  <tr><td>—</td><td>Full check</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0; <code>npx tsc --noEmit -p tsconfig.json</code> → exit 0</td></tr>
+</table></div>
+
+<h2>Deviations from the spec</h2>
+<p>None.</p>
+
+<h2>Elevated decisions</h2>
+<p>None.</p>
+
+<h2>Decided for you</h2>
+<details><summary>6 decisions</summary>
+<ul>
+  <li>Refit trigger: R3MIX and on being human refit only when the ratio changes, so reopening a same-ratio piece keeps a size you set by hand</li>
+  <li>Chrome: fixed px per window kind (inset 12×76, bare 8×30), not measured live, since the chrome is fixed-size</li>
+  <li>Where chrome lives: <code>Window</code> owns its frame; each window passes only its ratio plus what its piece keeps around the media (OBH 0×44, Sk3tch 78×106, compact 78×116 below a 545×456 host)</li>
+  <li>Zeums windows: an optional <code>ratio</code>, with <code>size</code> kept as the fallback, since "Progress" has no intrinsic ratio</li>
+  <li>Opening position: moves only up or left, just enough to keep the fitted window on the desktop, rather than centering it</li>
+  <li>Rounding: whole px on the media's short side, long side rounded to it, so contain-fit bars stay ≤ 0.5px; a width-limited wide window can end up to ratio+0.5px short of the desktop edge</li>
+</ul>
+</details>
+
+<h2>Not verified or skipped</h2>
+<ul>
+  <li>No Codex pass and no resample: this is a visual diff, so the review is the general reviewer plus your own check.</li>
+  <li>The Monitor (R3MIX) uses ratio 1 from its 1:1 thumb; its remote source image's size wasn't measured. The browser passes found every R3MIX canvas within 2px.</li>
+  <li>The menu row wraps (<code>flex-wrap</code>) and would add height in a very narrow window; desktops under about 769px wide and 600px tall weren't checked. At 1024×640 the narrowest windows (CEASEFIRE 342px, some days 364px) showed bars ≤ 0.2px.</li>
+  <li>The new F1 test drives <code>useDragResize</code> through React 18's internal dispatcher; a React 19 upgrade would break that test, not the app.</li>
+  <li>Review's 1024×640 pass was a spot check (single windows, OBH C, Sk3tch); the full per-piece sweep at that size is from execute's step 5.</li>
+  <li>Phones (opening maximized) weren't rechecked in review.</li>
+</ul>
+
+<h2>Review</h2>
+<p>1 fixed · 1 tracked · 0 dropped · 0 asks</p>
+<details><summary>Fixed</summary>
+<ul>
+  <li>F1 A piece of another ratio opened while the window was maximized came back in the previous piece's shape on restore — <code>4eeabea</code></li>
+</ul>
+</details>
+<details><summary>Dropped</summary>
+<p>None.</p>
+</details>
+
+<h2>Tracked follow-ups</h2>
+<p class="muted">Not done unless you pull one in. They don't become tickets.</p>
+<h3>Test coverage</h3>
+<ul>
+  <li>T1 The F1 test doesn't check <code>position</code>, so losing the guard that keeps a maximized window at (0,0) would go uncaught (<code>hooks/useDragResize.tsx:102</code>).</li>
+</ul>
+
+<footer>
+  <p>Answer in the review session, one line: "T1 in", "all as recommended", or a bug you found.</p>
+  <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1065-media-aspect-windows/.goodaf/2026-11-30-SCOTT-1065-media-aspect-windows/review.md</code></p>
+</footer>
+
+</main>
+</body>
+</html>

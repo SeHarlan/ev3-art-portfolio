@@ -24,10 +24,6 @@ const TechtonicWindow: FC = () => {
 
   const { iframeRef, focusPiece } = usePieceFocus(windowKey, view === "site")
 
-  const initSize = {
-    h: 800,
-    w: 1300,
-  }
   const initPos = {
     x: 180,
     y: 40
@@ -50,7 +46,7 @@ const TechtonicWindow: FC = () => {
   ]
 
   return (
-    <Window windowKey={windowKey} initSize={initSize} initPosition={initPos} menu={menu} wrapperClassName="bg-black">
+    <Window windowKey={windowKey} aspect={{ ratio: 4 / 3 }} initPosition={initPos} menu={menu} wrapperClassName="bg-black">
       <div className={clsx("absolute inset-0 bg-black", view !== "site" && "invisible")}>
         <iframe
           // A remount reloads the frame without adding a Back entry to this page, as setting a live frame's src would.
