@@ -29,7 +29,7 @@ import SeedDropdown from "../SeedDropdown";
 import STEV3Window from "./STEV3";
 import Sk3tchWindow from "./Sk3tch";
 import SomeDaysWindow from "./SomeDays";
-import TechtonicWindow from "./Techtonic";
+import TechtonicWindow, { techtonicSrc } from "./Techtonic";
 
 // next/image reads the app's image config from the build; give the test render the same config.
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -52,6 +52,7 @@ const windows: Record<string, () => string> = {
   "Maurer Expanse": () => html(<MaurerWindow />),
   ITB: () => html(<InTheBeginningWindow />),
   "some days": () => html(<SomeDaysWindow />),
+  Techtonic: () => html(<TechtonicWindow />),
 };
 // A window showing just this work, open.
 const singleWork = (work: ZeumsItem) => html(<MediaWindow windowKey="CEASEFIRE" data={{ ...ZEUMS.CEASEFIRE, items: [work] }} />);
@@ -160,7 +161,6 @@ test("F4: Find's Randomize sits left of where every work opens, so the work it o
   const works = [
     ...Object.values(windows).map((render) => render()),
     ...(Object.keys(ZEUMS) as ZeumsKey[]).map((key) => html(<MediaWindow windowKey={WINDOWS[key]} data={ZEUMS[key]} />)),
-    html(<TechtonicWindow />),
     html(<Sk3tchWindow />),
   ];
   const find = html(<FindWindow />);
@@ -418,4 +418,32 @@ test("SCOTT-1058: Folder, Find and My Computer show View, Edit and Help as menu 
   const home = html(<HomeWindow />);
   assert.deepEqual(titles(home), []);
   assert.ok(!placeholder.test(home), "Welcome shows a placeholder");
+});
+
+test("SCOTT-1064: Techtonic frames its site, with Seed and About in the menu and the standalone link on About", () => {
+  const markup = windows.Techtonic();
+  assert.deepEqual(menuLabels(markup), ["Seed", "About"]);
+  const frames = markup.match(/<iframe [^>]*>/g) ?? [];
+  assert.equal(frames.length, 1, markup);
+  assert.match(frames[0], /\bsrc="https:\/\/techtonic\.ev3\.art\/"/, frames[0]);
+  assert.match(frames[0], /\ballow="fullscreen"/, frames[0]);
+  assert.ok(!markup.includes("Mint now"), "still shows Mint now");
+  assert.ok(!menuLabels(markup).includes("Visit"), "still has Visit");
+  const about = markup.match(/<div class="p-4 absolute[^"]*">(.*?)<button /)?.[1] ?? "";
+  for (const paragraph of [
+    "An exploration of pixels and natural movement. Digital systems with a life of their own, colliding and breaking apart, ebbing and flowing over time.",
+    "This long-form generative collection has 999 unique pieces, each grown from its own seed. Every piece opens at its snapshot, 33 seconds along its unique path, and keeps evolving from there for as long as you watch.",
+  ]) assert.ok(about.includes(`>${paragraph}</p>`), `About lacks: ${paragraph}`);
+  const link = about.match(/<a [^>]*>here<\/a>/)?.[0];
+  assert.ok(link, `About has no "here" link: ${about}`);
+  assert.match(link!, /\bhref="https:\/\/techtonic\.ev3\.art"/, link);
+  assert.match(link!, /\btarget="_blank"/, link);
+  assert.match(link!, /\brel="noopener noreferrer"/, link);
+  assert.ok(about.replace(/<[^>]+>/g, "").includes("View the full standalone app here."), about);
+});
+
+test("SCOTT-1064: a Techtonic seed loads the site with ?seed=, and no seed loads the plain site", () => {
+  assert.equal(techtonicSrc(""), "https://techtonic.ev3.art/");
+  assert.equal(techtonicSrc("42"), "https://techtonic.ev3.art/?seed=42");
+  assert.equal(techtonicSrc("a b&c"), "https://techtonic.ev3.art/?seed=a%20b%26c");
 });
