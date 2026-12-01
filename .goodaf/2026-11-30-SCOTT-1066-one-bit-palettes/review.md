@@ -44,9 +44,14 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
   Done: 2026-11-30, 9f9ac5a, small change, no repro test (labels and order now Monochrome, 1-Bit B, 1-Bit W, Classic in My Computer and the View menu; keys unchanged, so saved choices carry over; browser check: order in both places, each applies and survives reload)
 - B4. 2026-11-30 "also lets darken the main bg color of monochrome"
   Done: 2026-11-30, 683f216, small change, no repro test (read as Monochrome's desktop: `--p95-desktop` #606060 → #484848, a step above the #404040 workspace; browser check reads #484848)
+- B5. 2026-11-30 "just a tiny bit darker" (Monochrome desktop)
+  Done: 2026-11-30, c0eb999, small change, no repro test (`--p95-desktop` #484848 → #444444; browser check reads #444444)
+- B6. 2026-11-30 "plus darken the "highlighted" areas like the top bar of active windows"
+  Done: 2026-11-30, a54e2f1, small change, no repro test (Monochrome `--p95-title-bg` #2a2a2a → #1a1a1a, `--p95-select-bg` #1a1a1a → #0a0a0a; browser check reads both, screenshot of active title and hovered menu item)
 
 ## Follow-ups
 
 - 2026-11-30 small changes in review: head ecf55e3; did B1; not reviewed
 - 2026-11-30 small changes in review: head 88cf56c; did B2; not reviewed
 - 2026-11-30 small changes in review: head 683f216; did B3, B4; not reviewed
+- 2026-11-30 small changes in review: head a54e2f1; did B5, B6; not reviewed
