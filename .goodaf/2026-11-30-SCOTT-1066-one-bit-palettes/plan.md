@@ -51,6 +51,7 @@ Palettes are token sets on `:root[data-p95-theme=…]` in `styles/globals.css`. 
 - 2026-11-30 step 1: `bw`/`bw-dark` keys and labels, ink/paper token blocks; checks 1 pass
 - 2026-11-30 step 2: ink bevels, SVG checker (desktop, track, toggled, inactive title), disabled text through the checker, paper-boxed labels on the checker, white arrows and logo invert in 1-Bit Dark, tray logos thresholded, underlines as borders; checks 2 pass for the 4 host-menu shots (`colors: #000000 #ffffff` at 1x and 2x, both palettes); Sk3tch shots wait on step 3
 - 2026-11-30 step 3: Sk3tch's `.p95-root` takes the one-bit tokens; its raised/sunken bevels, conic dither, screen and workspace fills, disabled menu text and access-key underlines overridden (full view's frame keeps no bevel); checks 2 pass for all 8 shots (host menu and Sk3tch Edit menu with 2 disabled items, both palettes, 1x and 2x)
+- 2026-11-30 step 4: `capture.mjs` + `pixelcount.mjs` rerun on 8 shots, all `colors: #000000 #ffffff`, exit 0; Standard and Classic diffed against main at 1x/2x (View menu open, My Computer open): only the two added palette options differ; checks 1, 2 pass
 
 ## Decisions
 
