@@ -41,6 +41,7 @@ Random gets a piece-level picker and the open call learns to carry a piece. `ran
 
 - 2026-11-30 plan written
 - 2026-11-30 step 1: `data/pieces.ts` (R3MIX, 3xGP lists moved; PIECES for the eight windows), `randomArtPick` replaces `randomArtKey`; Home and Find open `pick.windowKey` until step 3; checks 1 pass
+- 2026-11-30 step 2: `handleOpen(windowKey, pieceId?)`, `pieceRequest` in context (cleared by a plain open; nonce from a ref so it never repeats), `usePieceRequest` hook; checks — (yarn test, tsc pass)
 
 ## Decisions
 
@@ -50,5 +51,6 @@ Random gets a piece-level picker and the open call learns to carry a piece. `ran
 - Normal: Home's "click here" excludes nothing (as today); Find excludes its last pick's window only (as today). Reverse: n/a, unchanged behavior.
 
 - Normal: step 1 points Home and Find at `randomArtPick().windowKey` so the branch typechecks between steps; step 3 passes the piece. Reverse: n/a, superseded in step 3.
+- Normal: hook shape: `usePieceRequest(windowKey)` returns `{ initialPiece, request }` and each window runs its own one-line effect calling its `openWork` on a new `request`, since a window's state needs `initialPiece` before its `openWork` exists. Reverse: pass `openWork` into the hook through a ref.
 
 ## Parked asks

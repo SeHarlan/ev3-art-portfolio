@@ -1,9 +1,16 @@
 import { useRouter } from "next/router";
-import { createContext, Dispatch, ReactNode, SetStateAction, useContext, useEffect, useState } from "react";
+import { createContext, Dispatch, ReactNode, SetStateAction, useContext, useEffect, useRef, useState } from "react";
 import { WINDOWS } from "../data/windows";
 import { DEFAULT_GROUP_BY, GroupBy, groupsFor, isGroupBy } from "../data/groups";
 
 export { WINDOWS, ICONS } from "../data/windows";
+
+/** A random open's piece for its window (SCOTT-1057); `nonce` is new on each request. */
+export interface PieceRequest {
+  windowKey: string;
+  pieceId: string;
+  nonce: number;
+}
 
 interface InitContext {
   orderState: [
@@ -18,7 +25,10 @@ interface InitContext {
     { [key: string]: boolean; },
     Dispatch<SetStateAction<{ [key: string]: boolean; }>>
   ];
-  handleOpen: (windowKey: string) => void;
+  /** Opens a window and brings it to the front; with a piece, the window shows that piece instead of its selector. */
+  handleOpen: (windowKey: string, pieceId?: string) => void;
+  /** The last open's piece; none after an open without one. */
+  pieceRequest?: PieceRequest;
   activeWindow?: string;
   groupBy: GroupBy;
   setGroupBy: (groupBy: GroupBy) => void;
@@ -41,6 +51,21 @@ const GROUP_BY_STORAGE_KEY = "ev3-p95-group-by"
 export const WindowsContext = createContext(initContext)
 
 export const useWindowsContext = () => useContext(WindowsContext)
+
+/**
+ * The piece a random open asked `windowKey` for. `initialPiece` is the request there at mount, for the
+ * window's initial state, so it never draws its selector first; `request` is a newer one for it, made
+ * while it was open, for the window to open with its own openWork.
+ */
+export const usePieceRequest = (windowKey: string) => {
+  const { pieceRequest } = useWindowsContext()
+  const mine = pieceRequest?.windowKey === windowKey ? pieceRequest : undefined
+  const [initial] = useState(mine)
+  return {
+    initialPiece: initial?.pieceId,
+    request: mine && mine.nonce !== initial?.nonce ? mine : undefined,
+  }
+}
 
 const defaultMin = Object.values(WINDOWS).reduce((acc: {[key:string]: boolean}, curr) => {
   acc[curr] = false
@@ -85,7 +110,11 @@ export default function WindowsProvider({ children }: { children: ReactNode }) {
     }
   }, [openWindow])
 
-  const handleOpen = (windowKey: string) => { 
+  const [pieceRequest, setPieceRequest] = useState<PieceRequest>()
+  const nonceRef = useRef(0)
+
+  const handleOpen = (windowKey: string, pieceId?: string) => {
+    setPieceRequest(pieceId ? { windowKey, pieceId, nonce: ++nonceRef.current } : undefined)
     const newOrder = [...orderList]
     const orderIndex = orderList.findIndex(item => item === windowKey);
 
@@ -136,6 +165,7 @@ export default function WindowsProvider({ children }: { children: ReactNode }) {
         minimizedState,
         openState,
         handleOpen,
+        pieceRequest,
         activeWindow,
         groupBy,
         setGroupBy,
