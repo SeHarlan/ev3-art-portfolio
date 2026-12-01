@@ -122,8 +122,10 @@
   --p95-icon-maroon: #303030;
   --p95-paper: #f7f7f7;
 }
-/* Monochrome: a brighter face, a darker desktop and highlights. */
-:root[data-p95-theme='gray'] {
+/* Monochrome: a brighter face, a darker desktop and highlights, Sk3tch's
+   chrome too (over its bundled gray). */
+:root[data-p95-theme='gray'],
+:root[data-p95-theme='gray'] .p95-root {
   --p95-face: #e0e0e0;
   --p95-title-bg: #0e0e0e;
   --p95-select-bg: #000000;
