@@ -1,9 +1,10 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import { PALETTES, useThemeContext } from "@/context/ThemeProvider"
-import { GROUP_BY_OPTIONS, randomArtPick } from "@/data/groups"
+import { GROUP_BY_OPTIONS } from "@/data/groups"
+import useRandomPick from "@/hooks/useRandomPick"
 import { Menu } from "@headlessui/react"
-import clsx from "clsx"
-import { FC, ReactNode, useRef } from "react"
+import { FC, ReactNode, memo } from "react"
+import { INSTAGRAM_URL, TWITTER_URL } from "./Links"
 import PixelGlyph from "./PixelGlyph"
 
 const ITEM = "ev3-menu-item flex items-center w-full h-[18px] pr-5 whitespace-nowrap text-left select-none"
@@ -14,7 +15,7 @@ const Divider: FC = () => <div className="classic-divider-h mx-0.5 my-1" />
 /** A dropdown row: a gutter for the bullet of the checked choice, then the label. */
 const Item: FC<{ onClick: () => void, checked?: boolean, disabled?: boolean, children: ReactNode }> = ({ onClick, checked, disabled, children }) => (
   <Menu.Item disabled={disabled}>
-    <button type="button" className={ITEM} onClick={onClick} disabled={disabled} role={checked === undefined ? undefined : "menuitemradio"} aria-checked={checked}>
+    <button type="button" className={ITEM} onClick={onClick} disabled={disabled} aria-checked={checked}>
       <span className="w-4 flex justify-center">{checked && <PixelGlyph name="radio" />}</span>
       {children}
     </button>
@@ -55,21 +56,17 @@ const DefaultMenu: FC<{ onMaximize: () => void, canMaximize: boolean }> = ({ onM
   const [openMap, setOpenMap] = openState
   const [, setMinimizedMap] = minimizedState
   const { theme, setTheme } = useThemeContext()
-  const lastPick = useRef<string>()
+  const nextPick = useRandomPick()
 
   const open = (windowKey: string, pieceId?: string) => afterMenuCloses(() => handleOpen(windowKey, pieceId))
 
   const randomPiece = () => {
-    const pick = randomArtPick(lastPick.current)
-    lastPick.current = pick.windowKey
+    const pick = nextPick()
     open(pick.windowKey, pick.pieceId)
   }
 
-  const minimizeAll = () => setMinimizedMap(prev => {
-    const map = { ...prev }
-    Object.keys(openMap).forEach(key => { if (openMap[key]) map[key] = true })
-    return map
-  })
+  const minimizeAll = () => setMinimizedMap(prev =>
+    ({ ...prev, ...Object.fromEntries(Object.keys(openMap).filter(key => openMap[key]).map(key => [key, true])) }))
 
   const closeAll = () => setOpenMap(prev => Object.fromEntries(Object.keys(prev).map(key => [key, false])))
 
@@ -99,11 +96,12 @@ const DefaultMenu: FC<{ onMaximize: () => void, canMaximize: boolean }> = ({ onM
       <Title label="Help">
         <Item onClick={() => open(WINDOWS.HOME)}>Welcome</Item>
         <Divider />
-        <LinkItem href="https://www.instagram.com/ev3_art/">Instagram</LinkItem>
-        <LinkItem href="https://twitter.com/EV3_art">Twitter</LinkItem>
+        <LinkItem href={INSTAGRAM_URL}>Instagram</LinkItem>
+        <LinkItem href={TWITTER_URL}>Twitter</LinkItem>
       </Title>
     </>
   )
 }
 
-export default DefaultMenu
+// Memoized: Window re-renders on every drag and resize frame, and the menu has nothing to redraw then.
+export default memo(DefaultMenu)

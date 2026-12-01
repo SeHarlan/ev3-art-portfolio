@@ -1,9 +1,10 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
-import { ART_KEYS, matchesSearch, randomArtPick, selectorWorks, windowFromId } from "@/data/groups"
+import { ART_KEYS, matchesSearch, selectorWorks, windowFromId } from "@/data/groups"
+import useRandomPick from "@/hooks/useRandomPick"
 import Window from "../Window"
 import WorkSelector from "../WorkSelector"
 import Button from "../Button"
-import { FC, useId, useRef, useState } from "react"
+import { FC, useId, useState } from "react"
 
 const initSize = { w: 560, h: 420 }
 const initPos = { x: 0, y: 80 }
@@ -12,13 +13,12 @@ const initPos = { x: 0, y: 80 }
 const FindWindow: FC = () => {
   const { handleOpen } = useWindowsContext()
   const [query, setQuery] = useState("")
-  const lastPick = useRef<string>()
+  const nextPick = useRandomPick()
   const inputId = useId()
 
   // From all the works, whatever the query, never the previous pick.
   const randomize = () => {
-    const pick = randomArtPick(lastPick.current)
-    lastPick.current = pick.windowKey
+    const pick = nextPick()
     handleOpen(pick.windowKey, pick.pieceId)
   }
 
