@@ -131,6 +131,8 @@
   --p95-1bit-ink: #ffffff;
   --p95-1bit-paper: #000000;
   --p95-1bit-checker: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='2' height='2' fill='%23fff' shape-rendering='crispEdges'><rect width='1' height='1'/><rect x='1' y='1' width='1' height='1'/></svg>");
+  /* Gray fills darker than the checker: 25% ink, staggered dots. */
+  --p95-1bit-fill: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='2' fill='%23fff' shape-rendering='crispEdges'><rect width='1' height='1'/><rect x='2' y='1' width='1' height='1'/></svg>") 0 0 / calc(4 * var(--u)) calc(2 * var(--u));
   /* The black EV3 logos on button faces, kept visible on black. */
   --p95-bitmap-filter: invert(1);
 }
@@ -177,8 +179,11 @@
     inset 0 0 0 var(--u) var(--p95-1bit-ink),
     inset calc(2 * var(--u)) calc(2 * var(--u)) var(--p95-1bit-ink);
   --p95-bevel-window: var(--p95-bevel-raised);
-  /* An SVG checker: conic-gradient's hard stops can anti-alias to gray. */
-  --p95-dither: var(--p95-1bit-checker) 0 0 / calc(2 * var(--u)) calc(2 * var(--u));
+  /* An SVG checker: conic-gradient's hard stops can anti-alias to gray.
+     Fills take a palette's own fill pattern when it has one (1-Bit Dark);
+     disabled text stays on the 50% checker, so 1px strokes keep pixels. */
+  --p95-dither-text: var(--p95-1bit-checker) 0 0 / calc(2 * var(--u)) calc(2 * var(--u));
+  --p95-dither: var(--p95-1bit-fill, var(--p95-dither-text));
 }
 
 /* One-bit grays become the checker over paper: the desktop, an inactive
@@ -231,7 +236,7 @@
   .ev3-menu-item:disabled,
   .p95-root .p95-menu-item[aria-disabled='true']
 ) {
-  background: var(--p95-dither), var(--p95-face);
+  background: var(--p95-dither-text), var(--p95-face);
   -webkit-background-clip: text, border-box;
   background-clip: text, border-box;
   color: transparent;
