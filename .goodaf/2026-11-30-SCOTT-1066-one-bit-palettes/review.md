@@ -52,6 +52,10 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
   Done: 2026-11-30, 632b44e, small change, no repro test (`--p95-desktop` #444444 → #3c3c3c; browser check reads #3c3c3c)
 - B8. 2026-11-30 "darken them both even more" (the highlights)
   Done: 2026-11-30, 9e99e4e, small change, no repro test (Monochrome `--p95-title-bg` #1a1a1a → #0e0e0e, `--p95-select-bg` #0a0a0a → #000000; browser check reads both, screenshot)
+- B9. 2026-11-30 "and increase the brightness of the main window color of monochrome just a little bit"
+  Done: 2026-11-30, d6d9aad, small change, no repro test (Monochrome `--p95-face` #d8d8d8 → #e0e0e0; browser check reads #e0e0e0)
+- B10. 2026-11-30 "for now add another field called "standard" going back to the original gray theme. so I can compare the two"
+  Done: 2026-11-30, 9d8a2b8, small change, no repro test (temporary palette key `standard`, label "Standard", last in the list; the original gray tokens, also set on Sk3tch's `.p95-root` so its chrome shows gray, not Classic; Monochrome's changes moved into their own `gray` block; browser check: tokens on page and Sk3tch for both, Standard listed, applies from the View menu, survives reload; `yarn test`, tsc exit 0)
 
 ## Follow-ups
 
@@ -60,3 +64,4 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
 - 2026-11-30 small changes in review: head 683f216; did B3, B4; not reviewed
 - 2026-11-30 small changes in review: head a54e2f1; did B5, B6; not reviewed
 - 2026-11-30 small changes in review: head 9e99e4e; did B7, B8; not reviewed
+- 2026-11-30 small changes in review: head 9d8a2b8; did B9, B10; not reviewed
