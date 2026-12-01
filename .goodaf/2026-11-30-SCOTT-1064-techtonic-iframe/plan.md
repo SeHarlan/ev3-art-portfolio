@@ -1,0 +1,80 @@
+# Plan: SCOTT-1064 Techtonic window: iframe the site, Seed and About menus
+
+Tier: Standard · risk: security headers (Techtonic `vercel.json` drops `X-Frame-Options: DENY` / `frame-ancestors 'none'`) · two repos (Techtonic + portfolio) · visual
+Branch: goodaf/SCOTT-1064-techtonic-iframe · Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1064-techtonic-iframe
+Techtonic side: branch goodaf/SCOTT-1064-allow-ev3-framing · Worktree: /Users/scottharlan/Scottys art/Techtonic/.claude/worktrees/SCOTT-1064-allow-ev3-framing (created in step 1)
+Tags: visual: the Techtonic window's iframe, Seed dropdown and About view
+
+## Approach
+
+Techtonic side: `vercel.json`'s one global header rule (`source: "/(.*)"`, a single rule that `src/pages/live/live-route.test.ts` already pins) gets `Content-Security-Policy: frame-ancestors 'self' https://ev3.art https://www.ev3.art http://localhost:*`, and its `X-Frame-Options` entry goes; the other three headers, redirects and rewrites stay byte-for-byte. `pushSeed` in `src/pages/canvas/seed-url.ts` (used by the title, canvas and lab pages) calls `replaceState` instead of `pushState` when the page is framed (`win.top !== win.self`); `SeedWindow` gains optional `top?: unknown; self?: unknown`, so the real `window` fits and the existing fakes in `seed-url.test.ts` (which omit both, so `undefined === undefined`, not framed) keep passing.
+
+Portfolio side: `components/windows/Techtonic.tsx` follows `Remember.tsx`'s iframe pattern and DUET's Seed + About pattern. A `view` state (`"site" | "about"`). The iframe sits in an `absolute inset-0 bg-black` div made `invisible` while About shows, so Go back doesn't reload it; it uses `usePieceFocus(WINDOWS.TECHTONIC, view === "site")` (`iframeRef`, `onLoad={focusPiece}`), `title="techtonic"`, `allow="fullscreen"`, `className="w-full h-full border-0 block"`. Its `src` comes from a seed state through `techtonicSrc(seed)`: `""` → `https://techtonic.ev3.art/`, otherwise `https://techtonic.ev3.art/?seed=<encodeURIComponent(seed)>`. Using a seed sets the seed and switches to the site view; a changed `src` reloads the frame on its own. Menu: Seed (`SeedDropdown`, as DUET's) then About. About is a `p-4 absolute top-0 left-0 h-full w-full overflow-auto bg-windowsPaper` div, `block`/`hidden`, holding the spec's two paragraphs, then "View the full standalone app " + `<a href="https://techtonic.ev3.art" target="_blank" rel="noopener noreferrer">here</a>` + ".", then DUET's Go back `classic-button`. `TECHTONIC_MINT` stays in `data/windows.ts` for Home; the window stops importing it.
+
+## Files
+
+Techtonic (its worktree):
+- `vercel.json`: the CSP value and no `X-Frame-Options`.
+- `src/pages/canvas/seed-url.ts`: optional `top`/`self` on `SeedWindow`; framed `pushSeed` replaces.
+- Oracle tests (test-author, new files): see Oracle targets.
+
+Portfolio (this worktree):
+- `data/windows.ts`: `TECHTONIC_SITE = "https://techtonic.ev3.art"`, and `techtonicSrc(seed: string): string`.
+- `components/windows/Techtonic.tsx`: iframe, Seed, About, Go back; no mint button or Visit.
+- `components/windows/windows.test.tsx`: Techtonic joins the `windows` map (so B5's menu-order rule covers it), plus a test of its markup and `techtonicSrc`.
+
+## Steps
+
+1. Techtonic worktree, before the oracles are written (execute §2): `git -C "/Users/scottharlan/Scottys art/Techtonic" worktree add .claude/worktrees/SCOTT-1064-allow-ev3-framing -b goodaf/SCOTT-1064-allow-ev3-framing main` (on a name clash add `-2`, `-3`, and update this plan's paths), then `bun install --frozen-lockfile` there (`bun.lock` is main's). Its `.claude/worktrees/` is already git-ignored. Link the Techtonic root's git-ignored `.env*` files into it, as worktree setup does. Files: —. Checks: —.
+2. Techtonic `vercel.json` and `seed-url.ts` changes until the oracles pass; run Techtonic's full check; commit on the Techtonic branch. Files: the Techtonic files above. Checks: 2, 3.
+3. Portfolio: `TECHTONIC_SITE` and `techtonicSrc` in `data/windows.ts`; rewrite `Techtonic.tsx` as in the Approach; update `windows.test.tsx`. Run the portfolio full check. Files: the portfolio files above. Checks: 1 (test half).
+4. Browser checks for check 1. Production techtonic.ev3.art still refuses framing until Scott deploys, so: start the Techtonic worktree's Vite dev server (`bun run dev -- --port <free port> --strictPort`; Vite applies no `vercel.json` headers) and this worktree's portfolio dev server on a free port; in the browser, open the Techtonic window, confirm the iframe's `src` is `https://techtonic.ev3.art/` (production shows the browser's blocked-frame page: expected), then, for debugging only, point the iframe's `src` at the Techtonic dev server's `/` from the console to see the site load at 1280x800 and take keys after a click. Then Seed → `42` and confirm `src` becomes `https://techtonic.ev3.art/?seed=42`, clear it and confirm the plain URL; About → read text and link attributes; Go back → the frame's `src` and content unchanged (no reload: same `contentWindow`, no new `load` event). Stop both servers when done. Files: —. Checks: 1.
+
+## Acceptance checks
+
+| # | Done-when (the ticket's line, in a few words) | Command | Expected result | Verified by |
+|---|---|---|---|---|
+| 1 | Window shows the site in an iframe; menu Seed, About; seed reloads with `?seed=`; About text and "here" link; Go back doesn't reload | `yarn test` in this worktree (runs `windows.test.tsx`), and the step 4 browser check at 1280x800 | test passes: Techtonic's menu labels are `Seed`, `About`; markup has one `<iframe` with `src="https://techtonic.ev3.art/"` and `allow="fullscreen"`, no `Mint now`, no `Visit`; the About div has both paragraphs verbatim and an `<a>` with text `here`, `href="https://techtonic.ev3.art"`, `target="_blank"`, `rel="noopener noreferrer"`; `techtonicSrc("")` is `https://techtonic.ev3.art/`, `techtonicSrc("42")` is `https://techtonic.ev3.art/?seed=42`, `techtonicSrc("a b&c")` is `https://techtonic.ev3.art/?seed=a%20b%26c`. Browser: as step 4 describes; no new console errors beyond the blocked frame and main's known hydration `style` warning | updated `windows.test.tsx` plus browser check |
+| 2 | Techtonic branch: CSP `frame-ancestors 'self' https://ev3.art https://www.ev3.art http://localhost:*`, no `X-Frame-Options`, other headers unchanged | the Oracle target's Run command for the headers, in the Techtonic worktree | passes | oracle `src/pages/frame-headers.test.ts` |
+| 3 | Techtonic branch: framed new seed replaces the history entry; standalone still adds one | the Oracle target's Run command for `pushSeed`, in the Techtonic worktree | passes; existing `src/pages/canvas/seed-url.test.ts` still passes | oracle `src/pages/canvas/seed-url.framed.test.ts` |
+
+## Oracle targets (risk)
+
+- The header rule; risk: security headers. `vercel.json`'s `headers` is still one rule with `source: "/(.*)"`; its headers are exactly, in order: `Content-Security-Policy: frame-ancestors 'self' https://ev3.art https://www.ev3.art http://localhost:*`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()`; no `X-Frame-Options` key in any case; `redirects` and `rewrites` equal main's.
+  - Interface: `vercel.json` read with `readFileSync`, as `src/pages/live/live-route.test.ts` does
+  - Tests: `/Users/scottharlan/Scottys art/Techtonic/.claude/worktrees/SCOTT-1064-allow-ev3-framing/src/pages/frame-headers.test.ts`
+  - Run: `bun test src/pages/frame-headers.test.ts` in the Techtonic worktree
+- Framed `pushSeed`; risk: the framed site's history behavior. With a fake `SeedWindow` whose `top` and `self` are different objects, `pushSeed(win, 'b')` calls `replaceState` once with a URL whose `seed` is `b` and never calls `pushState`; with `top` and `self` the same object, it calls `pushState` once and never `replaceState`; with neither set, it calls `pushState` (today's behavior). Other query params in `location.href` survive in both cases.
+  - Interface: `pushSeed(win: SeedWindow, seed: string): void` and `type SeedWindow` (gains `top?: unknown; self?: unknown`), imported from `./seed-url`
+  - Tests: `/Users/scottharlan/Scottys art/Techtonic/.claude/worktrees/SCOTT-1064-allow-ev3-framing/src/pages/canvas/seed-url.framed.test.ts`
+  - Run: `bun test src/pages/canvas/seed-url.framed.test.ts` in the Techtonic worktree
+
+Oracle commit: <set by the test-author>
+Oracle paths: <set by the test-author>
+Red run: <set by execute: the command, and the assertion it failed on>
+
+## Hard rules
+
+- Full check (portfolio): `yarn test`, `npx tsc --noEmit` and `yarn build`; lint: none in this repo (`next lint` starts interactive setup).
+- Full check (Techtonic worktree): `bun test ./src ./packages ./scripts` and `bun run build`; lint: `bun run lint`.
+- Step 1 runs before execute's §2 Oracles: the oracle files live in the Techtonic worktree, and the Oracle commit is a Techtonic-branch commit, checked there with `git -C "<Techtonic worktree>" show --stat <commit>`.
+- All Techtonic edits and commits happen in its SCOTT-1064 worktree on its own branch: never in `/Users/scottharlan/Scottys art/Techtonic` itself and never on its `main`; another task's `direct-about-copy` worktree there is not this task's. Don't push or deploy either repo; merging and deploying the Techtonic branch is Scott's call, outside this task's wrap. The report names the Techtonic branch and its head SHA.
+- Never point the committed iframe `src` at localhost; the dev-server URL is set from the browser console during step 4 only.
+
+## Progress
+
+- 2026-11-30 plan written
+
+## Decisions
+
+- Normal: the iframe frames Techtonic's root `/` (its title page, which boots from `?seed=` via `bootSeed`). Reverse: change `techtonicSrc`'s path.
+- Normal: the seed is passed through `encodeURIComponent` with no validation; Techtonic's `bootSeed` accepts any string. Reverse: validate in `techtonicSrc`.
+- Normal: `allow="fullscreen"` on the iframe so Techtonic's lab fullscreen key works; no `sandbox`. Reverse: drop the attribute.
+- Normal: the iframe takes focus like Remember's (`usePieceFocus`), so Techtonic's keys work once the window is active. Reverse: drop the hook.
+- Normal: Techtonic's no-WebGL2 fallback link to `https://ev3.art` (`CanvasPage.tsx:108`, no `target`) is left as is; the framed root page isn't the canvas page. Reverse: add `target="_top"` there.
+- Normal: Portfolio Vercel preview URLs (`*.vercel.app`) aren't allowed as frame ancestors, so the window shows a blocked frame on previews; allowing `*.vercel.app` would let any Vercel site frame Techtonic. Reverse: add the specific preview host to the CSP.
+- Normal: the Window keeps its current size (1300x800), position (x 180, y 40) and `bg-black` wrapper, so `windows.test.tsx`'s F4 position test is unaffected. Reverse: change `initSize`/`initPos`.
+- Elevated: the Techtonic change lives on its own branch in its own worktree in the Techtonic repo, which Scott merges and deploys. Options: commit on Techtonic main; a Techtonic branch. Chose the branch, since nothing lands on a main before Scott's check. Reverse: delete the Techtonic branch and worktree.
+
+## Parked asks
+
