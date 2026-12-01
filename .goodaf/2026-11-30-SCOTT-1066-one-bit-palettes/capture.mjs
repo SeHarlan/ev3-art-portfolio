@@ -1,5 +1,5 @@
 // Screenshots and masks for pixelcount.mjs: each one-bit palette at DPR 1 and 2,
-// first with the Welcome and 2026 folder windows open (the folder active) and
+// first Welcome as the site opens, then with the Welcome and 2026 folder windows open (the folder active) and
 // its View menu showing a disabled item, then with Sk3tch opened over them
 // (active, the others inactive) and its Edit menu open.
 // Usage: node capture.mjs <url> <out dir> [playwright index.mjs]
@@ -44,6 +44,9 @@ for (const theme of ["bw", "bw-dark"]) {
     const page = await context.newPage()
     await page.goto(url)
     await page.waitForLoadState("networkidle")
+
+    // Welcome as it opens: its text, bullets, links and logos.
+    await shoot(page, `${theme}@${scale}x-welcome`, scale)
 
     await page.locator(".ev3-desktop-label", { hasText: /^2026$/ }).dblclick()
 

@@ -212,6 +212,10 @@
   text-decoration: none;
   border-bottom: var(--u) solid currentColor;
 }
+/* List bullets as the pixel font's glyph: a disc marker anti-aliases. */
+:root[data-p95-theme^='bw'] .list-disc {
+  list-style-type: '\2022\00a0\00a0';
+}
 /* Disabled text drawn through the checker instead of embossed gray (host
    buttons and menu items, Sk3tch's menu items). */
 :root[data-p95-theme^='bw'] :is(

@@ -52,6 +52,7 @@ Palettes are token sets on `:root[data-p95-theme=…]` in `styles/globals.css`. 
 - 2026-11-30 step 2: ink bevels, SVG checker (desktop, track, toggled, inactive title), disabled text through the checker, paper-boxed labels on the checker, white arrows and logo invert in 1-Bit Dark, tray logos thresholded, underlines as borders; checks 2 pass for the 4 host-menu shots (`colors: #000000 #ffffff` at 1x and 2x, both palettes); Sk3tch shots wait on step 3
 - 2026-11-30 step 3: Sk3tch's `.p95-root` takes the one-bit tokens; its raised/sunken bevels, conic dither, screen and workspace fills, disabled menu text and access-key underlines overridden (full view's frame keeps no bevel); checks 2 pass for all 8 shots (host menu and Sk3tch Edit menu with 2 disabled items, both palettes, 1x and 2x)
 - 2026-11-30 step 4: `capture.mjs` + `pixelcount.mjs` rerun on 8 shots, all `colors: #000000 #ffffff`, exit 0; Standard and Classic diffed against main at 1x/2x (View menu open, My Computer open): only the two added palette options differ; checks 1, 2 pass
+- 2026-11-30 simplify: 7 edits (one `^='bw'` prefix, one disabled-text rule, desktop label in the paper-box rule, about-link in the underline rule, honest `--p95-text-disabled` comment, logo threshold hook moved to `Links` so Welcome's logos get it too); then a Welcome-at-load shot found an anti-aliased list bullet, fixed with a pixel-font bullet; all checks pass (check 1; check 2 on 12 shots incl. Welcome, both palettes, 1x and 2x; tsc; yarn test)
 
 ## Decisions
 
@@ -63,12 +64,15 @@ Palettes are token sets on `:root[data-p95-theme=…]` in `styles/globals.css`. 
 - Elevated: labels of toggled buttons (pressed taskbar item, selected My Computer option) sit on a paper box over the checker, like the inactive title and desktop labels; on the bare checker they were hard to read. Spec says only that the gray fill becomes a checker. Reverse: drop the `.classic-button.active > …` / `[aria-pressed='true'] > …` selectors from the paper-box rule in `styles/globals.css`.
 - Normal: inactive title text sits on a paper box over the checker; class hook `ev3-title-inactive` in `components/Window.tsx`. Reverse: drop the class and its rules.
 - Normal: desktop labels wrapped in `<span class="ev3-desktop-label">` (`components/Icons.tsx`) so only the text gets the paper box. Reverse: unwrap and drop the rule.
-- Normal: tray Instagram/X logos (inline SVG) are thresholded with `filter: contrast(1000)` on an opaque box (hook `ev3-tray-links` in `components/Footer.tsx`): Chrome anti-aliased them even with `shape-rendering: crispEdges` computed. Reverse: drop the hook and rule (they then show gray edges).
+- Normal: the Instagram/X logos (inline SVG, in the tray and Welcome) are thresholded with `filter: contrast(1000)` on an opaque box (hook `ev3-links` on the `Links` root, `components/Links.tsx`): Chrome anti-aliased them even with `shape-rendering: crispEdges` computed. Reverse: drop the hook and rule (they then show gray edges).
 - Normal: in 1-bit, `.underline` draws as a 1px `border-bottom` (same y as the text decoration, checked at 1x/2x), since the decoration's fractional end pixel anti-aliases to gray. Reverse: drop the rule.
 - Normal: My Computer's option rows wrap (`flex-wrap`), so four palette buttons fit its 300px window. Reverse: remove `flex-wrap` in `components/windows/Settings.tsx`.
 - Normal: text-field placeholders use plain ink in 1-bit, not the checker. Reverse: add a checker `background-clip: text` rule for `.p95-field input::placeholder`.
 - Normal: check 2's screenshots come from `capture.mjs` beside `pixelcount.mjs`: Playwright imported from the global `@playwright/cli` (not a repo dependency), installed Google Chrome, Next's dev badge hidden, and the folder's Maximize item set `disabled` (it is on small screens) for the host disabled item; a second shot per palette/DPR has Sk3tch open with its Edit menu (Undo/Redo disabled). Reverse: edit `capture.mjs`.
 
 - Normal: Sk3tch overrides are one nested block under `:root:is(bw, bw-dark) .p95-root` (compiled by the repo's `tailwindcss/nesting`); full view keeps its black `--p95-full-bg`, and its frame keeps no bevel. Reverse: delete the block and the `.p95-root` selector on the token block.
+
+- Normal: in 1-bit, `.list-disc` bullets use the pixel font's `•` (`list-style-type: '\2022\00a0\00a0'`), since Chrome anti-aliases a disc marker (found on Welcome at 1x). Reverse: drop the rule.
+- Normal: both one-bit palettes are selected with `:root[data-p95-theme^='bw']` (simplify), same specificity as the old `:is()` list. Reverse: spell out both keys.
 
 ## Parked asks
