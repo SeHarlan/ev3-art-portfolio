@@ -68,6 +68,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
   const menuRef = useRef<HTMLDivElement | null>(null)
 
   const invertIcon = [WINDOWS.MAURER].includes(windowKey)
+  const icon = iconFor(windowKey)
 
   
   const offsetHeight = menuRef.current && dragRef.current && resizeRef.current
@@ -160,8 +161,8 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
         ref={dragRef}
       >
         <div className="flex items-center gap-[5px] min-w-0">
-          <DitheredIcon src={iconFor(windowKey)} box={16} className="w-4 h-4 flex-none">
-            <Image src={iconFor(windowKey)} width={16} height={16} alt="" className={clsx("w-4 h-4 object-contain flex-none", iconKindClass(iconFor(windowKey)), invertIcon && "ev3-icon-invert")} />
+          <DitheredIcon src={icon} box={16} className="w-4 h-4 flex-none">
+            <Image src={icon} width={16} height={16} alt="" className={clsx("w-4 h-4 object-contain flex-none", iconKindClass(icon), invertIcon && "ev3-icon-invert")} />
           </DitheredIcon>
           <p className="translate-y-px whitespace-nowrap min-w-0 overflow-x-clip">{title ?? windowKey}</p>
         </div>

@@ -1,8 +1,11 @@
 // The per-pixel pass of the art icon dither (SCOTT-1067, components/DitheredIcon.tsx):
 // an 8×8 ordered (Bayer) dither to pure black and white, pure so node tests can run it.
 
-// Bayer matrix of size n, built up from 2×2.
-const bayer = (n: number): number[][] => {
+/** Rec. 709 luma weights for R, G, B, shared with the SVG dither in components/IconFilters.tsx. */
+export const LUMA_WEIGHTS = [0.2126, 0.7152, 0.0722] as const
+
+/** Bayer matrix of size n (a power of 2), built up from 2×2. */
+export const bayer = (n: number): number[][] => {
   if (n === 1) return [[0]]
   const half = bayer(n / 2)
   return Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) =>
@@ -21,7 +24,7 @@ export const ditherPixels = (data: Uint8ClampedArray, width: number, height: num
         data[o + 3] = 0
         continue
       }
-      const luma = (0.2126 * data[o] + 0.7152 * data[o + 1] + 0.0722 * data[o + 2]) / 255
+      const luma = (LUMA_WEIGHTS[0] * data[o] + LUMA_WEIGHTS[1] * data[o + 1] + LUMA_WEIGHTS[2] * data[o + 2]) / 255
       const v = luma > THRESHOLDS[(y % 8) * 8 + (x % 8)] ? 255 : 0
       data[o] = data[o + 1] = data[o + 2] = v
       data[o + 3] = 255

@@ -41,6 +41,7 @@ const Footer: FC = () => {
           ? sorted.map(windowKey => {
           const orderIndex = orderList.findIndex(item => item === windowKey);
           const active = windowKey === activeWindow;
+          const icon = iconFor(windowKey);
 
           const handleClick = () => {
             const newOrder = [...orderList]
@@ -69,8 +70,8 @@ const Footer: FC = () => {
               onClick={handleClick}
               title={windowKey}
             >
-              <DitheredIcon src={iconFor(windowKey)} box={20} className="w-5 h-5 shrink-0">
-                <Image src={iconFor(windowKey)} width={20} height={20} alt="" className={clsx("w-5 h-5 shrink-0 object-contain", iconKindClass(iconFor(windowKey)))} />
+              <DitheredIcon src={icon} box={20} className="w-5 h-5 shrink-0">
+                <Image src={icon} width={20} height={20} alt="" className={clsx("w-5 h-5 shrink-0 object-contain", iconKindClass(icon))} />
               </DitheredIcon>
               <span className="truncate min-w-0 py-0.5">{windowKey}</span>
             </Button>

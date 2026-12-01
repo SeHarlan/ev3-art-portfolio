@@ -1,16 +1,17 @@
 import { FC } from "react";
+import { bayer, LUMA_WEIGHTS } from "../data/dither";
 
 // SVG filters the palette rules in globals.css put on icons (SCOTT-1067):
 // pixel icons are thresholded to ink and paper, art gets a 4×4 ordered dither.
 // Inline, since Safari only lately supports data-URI filter url()s.
 
-const LUMA = "0.2126 0.7152 0.0722 0 0"
+const LUMA = `${LUMA_WEIGHTS.join(" ")} 0 0`
 // Luminance into RGB; alpha kept, or (for the dither) made opaque so the
 // arithmetic add below works on straight, not premultiplied, values.
 const lumaMatrix = (alpha: string) => `${LUMA} ${LUMA} ${LUMA} ${alpha}`
 
 // The 4×4 Bayer matrix, each cell 1 CSS px, as grays (v + 0.5) / 16.
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+const BAYER = bayer(4).flat()
 const bayerTile = "data:image/svg+xml," + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4" shape-rendering="crispEdges">${
     BAYER.map((v, i) => {

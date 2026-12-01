@@ -51,7 +51,8 @@ const dither = async (src: string, box: number, fill: boolean, dpr: number): Pro
 
 // One dither per icon, size and pixel ratio; the taskbar and title bars re-render often.
 const cache = new Map<string, Promise<Dithered>>()
-const ditherCached = (key: string, ...args: Parameters<typeof dither>) => {
+const ditherCached = (...args: Parameters<typeof dither>) => {
+  const key = args.join("|")
   let result = cache.get(key)
   if (!result) {
     result = dither(...args)
@@ -61,10 +62,11 @@ const ditherCached = (key: string, ...args: Parameters<typeof dither>) => {
   return result
 }
 
-/** The device pixel ratio, kept current across zoom and moves between screens. */
-const useDevicePixelRatio = () => {
-  const [dpr, setDpr] = useState(1)
+/** The device pixel ratio, kept current across zoom and moves between screens while `active`. */
+const useDevicePixelRatio = (active: boolean) => {
+  const [dpr, setDpr] = useState(() => typeof window === "undefined" ? 1 : window.devicePixelRatio || 1)
   useEffect(() => {
+    if (!active) return
     let query: MediaQueryList | undefined
     const update = () => {
       query?.removeEventListener("change", update)
@@ -74,21 +76,21 @@ const useDevicePixelRatio = () => {
     }
     update()
     return () => query?.removeEventListener("change", update)
-  }, [])
+  }, [active])
   return dpr
 }
 
 const useDitheredIcon = (src: string, box: number, fill: boolean): Dithered | null => {
   const { theme } = useThemeContext()
-  const dpr = useDevicePixelRatio()
   const active = theme.startsWith("bw") && iconKindClass(src) === "ev3-icon-art"
+  const dpr = useDevicePixelRatio(active)
   const key = `${src}|${box}|${fill}|${dpr}`
   const [result, setResult] = useState<{ key: string, value: Dithered } | null>(null)
 
   useEffect(() => {
     if (!active) return
     let live = true
-    ditherCached(key, src, box, fill, dpr)
+    ditherCached(src, box, fill, dpr)
       .then(value => { if (live) setResult({ key, value }) })
       .catch(() => {})
     return () => { live = false }
