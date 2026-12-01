@@ -10,6 +10,7 @@ import { ZEUMS, ZeumsItem, ZeumsKey } from "../../data/zeums";
 import { WINDOWS } from "../../data/windows";
 import { WindowsContext, activeWindowOf } from "../../context/WindowsProvider";
 import MediaWindow, { WorkMedia } from "../MediaWindow";
+import Window from "../Window";
 import DUETWindow from "./DUET";
 import { DEFAULT_GROUP_BY, groupsFor } from "../../data/groups";
 import FindWindow from "./Find";
@@ -241,4 +242,27 @@ test("SCOTT-1055: a minimized window is inert, so none of its content takes the 
   const markup = html(<WindowsContext.Provider value={context}><FindWindow /></WindowsContext.Provider>);
   const container = markup.match(/^<div [^>]*>/)![0];
   assert.match(container, /\binert=""/, container);
+});
+
+test("SCOTT-1055 F4: focus inside the window already on top changes no order state, so a refocusing field can't loop renders", () => {
+  const orders: string[][] = [];
+  const context = {
+    orderState: [[WINDOWS.FIND, WINDOWS.MAURER], (order: string[]) => { orders.push(order) }] as [string[], () => null],
+    minimizedState: [{}, () => null] as [Record<string, boolean>, () => null],
+    openState: [{ [WINDOWS.FIND]: true, [WINDOWS.MAURER]: true }, () => null] as [Record<string, boolean>, () => null],
+    handleOpen: () => null,
+    activeWindow: WINDOWS.MAURER,
+    groupBy: DEFAULT_GROUP_BY,
+    setGroupBy: () => null,
+    ready: true,
+  };
+  // Call Window as a function inside a render to reach its container's focus handler.
+  let container: ReactElement | undefined;
+  const Probe = () => {
+    container = Window({ windowKey: WINDOWS.MAURER, children: null }) as ReactElement;
+    return null;
+  };
+  html(<WindowsContext.Provider value={context}><Probe /></WindowsContext.Provider>);
+  container!.props.onFocusCapture();
+  assert.deepEqual(orders, []);
 });

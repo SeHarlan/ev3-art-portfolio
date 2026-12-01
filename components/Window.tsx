@@ -53,6 +53,8 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
   const isActive = activeWindow === windowKey
 
   const changeOrder = () => {
+    // Already on top: no new state, so focus moving inside the window re-renders nothing.
+    if (orderIndex === orderList.length - 1) return
     const newOrder = [...orderList]
     newOrder.splice(orderIndex, 1)
     newOrder.push(windowKey)
