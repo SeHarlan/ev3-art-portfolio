@@ -103,8 +103,8 @@
   /* 64 under the face, as Win95's #808080 is under its #c0c0c0. */
   --p95-shadow: #989898;
   --p95-text-disabled: #707070;
-  --p95-title-bg: #1a1a1a;
-  --p95-select-bg: #0a0a0a;
+  --p95-title-bg: #0e0e0e;
+  --p95-select-bg: #000000;
   --p95-workspace: #404040;
   --p95-desktop: #3c3c3c;
   --p95-icon-shadow: #505050;
