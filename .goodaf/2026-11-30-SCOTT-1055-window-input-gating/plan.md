@@ -89,3 +89,8 @@ Repro facts, checked in the browser on `main`:
 - Normal: leave the redundant `&& !isMin` in `Sk3tch.tsx:39` and `usePieceFocus.tsx:13` as is. It's harmless under the new derivation. Reverse: n/a.
 
 ## Parked asks
+
+## Follow-up 1
+
+Base: 5b9c91a
+- A1: SeedDropdown focuses its field once when it opens (`useEffect` deps `[seedOpen]`), not after every render, so a click on another window while Seed is open isn't undone. Repro test in `components/windows/windows.test.tsx`.
