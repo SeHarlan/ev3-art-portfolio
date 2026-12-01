@@ -24,6 +24,7 @@ Verdict: keep, if your Firefox and Safari check agrees. In Chrome, CSS and inlin
 
 - **Maurer's logo isn't art:** under 1-Bit B, dithered as art and not inverted, it vanished. Black on the black folder and taskbar, and its inverted title-bar copy white on the white active title bar. As a thresholded pixel icon, with the title-bar invert applied before the threshold, it reads in all three places (`shots/bw-dark-*`).
 - **DPR 2 dither isn't a clean Bayer:** a flat #7a7a7a box at DPR 2 gives 2×2-device-px cells, but cells right at the threshold flip compared with DPR 1, and one tile column shows a 1-device-px seam. Making the tile image 16 px instead of 4 px changed nothing. Output stays pure 1-bit and the art still reads.
+- **No device-pixel dither through SVG filters in Chrome:** Chrome rasterizes `feImage` at CSS-px scale. Bayer cells under 1 CSS px (a 2 px tile, or an 8×8 matrix in a 4 px box) render blank and the art goes solid black, so on a 2× screen a filter dither is at best 2×2 device px per cell. An 8×8 Bayer (64 tones, still 1 CSS px cells) does work.
 - **Missing filter fails gracefully:** pointing the bw pixel rule at `url(#ev3-missing)` in Chrome leaves the icons in full color, not blank.
 - **Dark thumbnails dither to near-black:** DUET and it's just noise mostly vanish into black under 1-Bit B. They're dark images, and art isn't inverted, per the spec.
 - The old `.classic-button img[src='/images/small-alt-logo.png']` rule never matches: next/image rewrites `src` to `/_next/image?url=…`. The new class rules cover that icon now.
