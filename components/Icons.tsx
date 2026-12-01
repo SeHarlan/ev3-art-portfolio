@@ -29,7 +29,7 @@ const Icons: FC = () => {
                 alt={`${windowKey} Icon`}
                 className="w-14 h-14 object-contain mb-1 flex-shrink-0"
               />
-              {windowKey}
+              <span className="ev3-desktop-label">{windowKey}</span>
             </div>
           );
         })}

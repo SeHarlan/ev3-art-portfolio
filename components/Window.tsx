@@ -130,7 +130,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
       <div
         className={clsx(
           "p95-chrome h-[22px] pl-1 pr-0.5 gap-[5px] cursor-grab active:cursor-grabbing flex justify-between items-center flex-none",
-          isActive ? "bg-windowsHeader text-windowsTitleText" : "bg-windowsDarkGray text-windowsHilight"
+          isActive ? "bg-windowsHeader text-windowsTitleText" : "ev3-title-inactive bg-windowsDarkGray text-windowsHilight"
         )}
         ref={dragRef}
       >

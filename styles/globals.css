@@ -163,6 +163,68 @@
   --p95-icon-olive: var(--p95-1bit-ink);
   --p95-icon-red: var(--p95-1bit-ink);
   --p95-icon-maroon: var(--p95-1bit-ink);
+
+  /* Bevels as ink lines: an outline, plus a second line bottom-right when
+     raised and top-left when sunken. */
+  --p95-bevel-raised:
+    inset 0 0 0 var(--u) var(--p95-1bit-ink),
+    inset calc(-2 * var(--u)) calc(-2 * var(--u)) var(--p95-1bit-ink);
+  --p95-bevel-sunken:
+    inset 0 0 0 var(--u) var(--p95-1bit-ink),
+    inset calc(2 * var(--u)) calc(2 * var(--u)) var(--p95-1bit-ink);
+  --p95-bevel-window: var(--p95-bevel-raised);
+  /* An SVG checker: conic-gradient's hard stops can anti-alias to gray. */
+  --p95-dither: var(--p95-1bit-checker) 0 0 / calc(2 * var(--u)) calc(2 * var(--u));
+}
+
+/* One-bit grays become the checker over paper: the desktop and an inactive
+   title bar (whose title sits on a paper box to stay legible). */
+:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) :is(.bg-windowsBG, .ev3-title-inactive) {
+  background: var(--p95-dither), var(--p95-face);
+  color: var(--p95-text);
+}
+/* Text on the checker sits on a paper box: an inactive title, and the label
+   of a toggled button (the active taskbar item, a selected option). */
+:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) :is(
+  .ev3-title-inactive p,
+  .classic-button.active > :is(span, p),
+  .classic-button[aria-pressed='true'] > :is(span, p)
+) {
+  padding-inline: calc(2 * var(--u));
+  background: var(--p95-face);
+}
+/* The tray's Instagram and X logos: Chrome anti-aliases their curves even
+   under shape-rendering: crispEdges, so threshold them on an opaque box. */
+:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) .ev3-tray-links {
+  background: var(--p95-face);
+  filter: contrast(1000);
+}
+/* Underlines (access keys, links) as a border: a text decoration's
+   fractional end pixel anti-aliases to gray. Same position. */
+:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) .underline {
+  text-decoration: none;
+  border-bottom: var(--u) solid currentColor;
+}
+/* Desktop icon labels on the checker: ink on a paper box. */
+:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) .ev3-desktop-label {
+  padding-inline: var(--u);
+  background: var(--p95-face);
+  color: var(--p95-text);
+}
+/* Disabled text drawn through the checker instead of embossed gray. */
+:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) :is(.classic-button:disabled, .classic-button.disabled) {
+  background: var(--p95-dither), var(--p95-face);
+  -webkit-background-clip: text, border-box;
+  background-clip: text, border-box;
+  color: transparent;
+  text-shadow: none;
+}
+:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) .ev3-menu-item:disabled {
+  background: var(--p95-dither);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
 }
 
 html, body {
@@ -175,12 +237,18 @@ html, body {
 }
 /* ---------- Scrollbars: Win95's on the palette tokens ---------- */
 
-/* Arrow glyphs (Sk3tch's up/down/left/right), black. */
+/* Arrow glyphs (Sk3tch's up/down/left/right), black, white in 1-Bit Dark. */
 :root {
   --p95-arrow-up: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23000' shape-rendering='crispEdges'><rect x='7' y='6' width='1' height='1'/><rect x='6' y='7' width='3' height='1'/><rect x='5' y='8' width='5' height='1'/><rect x='4' y='9' width='7' height='1'/></svg>");
   --p95-arrow-down: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23000' shape-rendering='crispEdges'><rect x='4' y='6' width='7' height='1'/><rect x='5' y='7' width='5' height='1'/><rect x='6' y='8' width='3' height='1'/><rect x='7' y='9' width='1' height='1'/></svg>");
   --p95-arrow-left: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23000' shape-rendering='crispEdges'><rect x='9' y='4' width='1' height='1'/><rect x='8' y='5' width='2' height='1'/><rect x='7' y='6' width='3' height='1'/><rect x='6' y='7' width='4' height='1'/><rect x='7' y='8' width='3' height='1'/><rect x='8' y='9' width='2' height='1'/><rect x='9' y='10' width='1' height='1'/></svg>");
   --p95-arrow-right: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23000' shape-rendering='crispEdges'><rect x='6' y='4' width='1' height='1'/><rect x='6' y='5' width='2' height='1'/><rect x='6' y='6' width='3' height='1'/><rect x='6' y='7' width='4' height='1'/><rect x='6' y='8' width='3' height='1'/><rect x='6' y='9' width='2' height='1'/><rect x='6' y='10' width='1' height='1'/></svg>");
+}
+:root[data-p95-theme='bw-dark'] {
+  --p95-arrow-up: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23fff' shape-rendering='crispEdges'><rect x='7' y='6' width='1' height='1'/><rect x='6' y='7' width='3' height='1'/><rect x='5' y='8' width='5' height='1'/><rect x='4' y='9' width='7' height='1'/></svg>");
+  --p95-arrow-down: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23fff' shape-rendering='crispEdges'><rect x='4' y='6' width='7' height='1'/><rect x='5' y='7' width='5' height='1'/><rect x='6' y='8' width='3' height='1'/><rect x='7' y='9' width='1' height='1'/></svg>");
+  --p95-arrow-left: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23fff' shape-rendering='crispEdges'><rect x='9' y='4' width='1' height='1'/><rect x='8' y='5' width='2' height='1'/><rect x='7' y='6' width='3' height='1'/><rect x='6' y='7' width='4' height='1'/><rect x='7' y='8' width='3' height='1'/><rect x='8' y='9' width='2' height='1'/><rect x='9' y='10' width='1' height='1'/></svg>");
+  --p95-arrow-right: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23fff' shape-rendering='crispEdges'><rect x='6' y='4' width='1' height='1'/><rect x='6' y='5' width='2' height='1'/><rect x='6' y='6' width='3' height='1'/><rect x='6' y='7' width='4' height='1'/><rect x='6' y='8' width='3' height='1'/><rect x='6' y='9' width='2' height='1'/><rect x='6' y='10' width='1' height='1'/></svg>");
 }
 
 ::-webkit-scrollbar {

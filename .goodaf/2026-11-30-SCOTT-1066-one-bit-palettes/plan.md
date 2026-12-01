@@ -49,6 +49,7 @@ Palettes are token sets on `:root[data-p95-theme=…]` in `styles/globals.css`. 
 
 - 2026-11-30 plan written
 - 2026-11-30 step 1: `bw`/`bw-dark` keys and labels, ink/paper token blocks; checks 1 pass
+- 2026-11-30 step 2: ink bevels, SVG checker (desktop, track, toggled, inactive title), disabled text through the checker, paper-boxed labels on the checker, white arrows and logo invert in 1-Bit Dark, tray logos thresholded, underlines as borders; checks 2 pass for the 4 host-menu shots (`colors: #000000 #ffffff` at 1x and 2x, both palettes); Sk3tch shots wait on step 3
 
 ## Decisions
 
@@ -56,5 +57,14 @@ Palettes are token sets on `:root[data-p95-theme=…]` in `styles/globals.css`. 
 - Normal: Sk3tch receives the host theme key unchanged, and host CSS overrides its vars by the `<html>` attribute; Sk3tch stores any key (`setTheme` just sets it). Reverse: map both to `bw` in `components/windows/Sk3tch.tsx`.
 - Normal: 50% checker for every gray fill, one pattern site-wide. Reverse: swap the data-URI per surface.
 - Normal: desktop icon labels get a solid paper background in 1-bit, for legibility on the checker. Reverse: drop the rule.
+
+- Elevated: labels of toggled buttons (pressed taskbar item, selected My Computer option) sit on a paper box over the checker, like the inactive title and desktop labels; on the bare checker they were hard to read. Spec says only that the gray fill becomes a checker. Reverse: drop the `.classic-button.active > …` / `[aria-pressed='true'] > …` selectors from the paper-box rule in `styles/globals.css`.
+- Normal: inactive title text sits on a paper box over the checker; class hook `ev3-title-inactive` in `components/Window.tsx`. Reverse: drop the class and its rules.
+- Normal: desktop labels wrapped in `<span class="ev3-desktop-label">` (`components/Icons.tsx`) so only the text gets the paper box. Reverse: unwrap and drop the rule.
+- Normal: tray Instagram/X logos (inline SVG) are thresholded with `filter: contrast(1000)` on an opaque box (hook `ev3-tray-links` in `components/Footer.tsx`): Chrome anti-aliased them even with `shape-rendering: crispEdges` computed. Reverse: drop the hook and rule (they then show gray edges).
+- Normal: in 1-bit, `.underline` draws as a 1px `border-bottom` (same y as the text decoration, checked at 1x/2x), since the decoration's fractional end pixel anti-aliases to gray. Reverse: drop the rule.
+- Normal: My Computer's option rows wrap (`flex-wrap`), so four palette buttons fit its 300px window. Reverse: remove `flex-wrap` in `components/windows/Settings.tsx`.
+- Normal: text-field placeholders use plain ink in 1-bit, not the checker. Reverse: add a checker `background-clip: text` rule for `.p95-field input::placeholder`.
+- Normal: check 2's screenshots come from `capture.mjs` beside `pixelcount.mjs`: Playwright imported from the global `@playwright/cli` (not a repo dependency), installed Google Chrome, Next's dev badge hidden, and the folder's Maximize item set `disabled` (it is on small screens) for the host disabled item; a second shot per palette/DPR has Sk3tch open with its Edit menu (Undo/Redo disabled). Reverse: edit `capture.mjs`.
 
 ## Parked asks
