@@ -48,6 +48,10 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
   Done: 2026-11-30, c0eb999, small change, no repro test (`--p95-desktop` #484848 → #444444; browser check reads #444444)
 - B6. 2026-11-30 "plus darken the "highlighted" areas like the top bar of active windows"
   Done: 2026-11-30, a54e2f1, small change, no repro test (Monochrome `--p95-title-bg` #2a2a2a → #1a1a1a, `--p95-select-bg` #1a1a1a → #0a0a0a; browser check reads both, screenshot of active title and hovered menu item)
+- B7. 2026-11-30 "darken them both even more" (read as the Monochrome desktop and highlights; this is the desktop)
+  Done: 2026-11-30, 632b44e, small change, no repro test (`--p95-desktop` #444444 → #3c3c3c; browser check reads #3c3c3c)
+- B8. 2026-11-30 "darken them both even more" (the highlights)
+  Done: 2026-11-30, 9e99e4e, small change, no repro test (Monochrome `--p95-title-bg` #1a1a1a → #0e0e0e, `--p95-select-bg` #0a0a0a → #000000; browser check reads both, screenshot)
 
 ## Follow-ups
 
@@ -55,3 +59,4 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
 - 2026-11-30 small changes in review: head 88cf56c; did B2; not reviewed
 - 2026-11-30 small changes in review: head 683f216; did B3, B4; not reviewed
 - 2026-11-30 small changes in review: head a54e2f1; did B5, B6; not reviewed
+- 2026-11-30 small changes in review: head 9e99e4e; did B7, B8; not reviewed
