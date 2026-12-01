@@ -56,6 +56,8 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
   Done: 2026-11-30, d6d9aad, small change, no repro test (Monochrome `--p95-face` #d8d8d8 → #e0e0e0; browser check reads #e0e0e0)
 - B10. 2026-11-30 "for now add another field called "standard" going back to the original gray theme. so I can compare the two"
   Done: 2026-11-30, 9d8a2b8, small change, no repro test (temporary palette key `standard`, label "Standard", last in the list; the original gray tokens, also set on Sk3tch's `.p95-root` so its chrome shows gray, not Classic; Monochrome's changes moved into their own `gray` block; browser check: tokens on page and Sk3tch for both, Standard listed, applies from the View menu, survives reload; `yarn test`, tsc exit 0)
+- B11. 2026-11-30 "Yes, match Sk3tch" (Sk3tch's chrome follows Monochrome's tweaks)
+  Done: 2026-11-30, 703e810, small change, no repro test (the Monochrome block also targets `:root[data-p95-theme='gray'] .p95-root`, over Sk3tch's bundled gray; browser check: Sk3tch's root reads #e0e0e0 #3c3c3c #0e0e0e #000000 in Monochrome, Standard unchanged)
 
 ## Follow-ups
 
@@ -65,3 +67,4 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
 - 2026-11-30 small changes in review: head a54e2f1; did B5, B6; not reviewed
 - 2026-11-30 small changes in review: head 9e99e4e; did B7, B8; not reviewed
 - 2026-11-30 small changes in review: head 9d8a2b8; did B9, B10; not reviewed
+- 2026-11-30 small changes in review: head 703e810; did B11; not reviewed
