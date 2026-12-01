@@ -42,6 +42,7 @@ Random gets a piece-level picker and the open call learns to carry a piece. `ran
 - 2026-11-30 plan written
 - 2026-11-30 step 1: `data/pieces.ts` (R3MIX, 3xGP lists moved; PIECES for the eight windows), `randomArtPick` replaces `randomArtKey`; Home and Find open `pick.windowKey` until step 3; checks 1 pass
 - 2026-11-30 step 2: `handleOpen(windowKey, pieceId?)`, `pieceRequest` in context (cleared by a plain open; nonce from a ref so it never repeats), `usePieceRequest` hook; checks — (yarn test, tsc pass)
+- 2026-11-30 step 3: R3MIX, STEV3, OnBeingHuman, Remember, MediaWindow seed initial state from the request and open a newer one; Home and Find pass the pick's piece; new SSR test for all eight windows; checks 2, 3, 4, 5 pass (browser on :3157: Welcome link 40 clicks and Find Randomize 50 clicks, no selector on top, no back-to-back repeat from Find; forced R3MIX picks came to front on "The Monitor" from another piece and "Seeing Beyond this Moment" from its selector; Find-list and 2024-folder opens show the selector)
 
 ## Decisions
 

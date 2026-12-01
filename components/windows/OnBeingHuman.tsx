@@ -1,6 +1,6 @@
-import { WINDOWS } from "@/context/WindowsProvider"
+import { WINDOWS, usePieceRequest } from "@/context/WindowsProvider"
 import Window, { WindowMenuItem } from "../Window"
-import { FC, useState } from "react"
+import { FC, useEffect, useState } from "react"
 import clsx from "clsx"
 import WorkSelector from "../WorkSelector"
 import { About, PURCHASE_URL, works } from "./obh"
@@ -8,8 +8,9 @@ import { About, PURCHASE_URL, works } from "./obh"
 type View = "selector" | "piece" | "about"
 
 const OnBeingHumanWindow: FC = () => {
-  const [view, setView] = useState<View>("selector")
-  const [activeId, setActiveId] = useState<string>()
+  const { initialPiece, request } = usePieceRequest(WINDOWS.OBH)
+  const [view, setView] = useState<View>(initialPiece ? "piece" : "selector")
+  const [activeId, setActiveId] = useState(initialPiece)
 
   const initSize = {
     h: 890 * 1.4,
@@ -26,6 +27,8 @@ const OnBeingHumanWindow: FC = () => {
     setActiveId(id)
     setView("piece")
   }
+
+  useEffect(() => { if (request) openWork(request.pieceId) }, [request])
 
   const menu: WindowMenuItem[] = [
     {

@@ -1,6 +1,6 @@
 import { FC, useState, useEffect, useRef } from "react"
 import { WINDOWS, useWindowsContext } from "../../context/WindowsProvider"
-import { randomArtPick } from "../../data/groups"
+import { ArtPick, randomArtPick } from "../../data/groups"
 import { TECHTONIC_MINT } from "../../data/windows"
 import Window, { WindowMenuItem } from "../Window"
 import Links from "../Links"
@@ -10,7 +10,7 @@ const BREAK_DELAY = 120
 
 type Segment =
   | { type: "text", text: string }
-  | { type: "window", text: string, windowKey: string | (() => string) }
+  | { type: "window", text: string, windowKey: string | (() => ArtPick) }
   | { type: "href", text: string, href: string }
 
 type Line =
@@ -33,7 +33,7 @@ const contentList: Line[] = [
   ] },
   { type: "p", segments: [
     text("To explore my full portfolio double click on any of the folders, or "),
-    { type: "window", text: "click here", windowKey: () => randomArtPick().windowKey },
+    { type: "window", text: "click here", windowKey: () => randomArtPick() },
     text(" for a random piece."),
   ] },
   { type: "p", segments: [
@@ -158,10 +158,13 @@ const HomeWindow: FC = () => {
 
 export default HomeWindow
 
-const WindowLink: FC<{ windowKey: string | (() => string), label: string }> = ({ windowKey, label }) => {
+const WindowLink: FC<{ windowKey: string | (() => ArtPick), label: string }> = ({ windowKey, label }) => {
   const { handleOpen } = useWindowsContext()
 
-  const open = () => handleOpen(typeof windowKey === "function" ? windowKey() : windowKey);
+  const open = () => {
+    const pick = typeof windowKey === "function" ? windowKey() : { windowKey }
+    handleOpen(pick.windowKey, pick.pieceId)
+  }
   return (
     <button onClick={open} className="underline">
       {label}

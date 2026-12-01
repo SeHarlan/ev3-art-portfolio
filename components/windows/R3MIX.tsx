@@ -1,4 +1,4 @@
-import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
+import { WINDOWS, usePieceRequest, useWindowsContext } from "@/context/WindowsProvider"
 import Window, { WindowMenuItem } from "../Window"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
@@ -34,12 +34,12 @@ const RMX_Bloom = dynamic(() => import("../p5/RMX/RMX-bloom/RMX-bloom"), {
 
 type View = "selector" | "sketch" | "about"
 
-
 const R3MIX_Window: FC = () => {
+  const { initialPiece, request } = usePieceRequest(WINDOWS.R3MIX)
   const [seed, setSeed] = useState("")
-  const [view, setView] = useState<View>("selector")
+  const [view, setView] = useState<View>(initialPiece ? "sketch" : "selector")
   const [sketchCounter, setSketchCounter] = useState(1)
-  const [activeRemix, setActiveRemix] = useState<string>()
+  const [activeRemix, setActiveRemix] = useState(initialPiece)
 
   const { activeWindow } = useWindowsContext()
   const isActiveRef = useRef(false)
@@ -71,6 +71,8 @@ const R3MIX_Window: FC = () => {
     setActiveRemix(id)
     setView("sketch")
   }
+
+  useEffect(() => { if (request) openWork(request.pieceId) }, [request])
 
   const menu: WindowMenuItem[] = [
     {

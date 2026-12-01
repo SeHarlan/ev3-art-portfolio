@@ -1,8 +1,8 @@
-import { WINDOWS } from "@/context/WindowsProvider"
+import { WINDOWS, usePieceRequest } from "@/context/WindowsProvider"
 import usePieceFocus from "@/hooks/usePieceFocus"
 import { ZEUMS, rememberSrc } from "@/data/zeums"
 import clsx from "clsx"
-import { FC, useState } from "react"
+import { FC, useEffect, useState } from "react"
 import SeedDropdown from "../SeedDropdown"
 import Window, { WindowMenuItem } from "../Window"
 import WorkSelector from "../WorkSelector"
@@ -14,10 +14,12 @@ const windowKey = WINDOWS.REMEMBER
 
 /** remember.exe: 21 memories, one engine. Each item, and the Seed menu, loads the engine with a seed. */
 const RememberWindow: FC = () => {
-  const [view, setView] = useState<View>("selector")
-  const [activeId, setActiveId] = useState<string | undefined>()
+  const { initialPiece, request } = usePieceRequest(windowKey)
+  const seedOf = (id: string) => data.items.find(i => i.id === id)?.seed ?? ""
+  const [view, setView] = useState<View>(initialPiece ? "work" : "selector")
+  const [activeId, setActiveId] = useState(initialPiece)
   // undefined until a piece or seed is opened; "" is the engine's random seed.
-  const [seed, setSeed] = useState<string | undefined>()
+  const [seed, setSeed] = useState(initialPiece && seedOf(initialPiece))
   const [seedOpen, setSeedOpen] = useState(false)
   const [refreshCount, setRefreshCount] = useState(0)
 
@@ -25,9 +27,11 @@ const RememberWindow: FC = () => {
 
   const openWork = (id: string) => {
     setActiveId(id)
-    setSeed(data.items.find(i => i.id === id)?.seed ?? "")
+    setSeed(seedOf(id))
     setView("work")
   }
+
+  useEffect(() => { if (request) openWork(request.pieceId) }, [request])
 
   const useSeed = (s: string) => {
     // A typed seed is no longer a listed piece, even if it matches one.

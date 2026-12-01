@@ -3,6 +3,7 @@ import clsx from "clsx"
 import Image from "next/image"
 import { FC, Ref, useEffect, useRef, useState } from "react"
 import usePieceFocus from "@/hooks/usePieceFocus"
+import { usePieceRequest } from "@/context/WindowsProvider"
 import Loading from "./Loading"
 import PlayButton from "./PlayButton"
 import Window, { WindowMenuItem } from "./Window"
@@ -79,8 +80,10 @@ const MediaWindow: FC<MediaWindowProps> = ({ windowKey, data }) => {
   const { items } = data
   const isGallery = items.length > 1
 
-  const [view, setView] = useState<View>(isGallery ? "selector" : "work")
-  const [activeId, setActiveId] = useState<string | undefined>(isGallery ? undefined : items[0]?.id)
+  const { initialPiece, request } = usePieceRequest(windowKey)
+
+  const [view, setView] = useState<View>(isGallery && !initialPiece ? "selector" : "work")
+  const [activeId, setActiveId] = useState<string | undefined>(isGallery ? initialPiece : items[0]?.id)
   const [mountCount, setMountCount] = useState(0)
   // Whether the open image or video shows its original file; each newly opened item starts optimized.
   const [fullRes, setFullRes] = useState(false)
@@ -103,6 +106,8 @@ const MediaWindow: FC<MediaWindowProps> = ({ windowKey, data }) => {
     setActiveId(id)
     setView("work")
   }
+
+  useEffect(() => { if (request) openWork(request.pieceId) }, [request])
 
   // Full Res only where a higher-res version exists: every image, and a video with a display copy.
   const hasFullRes = item?.kind === "image" || (item?.kind === "video" && !!item.display)

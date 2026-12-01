@@ -14,6 +14,7 @@ import Window from "../Window";
 import usePieceFocus from "../../hooks/usePieceFocus";
 import DUETWindow from "./DUET";
 import { DEFAULT_GROUP_BY, groupsFor } from "../../data/groups";
+import { PIECES } from "../../data/pieces";
 import FindWindow from "./Find";
 import FolderWindow from "./Folder";
 import InTheBeginningWindow from "./InTheBeginning";
@@ -338,4 +339,47 @@ test("SCOTT-1055 A1: an open Seed field takes focus once when it opens, not agai
     e.run();
   });
   assert.equal(focuses, 1);
+});
+
+test("SCOTT-1057: a window opened with a piece shows that piece, never its selector, for each multi-piece window", () => {
+  const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const zeumsKey = (name: string) => (Object.keys(ZEUMS) as ZeumsKey[]).find((key) => WINDOWS[key] === name);
+  const element = (name: string): ReactElement => {
+    if (name === WINDOWS.R3MIX) return <R3MIXWindow />;
+    if (name === WINDOWS.GP) return <STEV3Window />;
+    if (name === WINDOWS.OBH) return <OnBeingHumanWindow />;
+    if (name === WINDOWS.REMEMBER) return <RememberWindow />;
+    return <MediaWindow windowKey={name} data={ZEUMS[zeumsKey(name)!]} />;
+  };
+  // What the open piece draws: a p5 sketch renders client-side only, so its shown sketch layer stands in.
+  const pieceShown = (name: string, id: string, markup: string) => {
+    if (name === WINDOWS.R3MIX || name === WINDOWS.GP) return /class="w-full h-full duration-200 opacity-100"/.test(markup);
+    if (name === WINDOWS.OBH) return markup.includes(`src="/obh/${id}.html"`);
+    const item = (ZEUMS[zeumsKey(name)!].items as ZeumsItem[]).find((i) => i.id === id)!;
+    if (item.kind === "html") return markup.includes(`title="${escape(item.title)}"`) && /<iframe /.test(markup);
+    if (item.kind === "image") return markup.includes(`alt="${escape(item.title)}"`);
+    return markup.includes(`poster="${escape(item.thumb)}"`) && /<video /.test(markup);
+  };
+  assert.equal(Object.keys(PIECES).length, 8);
+  for (const [name, ids] of Object.entries(PIECES)) {
+    // The last piece, so the selector's default selection can't pass for it.
+    const id = ids[ids.length - 1];
+    const context = {
+      orderState: [[name], () => null] as [string[], () => null],
+      minimizedState: [{}, () => null] as [Record<string, boolean>, () => null],
+      openState: [{ [name]: true }, () => null] as [Record<string, boolean>, () => null],
+      handleOpen: () => null,
+      pieceRequest: { windowKey: name, pieceId: id, nonce: 1 },
+      activeWindow: name,
+      groupBy: DEFAULT_GROUP_BY,
+      setGroupBy: () => null,
+      ready: true,
+    };
+    const markup = html(<WindowsContext.Provider value={context}>{element(name)}</WindowsContext.Provider>);
+    assert.ok(!markup.includes('class="classic-inset p95-field flex-initial'), `${name}: shows its selector`);
+    assert.ok(pieceShown(name, id, markup), `${name}: doesn't show ${id}`);
+    // Without a request for it, the same window still opens on its selector.
+    const plain = html(<WindowsContext.Provider value={{ ...context, pieceRequest: { ...context.pieceRequest, windowKey: "other" } }}>{element(name)}</WindowsContext.Provider>);
+    assert.ok(plain.includes('class="classic-inset p95-field flex-initial'), `${name}: no selector without a request`);
+  }
 });

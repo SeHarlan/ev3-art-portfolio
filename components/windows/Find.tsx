@@ -19,7 +19,7 @@ const FindWindow: FC = () => {
   const randomize = () => {
     const pick = randomArtPick(lastPick.current)
     lastPick.current = pick.windowKey
-    handleOpen(pick.windowKey)
+    handleOpen(pick.windowKey, pick.pieceId)
   }
 
   const works = selectorWorks(ART_KEYS.filter(key => matchesSearch(key, query)))
