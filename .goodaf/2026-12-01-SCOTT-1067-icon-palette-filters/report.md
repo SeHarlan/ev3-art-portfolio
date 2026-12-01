@@ -1,6 +1,6 @@
 # Spike report: SCOTT-1067 Icons follow the selected palette (Monochrome and 1-bit) via filters
 
-Verdict: keep, if your Firefox and Safari check agrees. In Chrome, CSS and inline SVG filters alone turn every icon gray under Monochrome and pure #000/#fff under both 1-bit palettes at DPR 1 and 2. Classic stays pixel-identical to main, and Standard now takes Monochrome's gray icons (your change after the first report).
+Verdict: keep, if your Firefox and Safari check agrees. In Chrome, every icon is gray under Monochrome and pure #000/#fff under both 1-bit palettes at DPR 1 and 2: filters for pixel icons, and for art a canvas 8×8 dither at device pixels (your change; filters alone can't dither finer than 1 CSS px). Classic stays pixel-identical to main, and Standard now takes Monochrome's gray icons (your change after the first report).
 
 ## Keep or discard
 
@@ -14,6 +14,7 @@ Verdict: keep, if your Firefox and Safari check agrees. In Chrome, CSS and inlin
 
 ## What was tried
 
+- Your change: art under the 1-bit palettes is now drawn by `components/DitheredIcon.tsx` on a canvas at device pixels with an 8×8 Bayer matrix (64 tones), in the taskbar, title bars and Large Icons. The SVG filter shows until the canvas is ready, and stays if it fails. Chrome: 24 shots across Monochrome, 1-Bit W and 1-Bit B at DPR 1 and 2 all pass `pixelcount.mjs`, and a live palette switch swaps all 5 art icons each way. At DPR 2, A Single Path's trail and T3RRA's figure now read at 96 px (`shots/canvas-vs-filter@2x.png`, filter left, canvas right).
 - `iconKindClass(src)` in `data/groups.ts` marks each icon `ev3-icon-pixel` or `ev3-icon-art`. It's on all five render sites: desktop, taskbar, title bar, Start button, folder Large Icons.
 - `components/IconFilters.tsx`: a hidden inline `<svg>`, mounted once in `pages/index.tsx`, with three filters. `#ev3-threshold` and `#ev3-threshold-invert` are a luminance matrix plus a discrete step at 0.6, with alpha stepped at 0.5. `#ev3-dither` is a 4×4 Bayer `feImage` tile plus an arithmetic add and a step at 0.5, with alpha restored by `in`.
 - `styles/globals.css`: Monochrome uses `grayscale(1)` on both kinds. 1-Bit W thresholds pixel icons; 1-Bit B uses the inverted threshold. Both 1-bit palettes dither art. Classic gets no rule; Standard shares Monochrome's `grayscale(1)` (your change).
@@ -31,6 +32,7 @@ Verdict: keep, if your Firefox and Safari check agrees. In Chrome, CSS and inlin
 
 ## Decisions
 
+- Your direction: canvas dither with an 8×8 Bayer at device pixels for art in every browser, not only Safari's fallback, so this is no longer "filters only". Reverse: unwrap the three `DitheredIcon` uses and delete `components/DitheredIcon.tsx` and its CSS rule.
 - Your direction: Standard also gets the Monochrome icon filter. Reverse: drop `[data-p95-theme='standard']` from the two `:is()` icon selectors in `styles/globals.css`.
 - Elevated: Maurer's `small-alt-logo.png` vanished under 1-Bit B when treated as art. Chose to class it with the pixel icons (thresholded, inverted in 1-Bit B), with the title-bar rules inverting first, so it matches ink elsewhere and the title text in title bars. Reverse: drop it from `PIXEL_ICONS` in `data/groups.ts` and restore art-invert rules.
 - Elevated: Firefox and Safari are judged in your check, not by the executor (no Playwright browser download, no Safari setting change). Reverse: approve the Playwright Firefox/WebKit install and add them to `capture.mjs`.
@@ -45,4 +47,4 @@ Verdict: keep, if your Firefox and Safari check agrees. In Chrome, CSS and inlin
 
 ## Not verified
 
-- Firefox and Safari: computer-use only reads browsers, so palettes can't be switched there. Open the app in each and view Monochrome, Standard, 1-Bit W and 1-Bit B, at DPR 2 (Retina) for the 1-bit ones. Look at the desktop, a folder in Large Icons, an open work's title bar and the taskbar. If Safari's dither shows nothing or stale output, the canvas fallback is the follow-up.
+- Firefox and Safari: computer-use only reads browsers, so palettes can't be switched there. Open the app in each and view Monochrome, Standard, 1-Bit W and 1-Bit B, at DPR 2 (Retina) for the 1-bit ones. Look at the desktop, a folder in Large Icons, an open work's title bar and the taskbar. Art now dithers on a canvas in every browser, so Safari's SVG `feImage` risk only touches the brief moment before the canvas is drawn.

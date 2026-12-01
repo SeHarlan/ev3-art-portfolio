@@ -382,6 +382,11 @@ html, body {
 :root[data-p95-theme^='bw'] .ev3-icon-art {
   filter: url(#ev3-dither);
 }
+/* Art's canvas dither (components/DitheredIcon.tsx) replaces that filter once
+   drawn; it's already 1-bit at device pixels, so never smooth it. */
+.ev3-icon-dithered {
+  image-rendering: pixelated;
+}
 /* Maurer's title-bar logo: inverted first, so it reads as title text (paper). */
 :root:is([data-p95-theme='gray'], [data-p95-theme='standard']) .ev3-icon-invert {
   filter: invert(1) grayscale(1);

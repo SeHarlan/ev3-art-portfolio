@@ -14,7 +14,7 @@ const [url = "http://localhost:3067", out = "shots", themes = "gray,bw,bw-dark",
 const { chromium } = await import(pw)
 mkdirSync(out, { recursive: true })
 
-const ICONS = ".ev3-icon-pixel, .ev3-icon-art"
+const ICONS = ".ev3-icon-pixel, .ev3-icon-art, .ev3-icon-dithered"
 const readMask = (page, scale) => page.evaluate(({ sel, scale }) => {
   const cells = [], perIcon = []
   for (const img of document.querySelectorAll(sel)) {
@@ -25,7 +25,7 @@ const readMask = (page, scale) => page.evaluate(({ sel, scale }) => {
       for (let x = Math.max(0, Math.ceil(r.left)); x < Math.min(innerWidth, Math.floor(r.right)); x++)
         if (document.elementFromPoint(x + 0.5, y + 0.5) === img) { cells.push([x, y]); n++ }
     const src = new URL(img.src)
-    perIcon.push(`${img.className.match(/ev3-icon-\w+/g).join("+")} ${src.searchParams.get("url") ?? src.pathname} ${Math.round(r.width)}px: ${n} px`)
+    perIcon.push(`${img.className.match(/ev3-icon-\w+/g).join("+")} ${src.protocol === "data:" ? "data:" : src.searchParams.get("url") ?? src.pathname} ${Math.round(r.width)}px: ${n} px`)
   }
   return { scale, mode: "include", cells, perIcon }
 }, { sel: ICONS, scale })

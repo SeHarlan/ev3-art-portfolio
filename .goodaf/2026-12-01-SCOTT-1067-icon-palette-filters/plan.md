@@ -89,6 +89,7 @@ Icons are `<img>`s, so they can't read the `--p95-icon-*` tokens that recolor th
 - 2026-12-01 spike report: `report.md` and `shots/` crops; verdict keep, pending the user's Firefox and Safari check
 - 2026-12-01 user change: Standard gets Monochrome's icon rules (`grayscale(1)`, Maurer title-bar `invert(1) grayscale(1)`); Chrome `pixelcount.mjs --gray` on standard × 4 views × DPR 1, 2: 8 exit 0; Classic against main: 4 exit 0
 - 2026-12-01 user ask, finer dither on 2× screens: tried a half-px Bayer tile (`feImage` 2 CSS px) and an 8×8 Bayer in a 4 px box; Chrome renders any `feImage` cell under 1 CSS px blank (art went solid black), so reverted; an 8×8 Bayer at 1 CSS px cells works
+- 2026-12-01 user change, canvas dither: `components/DitheredIcon.tsx` draws art under the 1-bit palettes as an 8×8 Bayer dither at device pixels (taskbar, title bar, Large Icons), SVG filter showing until it's ready; `tsc`, `yarn test` pass; Chrome gray/bw/bw-dark × 4 views × DPR 1, 2: 24 `pixelcount.mjs` exit 0, every visible 1-bit art icon is the canvas one; live switch bw → Monochrome → 1-Bit B swaps 5/5 art icons each way
 
 ## Decisions
 
@@ -101,6 +102,8 @@ Icons are `<img>`s, so they can't read the `--p95-icon-*` tokens that recolor th
 - Elevated: Maurer's `small-alt-logo.png` is a pixel icon after all, reversing the Normal line above. Situation: in the Chrome check under 1-Bit B, dithered as art (not inverted), the black-ink logo vanished on the black folder background and taskbar button, and its inverted title-bar copy vanished on the white active title bar. Options: keep it art and add Maurer-only invert rules, or class it with the pixel icons so it follows ink like them. Chose pixel: one list entry, and a dither of a solid black logo is a threshold anyway. The title-bar `.ev3-icon-invert` rules now invert first, then threshold (bw) or threshold-invert (bw-dark), so the logo matches the title text. Reverse: drop it from `PIXEL_ICONS` in `data/groups.ts` and restore the art-invert rules.
 
 - User's direction (2026-12-01, after the report): Standard also gets the Monochrome icon filter, so Standard icons are no longer unchanged; only Classic is. Reverse: drop `[data-p95-theme='standard']` from the two `:is()` icon selectors in `styles/globals.css`.
+
+- User's direction (2026-12-01): art under the 1-bit palettes is dithered on a canvas at device pixels with an 8×8 Bayer matrix, in every browser, not only as Safari's fallback; this departs from the hard rule "filters only". The `#ev3-dither` SVG filter stays as what shows until the canvas is ready, or if it fails. Reverse: unwrap the three `DitheredIcon` uses and delete `components/DitheredIcon.tsx` and the `.ev3-icon-dithered` rule.
 
 ## Parked asks
 
