@@ -66,9 +66,10 @@ const Footer: FC = () => {
               key={windowKey}
               className={clsx("px-2 w-36 py-1 text-start flex items-center gap-2", { active })}
               onClick={handleClick}
+              title={windowKey}
             >
-              <Image src={iconFor(windowKey)} width={20} height={20} alt="" className="w-5 h-5 object-contain" />
-              <span>{windowKey}</span>
+              <Image src={iconFor(windowKey)} width={20} height={20} alt="" className="w-5 h-5 shrink-0 object-contain" />
+              <span className="truncate min-w-0">{windowKey}</span>
             </Button>
           )
           })
