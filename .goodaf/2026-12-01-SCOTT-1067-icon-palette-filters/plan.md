@@ -96,6 +96,7 @@ Run from the task folder `.goodaf/2026-12-01-SCOTT-1067-icon-palette-filters/` w
 
 - 2026-12-01 promoted: Standard · spike · visual diff → Standard · visual diff; steps 6, 7, 8 added
 - 2026-12-01 step 6: per-pixel dither moved to `data/dither.ts` (`ditherPixels`), used by `DitheredIcon`; dither tests (flat grays 0–255: only 0/255, white share within 1/64, 8-px repeat; alpha cut at 128) in `components/icons.test.tsx`, `iconKindClass` test over every `ICONS` entry in `components/groups.test.tsx`; `yarn test` and `tsc` exit 0; check 2 (tests part) passes
+- 2026-12-01 step 7: finished code, worktree on 3067 and main (root) on 3101; `capture.mjs` gray, standard, win95, bw, bw-dark × DPR 1, 2 (40 shots) and main win95 @1x (4); `pixelcount.mjs --gray` on 16 gray/standard shots, `--against main` on 4 win95 shots, plain on 16 bw/bw-dark shots: 36 runs exit 0, every 1-bit run `colors: #000000 #ffffff`, all 76 visible 1-bit art icons `ev3-icon-dithered`; checks 1, 2 pass
 
 ## Decisions
 
