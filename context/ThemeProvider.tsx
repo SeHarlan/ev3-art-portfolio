@@ -4,6 +4,12 @@ import { createContext, ReactNode, useContext, useEffect, useState } from "react
 export const THEMES = ["gray", "win95"] as const
 export type Theme = typeof THEMES[number]
 
+/** Each palette's label, for My Computer and the View menu. */
+export const PALETTES: { value: Theme, label: string }[] = [
+  { value: "gray", label: "Standard" },
+  { value: "win95", label: "Classic" },
+]
+
 export const THEME_STORAGE_KEY = "ev3-p95-theme"
 export const DEFAULT_THEME: Theme = "gray"
 export const THEME_ATTRIBUTE = "data-p95-theme"

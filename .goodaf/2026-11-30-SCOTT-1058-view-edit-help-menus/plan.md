@@ -38,6 +38,7 @@ Replace the three `<p>` placeholders in `Window.tsx`'s `menu ? … : …` fallba
 ## Progress
 
 - 2026-11-30 plan written
+- 2026-11-30 step 1: DefaultMenu (View/Edit/Help dropdowns) rendered from Window's fallback; checks 1, 2, 3 pass (browser: in-app pane for Folder, Find, My Computer open/close and Arrange by Media + Palette Classic; headless Playwright for each item's effect, keyboard Enter, small-screen Maximize disabled, social links opening new tabs)
 
 ## Decisions
 
@@ -47,6 +48,9 @@ Replace the three `<p>` placeholders in `Window.tsx`'s `menu ? … : …` fallba
 - Normal: Minimize all minimizes every open window, the calling one included; Close all sets every window closed. Both act on `openState`/`minimizedState` directly. Reverse: exclude the calling window.
 - Normal: Random piece keeps its own last-pick ref so two picks in a row differ, like Find's Randomize. Reverse: drop the ref.
 - Normal: switching to a neighboring title on hover while a menu is open (Win95 menu-bar tracking) is left out; each title opens on its own click. Reverse: share open state across the three menus.
+- Normal: items that open another window (Find…, Random piece, Welcome) run three animation frames after the click: headlessui refocuses the menu title two frames after an item's click or Enter, and Window raises itself on focus, so an immediate open was covered by the calling window (seen: Help → Welcome from Find left Find on top). Reverse: call handleOpen directly in `DefaultMenu.tsx` and stop Window raising on that refocus instead.
+- Normal: Settings' `PALETTES` and `GROUP_BY_OPTIONS` moved to `context/ThemeProvider.tsx` and `data/groups.ts` rather than exported from Settings, since Settings imports Window and Window now imports DefaultMenu (an import cycle). Reverse: export them from Settings.
+- Normal: `styles/globals.css` gets a disabled `.ev3-menu-item` style (embossed gray, no highlight, as `.classic-button:disabled`), the open-title highlight, and glyph ink following the highlight on hover/active, so the bullet turns white with its row. Reverse: drop those rules.
 - Normal: social links are `<a target="_blank" rel="noopener noreferrer">` items with the URLs from `components/Links.tsx`. Reverse: route them through `window.open`.
 
 ## Parked asks

@@ -331,13 +331,22 @@ html, body {
   .ev3-menu-item:hover {
     background: var(--p95-select-bg);
     color: var(--p95-select-fg);
+    --p95-icon-ink: var(--p95-select-fg);
   }
 }
 .ev3-menu-item:focus-visible,
-.ev3-menu-item[data-headlessui-state~='active'] {
+.ev3-menu-item[data-headlessui-state~='active'],
+.ev3-menu-item[data-headlessui-state~='open'] {
   background: var(--p95-select-bg);
   color: var(--p95-select-fg);
+  --p95-icon-ink: var(--p95-select-fg);
   outline: none;
+}
+/* A disabled dropdown item: embossed gray text, no selection highlight. */
+.ev3-menu-item:disabled {
+  background: none;
+  color: var(--p95-text-disabled);
+  text-shadow: var(--u) var(--u) 0 var(--p95-hilight);
 }
 /* A Start menu group whose cascade is open, arrow included. */
 .ev3-menu-item[aria-expanded='true'] {
