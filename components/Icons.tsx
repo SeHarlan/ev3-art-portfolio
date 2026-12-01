@@ -16,21 +16,24 @@ const Icons: FC = () => {
       {windowKeys.map((windowKey) => {
           const handleClick = () => handleOpen(windowKey);
           return (
-            <div
+            // A button so agents and keyboards find it; it opens on double-click, tap or Enter, never on a single click.
+            <button
+              type="button"
               key={windowKey}
-              className="p95-chrome custom-cursor text-white flex flex-col items-center w-24 text-center break-words"
+              className="p95-chrome custom-cursor text-white flex flex-col items-center w-24 text-center break-words outline-none focus-visible:outline-1 focus-visible:outline-dotted focus-visible:outline-white"
               onDoubleClick={handleClick}
               onTouchEnd={handleClick}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); handleClick(); } }}
             >
               <Image
                 width={56}
                 height={56}
                 src={iconFor(windowKey)}
-                alt={`${windowKey} Icon`}
+                alt=""
                 className="w-14 h-14 object-contain mb-1 flex-shrink-0"
               />
               {windowKey}
-            </div>
+            </button>
           );
         })}
     </div>
