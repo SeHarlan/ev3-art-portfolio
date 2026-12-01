@@ -76,6 +76,7 @@ Ratios, measured from the source files (spec discussion, 2026-11-30):
 
 - 2026-11-30 plan written
 - 2026-11-30 step 1: `fitAspect` in `hooks/useDragResize.tsx` with a unit test in `windows.test.tsx`; checks 1 pass
+- 2026-11-30 step 2: `aspect` prop on `Window`, fit in a layout effect on mount and on ratio change (skipped while maximized), resize clamp copies its input; `yarn test` and tsc pass (no checks for this step)
 
 ## Decisions
 

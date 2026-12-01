@@ -1,4 +1,4 @@
-import useDragResize, { Position, Size } from "../hooks/useDragResize";
+import useDragResize, { Aspect, Position, Size } from "../hooks/useDragResize";
 import clsx from "clsx";
 import Image from "next/image";
 import { FC, MouseEventHandler, ReactNode, useEffect, useRef, useState } from "react";
@@ -19,6 +19,8 @@ interface WindowProps {
   children: ReactNode;
   initPosition?: Position;
   initSize?: Size
+  /** Size to the media's aspect ratio, as large as fits the desktop, in place of initSize. */
+  aspect?: Aspect;
   windowKey: string;
   /** Shown in the title bar instead of windowKey. */
   title?: string;
@@ -29,8 +31,8 @@ interface WindowProps {
   menu?: WindowMenuItem[];
   wrapperClassName?: string;
 }
-const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bare = false, initSize, inset = true, menu, wrapperClassName = "bg-windowsGray" }) => {
-  const { dragRef, position, isDragging, isResizing, resizeRef, containerRef, size, handleMaximize, isMax } = useDragResize(initPosition, initSize, windowKey)
+const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bare = false, initSize, aspect, inset = true, menu, wrapperClassName = "bg-windowsGray" }) => {
+  const { dragRef, position, isDragging, isResizing, resizeRef, containerRef, size, handleMaximize, isMax } = useDragResize(initPosition, initSize, windowKey, aspect)
   const {orderState, minimizedState, openState, activeWindow} = useWindowsContext()
   const [orderList, setOrderList] = orderState
   const [minimizedMap, setMinimizedMap] = minimizedState

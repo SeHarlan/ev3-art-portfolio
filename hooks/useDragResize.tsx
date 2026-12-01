@@ -1,5 +1,5 @@
 import { useWindowsContext } from "@/context/WindowsProvider";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import useWindowSize from "./useWindowSize";
 
 export interface Position {
@@ -60,7 +60,10 @@ export function fitAspect(aspect: Aspect, desktop: Size, position: Position): { 
     },
   }
 }
-export default function useDragResize(initPosition = defaultPosition, initSize = defaultSize, windowKey: string ) {
+// useLayoutEffect warns on the server (the tests' static render); the fit only matters in the browser.
+const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
+
+export default function useDragResize(initPosition = defaultPosition, initSize = defaultSize, windowKey: string, aspect?: Aspect) {
   const [position, setPosition] = useState<Position>(initPosition);
   const [size, setSize] = useState(initSize)
   const [isDragging, setIsDragging] = useState(false)
@@ -86,9 +89,18 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
   
 
   useEffect(() => {
-    const newSize = checkResizeBounds(size)
-    setSize(newSize)
+    if (!aspect) setSize(checkResizeBounds(size))
   }, [])
+
+  // Fit to the aspect before the first paint, then again whenever its ratio changes (R3MIX, on being human).
+  useBrowserLayoutEffect(() => {
+    const screen = document.getElementById("window-container")
+    if (!aspect || isMax.current || !screen) return
+    const fitted = fitAspect(aspect, { w: screen.offsetWidth, h: screen.offsetHeight }, initPositionRef.current)
+    initPositionRef.current = fitted.position
+    setPosition(fitted.position)
+    setSize(fitted.size)
+  }, [aspect?.ratio])
 
   //---------------DRAG LOGIC---------------
 
@@ -145,9 +157,10 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
 
   //---------------RESIZE LOGIC---------------
 
-  const checkResizeBounds = (size: Size) => {
+  const checkResizeBounds = (input: Size) => {
     const screen = document.getElementById("window-container")
-    if (!containerRef?.current || !screen) return size
+    if (!containerRef?.current || !screen) return input
+    const size = { ...input }
 
     const minW = 200
     const minH = 200
