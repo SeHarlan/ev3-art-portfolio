@@ -89,6 +89,7 @@ Run against a production build: `yarn build && yarn start -p <port>` in the work
 
 - 2026-11-30 plan written
 - 2026-11-30 plan check: 4 must-fix fixed, 4 notes adopted (F5, F6, F9, F7's Cache-Control half), 2 dismissed (F7's Link half, F8).
+- 2026-11-30 step 1: before screenshots (42: desktop, Welcome after Skip, 2024 folder, Start 2024 cascade, all 19 work windows via ?window= with About open where it has one, mobile desktop) in screens/before/, uncommitted; taken with Chrome + SwiftShader so WebGL pieces render; checks: none
 
 ## Decisions
 
