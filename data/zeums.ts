@@ -19,7 +19,10 @@ export interface ZeumsItem {
 export interface ZeumsWindow {
   title: string;
   about: string[];
-  size: { w: number; h: number };
+  /** The media's width / height: the window opens at it, as large as fits the desktop. */
+  ratio?: number;
+  /** A fixed opening size, for a window with no ratio of its own. */
+  size?: { w: number; h: number };
   position: { x: number; y: number };
   items: ZeumsItem[];
 }
@@ -38,7 +41,7 @@ export const ZEUMS = {
       "It pays homage to the photography of Samar Abu Elouf and the poetry of Refaat Alareer, woven with original poetry, settler map data and repeated glitch and distortion work.",
       "All proceeds went to Islamic Relief USA and the Palestine Children's Relief Fund.",
     ],
-    size: { w: 960, h: 600 },
+    ratio: 0.625,
     position: { x: 150, y: 30 },
     items: [
       { id: "ceasefire", title: "CEASEFIRE", kind: "video", src: "https://k4xw43ajr4eh6re3.public.blob.vercel-storage.com/ceasefire/CI_vFQErs62V5PEifCmIEAfdiZfFfmiWK-38tQxwYEc.mp4", display: "https://k4xw43ajr4eh6re3.public.blob.vercel-storage.com/ceasefire/display/CI_vFQErs62V5PEifCmIEAfdiZfFfmiWK-38tQxwYEc.mp4", thumb: "/images/thumbs/ceasefire-ceasefire.jpg" },
@@ -51,7 +54,7 @@ export const ZEUMS = {
       "Press c, f, g or r to toggle clear, feedback, glitch loop and reverse, s to save a screen capture, left/right to cycle sister remembrances and up/down to change the pixel size.",
       "Use Seed to render any memory of your own.",
     ],
-    size: { w: 800, h: 800 },
+    ratio: 4 / 3,
     position: { x: 175, y: 45 },
     items: [
       { id: "nineteen-and-tripping", title: "Nineteen and tripping", kind: "html", src: REMEMBER_ENGINE, thumb: "/images/thumbs/remember-nineteen-and-tripping.jpg", seed: "Nineteen and tripping,\nWalking through a grass field.\nFeeling as if my footsteps were those of a giant smashing the earth.\nLaying down and seeing new constellations form before my eyes" },
@@ -82,7 +85,7 @@ export const ZEUMS = {
     about: [
       "A series of landscape photos taken over a year, \"glitched\" and transformed with a custom coded program.",
     ],
-    size: { w: 800, h: 700 },
+    ratio: 1650 / 1350,
     position: { x: 200, y: 60 },
     items: [
       { id: "4pr04ch-0f-spr1ng", title: "4pr04ch 0f spr1ng", kind: "image", src: "https://k4xw43ajr4eh6re3.public.blob.vercel-storage.com/seasons/spring-ps.png", thumb: "/images/thumbs/seasons-4pr04ch-0f-spr1ng.jpg" },
@@ -98,7 +101,7 @@ export const ZEUMS = {
       "It explores two interpretations of the biblical sacrifice of Isaac, one cynical and one inspiring, each exalting him as a willing sacrifice and foreshadowing Christ.",
       "Made with GLSL shaders and TouchDesigner, using elements from the painting \"The Sacrifice of Isaac\" by Valdés Leal.",
     ],
-    size: { w: 960, h: 600 },
+    ratio: 16 / 9,
     position: { x: 225, y: 75 },
     items: [
       { id: "exaltation-of-isaac", title: "Exaltation of Isaac", kind: "video", src: "https://k4xw43ajr4eh6re3.public.blob.vercel-storage.com/isaac/KJzBUMvw4-1wwvmTaxRaJiMh0itQ37Dd7OTM7IScNlY.mp4", display: "https://k4xw43ajr4eh6re3.public.blob.vercel-storage.com/isaac/display/KJzBUMvw4-1wwvmTaxRaJiMh0itQ37Dd7OTM7IScNlY.mp4", thumb: "/images/thumbs/isaac-exaltation-of-isaac.jpg" },
@@ -122,7 +125,7 @@ export const ZEUMS = {
       "\"How many stories can you tell with a single line?\"",
       "A code art study on detail and constrained composition, made entirely with code.",
     ],
-    size: { w: 800, h: 800 },
+    ratio: 1,
     position: { x: 275, y: 105 },
     items: [
       { id: "path-ten", title: "Path Ten", kind: "image", src: "https://k4xw43ajr4eh6re3.public.blob.vercel-storage.com/singlepath/WJQ7Pfwmyekbrj_VZNxC_5x8-xF-efFn4ko5vz0kWG8.png", thumb: "/images/thumbs/singlepath-path-ten.jpg" },
@@ -147,7 +150,7 @@ export const ZEUMS = {
       "Images and videos made with custom trained and modified GAN models, a precursor of text-to-image generators like Midjourney.",
       "One model learned textures such as stone, wood and fabric, another surreal and abstract art; the two were meshed together, and thousands of their images were curated into this collection.",
     ],
-    size: { w: 800, h: 800 },
+    ratio: 1,
     position: { x: 300, y: 120 },
     items: [
       { id: "eden", title: "Eden", kind: "video", src: "https://k4xw43ajr4eh6re3.public.blob.vercel-storage.com/terra/kW0u88yNNed_hMf-F2lwsIf3ktbMzudJmnKNnwPEWNQ.mp4", display: "https://k4xw43ajr4eh6re3.public.blob.vercel-storage.com/terra/display/kW0u88yNNed_hMf-F2lwsIf3ktbMzudJmnKNnwPEWNQ.mp4", thumb: "/images/thumbs/terra-eden.jpg" },
@@ -181,7 +184,7 @@ export const ZEUMS = {
       "An original short composition, written, recorded, mixed and mastered in a home studio, paired with generative video.",
       "The visuals blend two StyleGAN2 models trained on abstract and surreal art, curated to each section of the music and finished with added textures, lighting and framing.",
     ],
-    size: { w: 960, h: 600 },
+    ratio: 1024 / 1406,
     position: { x: 325, y: 135 },
     items: [
       { id: "a-flower-blooms-in-autumn", title: "A Flower Blooms in Autumn", kind: "video", src: "https://k4xw43ajr4eh6re3.public.blob.vercel-storage.com/flower/iZV_ZhClE2Q42A5zZtOHsQwb_ZirJBbqqn110N6H7uk.mp4", display: "https://k4xw43ajr4eh6re3.public.blob.vercel-storage.com/flower/display/iZV_ZhClE2Q42A5zZtOHsQwb_ZirJBbqqn110N6H7uk.mp4", thumb: "/images/thumbs/flower-a-flower-blooms-in-autumn.jpg" },
@@ -192,7 +195,7 @@ export const ZEUMS = {
     about: [
       "Original musical compositions looped and paired with GAN generated videos.",
     ],
-    size: { w: 960, h: 600 },
+    ratio: 16 / 9,
     position: { x: 350, y: 150 },
     items: [
       { id: "ch1-the-endless", title: "CH1 - The Endless", kind: "video", src: "https://k4xw43ajr4eh6re3.public.blob.vercel-storage.com/tuneout/CH1%20-%20The%20Endless.mp4", display: "https://k4xw43ajr4eh6re3.public.blob.vercel-storage.com/tuneout/display/CH1%20-%20The%20Endless.mp4", thumb: "/images/thumbs/tuneout-ch1-the-endless.jpg" },

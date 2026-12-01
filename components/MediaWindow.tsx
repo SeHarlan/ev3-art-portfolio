@@ -1,4 +1,5 @@
 import { isGallery as isGalleryData, ZeumsItem, ZeumsWindow } from "@/data/zeums"
+import { INSET_CHROME } from "@/hooks/useDragResize"
 import clsx from "clsx"
 import Image from "next/image"
 import { FC, Ref, useEffect, useRef, useState } from "react"
@@ -131,7 +132,7 @@ const MediaWindow: FC<MediaWindowProps> = ({ windowKey, data }) => {
   const [startedKey, setStartedKey] = useState<string>()
 
   return (
-    <Window windowKey={windowKey} initSize={data.size} initPosition={data.position} menu={menu} inset={view !== "selector"} wrapperClassName="bg-windowsPaper">
+    <Window windowKey={windowKey} initSize={data.size} aspect={data.ratio ? { ratio: data.ratio, chrome: INSET_CHROME } : undefined} initPosition={data.position} menu={menu} inset={view !== "selector"} wrapperClassName="bg-windowsPaper">
       <div className={clsx("absolute inset-0 bg-black flex items-center justify-center", view !== "work" && "invisible")}>
         {item && (item.kind === "html" ? (
           <iframe

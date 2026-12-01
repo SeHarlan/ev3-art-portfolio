@@ -1,5 +1,6 @@
 import { WINDOWS, usePieceRequest, useWindowsContext } from "@/context/WindowsProvider"
 import Window, { WindowMenuItem } from "../Window"
+import { INSET_CHROME } from "@/hooks/useDragResize"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import clsx from "clsx";
@@ -37,10 +38,8 @@ const STEV3_Window: FC = () => {
   }, [activeWindow])
 
 
-   const initSize = {
-     h: 890 * 1.4,
-     w: 560 * 1.4,
-   };
+  // All three pieces draw at 2:3.
+  const aspect = { ratio: 2 / 3, chrome: INSET_CHROME }
   const initPos = {
     x: 160,
     y: 0
@@ -113,7 +112,7 @@ const STEV3_Window: FC = () => {
   return (
     <Window
       windowKey={WINDOWS.GP}
-      initSize={initSize}
+      aspect={aspect}
       initPosition={initPos}
       menu={menu}
       inset={view !== "selector"}
