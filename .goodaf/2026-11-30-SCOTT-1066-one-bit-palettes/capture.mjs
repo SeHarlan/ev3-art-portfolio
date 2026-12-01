@@ -61,9 +61,10 @@ for (const theme of ["bw", "bw-dark"]) {
     // Sk3tch active, its Edit menu open (Undo and Redo disabled on a new painting).
     const sk = page.locator(".p95-root")
     await sk.locator(".p95-menubar .p95-menu-item", { hasText: /^Edit$/ }).click()
-    const disabled = await sk.locator(".p95-dropdown:visible [aria-disabled=true], .p95-dropdown:visible [disabled]").count()
-    console.log(`  Sk3tch Edit menu: ${disabled} disabled items`)
     await shoot(page, `${theme}@${scale}x-sk3tch-menu`, scale)
+    const disabled = await page.evaluate(() => [...document.querySelectorAll(".p95-root .p95-dropdown [aria-disabled=true]")]
+      .filter(el => el.getClientRects().length > 0).length)
+    console.log(`  Sk3tch Edit menu open with ${disabled} disabled items`)
     await context.close()
   }
 }

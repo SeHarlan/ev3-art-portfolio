@@ -50,6 +50,7 @@ Palettes are token sets on `:root[data-p95-theme=…]` in `styles/globals.css`. 
 - 2026-11-30 plan written
 - 2026-11-30 step 1: `bw`/`bw-dark` keys and labels, ink/paper token blocks; checks 1 pass
 - 2026-11-30 step 2: ink bevels, SVG checker (desktop, track, toggled, inactive title), disabled text through the checker, paper-boxed labels on the checker, white arrows and logo invert in 1-Bit Dark, tray logos thresholded, underlines as borders; checks 2 pass for the 4 host-menu shots (`colors: #000000 #ffffff` at 1x and 2x, both palettes); Sk3tch shots wait on step 3
+- 2026-11-30 step 3: Sk3tch's `.p95-root` takes the one-bit tokens; its raised/sunken bevels, conic dither, screen and workspace fills, disabled menu text and access-key underlines overridden (full view's frame keeps no bevel); checks 2 pass for all 8 shots (host menu and Sk3tch Edit menu with 2 disabled items, both palettes, 1x and 2x)
 
 ## Decisions
 
@@ -66,5 +67,7 @@ Palettes are token sets on `:root[data-p95-theme=…]` in `styles/globals.css`. 
 - Normal: My Computer's option rows wrap (`flex-wrap`), so four palette buttons fit its 300px window. Reverse: remove `flex-wrap` in `components/windows/Settings.tsx`.
 - Normal: text-field placeholders use plain ink in 1-bit, not the checker. Reverse: add a checker `background-clip: text` rule for `.p95-field input::placeholder`.
 - Normal: check 2's screenshots come from `capture.mjs` beside `pixelcount.mjs`: Playwright imported from the global `@playwright/cli` (not a repo dependency), installed Google Chrome, Next's dev badge hidden, and the folder's Maximize item set `disabled` (it is on small screens) for the host disabled item; a second shot per palette/DPR has Sk3tch open with its Edit menu (Undo/Redo disabled). Reverse: edit `capture.mjs`.
+
+- Normal: Sk3tch overrides are one nested block under `:root:is(bw, bw-dark) .p95-root` (compiled by the repo's `tailwindcss/nesting`); full view keeps its black `--p95-full-bg`, and its frame keeps no bevel. Reverse: delete the block and the `.p95-root` selector on the token block.
 
 ## Parked asks

@@ -134,7 +134,9 @@
   /* The black EV3 logos on button faces, kept visible on black. */
   --p95-bitmap-filter: invert(1);
 }
-:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) {
+/* .p95-root: Sk3tch's bundle sets its own tokens there (its bw has grays). */
+:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']),
+:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) .p95-root {
   --p95-face: var(--p95-1bit-paper);
   --p95-light: var(--p95-1bit-paper);
   --p95-hilight: var(--p95-1bit-paper);
@@ -437,6 +439,47 @@ html, body {
    the size-adjusted UI face. */
 [data-sk3tch-host] .p95-root {
   --p95-font: 'W95FA UI';
+}
+
+/* Sk3tch's chrome in the one-bit palettes. Its rules spell out bevels and
+   the conic dither, so they're replaced here; the tokens come from the
+   one-bit block. Its canvas and color swatches stay in color. Host-frame and
+   full-view rules that drop the chrome keep winning (:not() below). */
+:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) .p95-root {
+  & .p95-raised {
+    box-shadow: var(--p95-bevel-raised);
+  }
+  & :is(.p95-sunken, .p95-raised[aria-pressed='true']) {
+    box-shadow: var(--p95-bevel-sunken);
+  }
+  &[data-p95-view='full'] .p95-frame {
+    box-shadow: none;
+  }
+  & :is(.p95-dither, .p95-raised[aria-pressed='true']) {
+    background: var(--p95-dither), var(--p95-face);
+  }
+  &:not([data-p95-view='full']) :is(.p95-screen, .p95-workspace) {
+    background: var(--p95-dither), var(--p95-face);
+  }
+  & .p95-menu-item[aria-disabled='true'] {
+    background: var(--p95-dither);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+  }
+  & :is(.p95-menubar > .p95-menu-item, .p95-menubar > .p95-menu > .p95-menu-item) > .p95-label::first-letter,
+  & .p95-about-link {
+    text-decoration: none;
+    border-bottom: var(--u) solid currentColor;
+  }
+  /* A disabled size box: Sk3tch fades it; the preview goes to the checker. */
+  & .p95-size[aria-disabled='true'] > * {
+    opacity: 1;
+  }
+  & .p95-size[aria-disabled='true'] .p95-size-preview {
+    background: var(--p95-dither);
+  }
 }
 
 /* Menu bar, Start menu and dropdown items: the selection highlight on hover
