@@ -36,7 +36,7 @@ export const ICONS = {
   [WINDOWS.SOMEDAYS]: "/images/drifting-icon.png",
   [WINDOWS.R3MIX]: "/images/r3mix-icon.png",
   [WINDOWS.ITB]: "/images/ITB-icon.png",
-  [WINDOWS.TECHTONIC]: "/images/small-logo.png",
+  [WINDOWS.TECHTONIC]: "/images/techtonic-icon.png",
   [WINDOWS.OBH]: "/images/obh-icon.png",
   [WINDOWS.SK3TCH]: "/svg/sk3tch-icon.svg",
   [WINDOWS.CEASEFIRE]: "/images/ceasefire-icon.png",
