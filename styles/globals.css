@@ -134,16 +134,18 @@
   /* The black EV3 logos on button faces, kept visible on black. */
   --p95-bitmap-filter: invert(1);
 }
-/* .p95-root: Sk3tch's bundle sets its own tokens there (its bw has grays). */
-:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']),
-:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) .p95-root {
+/* Both one-bit palettes: [data-p95-theme^='bw'] (bw and bw-dark). .p95-root:
+   Sk3tch's bundle sets its own tokens there (its bw has grays). */
+:root[data-p95-theme^='bw'],
+:root[data-p95-theme^='bw'] .p95-root {
   --p95-face: var(--p95-1bit-paper);
   --p95-light: var(--p95-1bit-paper);
   --p95-hilight: var(--p95-1bit-paper);
   --p95-shadow: var(--p95-1bit-ink);
   --p95-dark: var(--p95-1bit-ink);
   --p95-text: var(--p95-1bit-ink);
-  /* Disabled text is drawn through the checker (below); this is its glyphs. */
+  /* Disabled glyphs and placeholders; disabled labels are drawn through the
+     checker (below). */
   --p95-text-disabled: var(--p95-1bit-ink);
   --p95-title-bg: var(--p95-1bit-ink);
   --p95-title-fg: var(--p95-1bit-paper);
@@ -181,50 +183,46 @@
 
 /* One-bit grays become the checker over paper: the desktop and an inactive
    title bar (whose title sits on a paper box to stay legible). */
-:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) :is(.bg-windowsBG, .ev3-title-inactive) {
+:root[data-p95-theme^='bw'] :is(.bg-windowsBG, .ev3-title-inactive) {
   background: var(--p95-dither), var(--p95-face);
   color: var(--p95-text);
 }
-/* Text on the checker sits on a paper box: an inactive title, and the label
-   of a toggled button (the active taskbar item, a selected option). */
-:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) :is(
+/* Text on the checker sits on a paper box: an inactive title, a desktop icon
+   label, and the label of a toggled button (the active taskbar item, a
+   selected option). */
+:root[data-p95-theme^='bw'] :is(
   .ev3-title-inactive p,
+  .ev3-desktop-label,
   .classic-button.active > :is(span, p),
   .classic-button[aria-pressed='true'] > :is(span, p)
 ) {
   padding-inline: calc(2 * var(--u));
   background: var(--p95-face);
+  color: var(--p95-text);
 }
-/* The tray's Instagram and X logos: Chrome anti-aliases their curves even
-   under shape-rendering: crispEdges, so threshold them on an opaque box. */
-:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) .ev3-tray-links {
+/* The Instagram and X logos (tray, Welcome): Chrome anti-aliases their curves
+   even under shape-rendering: crispEdges, so threshold them on an opaque box. */
+:root[data-p95-theme^='bw'] .ev3-links {
   background: var(--p95-face);
   filter: contrast(1000);
 }
 /* Underlines (access keys, links) as a border: a text decoration's
    fractional end pixel anti-aliases to gray. Same position. */
-:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) .underline {
+:root[data-p95-theme^='bw'] :is(.underline, .p95-root .p95-about-link) {
   text-decoration: none;
   border-bottom: var(--u) solid currentColor;
 }
-/* Desktop icon labels on the checker: ink on a paper box. */
-:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) .ev3-desktop-label {
-  padding-inline: var(--u);
-  background: var(--p95-face);
-  color: var(--p95-text);
-}
-/* Disabled text drawn through the checker instead of embossed gray. */
-:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) :is(.classic-button:disabled, .classic-button.disabled) {
+/* Disabled text drawn through the checker instead of embossed gray (host
+   buttons and menu items, Sk3tch's menu items). */
+:root[data-p95-theme^='bw'] :is(
+  .classic-button:disabled,
+  .classic-button.disabled,
+  .ev3-menu-item:disabled,
+  .p95-root .p95-menu-item[aria-disabled='true']
+) {
   background: var(--p95-dither), var(--p95-face);
   -webkit-background-clip: text, border-box;
   background-clip: text, border-box;
-  color: transparent;
-  text-shadow: none;
-}
-:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) .ev3-menu-item:disabled {
-  background: var(--p95-dither);
-  -webkit-background-clip: text;
-  background-clip: text;
   color: transparent;
   text-shadow: none;
 }
@@ -445,7 +443,7 @@ html, body {
    the conic dither, so they're replaced here; the tokens come from the
    one-bit block. Its canvas and color swatches stay in color. Host-frame and
    full-view rules that drop the chrome keep winning (:not() below). */
-:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) .p95-root {
+:root[data-p95-theme^='bw'] .p95-root {
   & .p95-raised {
     box-shadow: var(--p95-bevel-raised);
   }
@@ -461,15 +459,7 @@ html, body {
   &:not([data-p95-view='full']) :is(.p95-screen, .p95-workspace) {
     background: var(--p95-dither), var(--p95-face);
   }
-  & .p95-menu-item[aria-disabled='true'] {
-    background: var(--p95-dither);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    text-shadow: none;
-  }
-  & :is(.p95-menubar > .p95-menu-item, .p95-menubar > .p95-menu > .p95-menu-item) > .p95-label::first-letter,
-  & .p95-about-link {
+  & :is(.p95-menubar > .p95-menu-item, .p95-menubar > .p95-menu > .p95-menu-item) > .p95-label::first-letter {
     text-decoration: none;
     border-bottom: var(--u) solid currentColor;
   }

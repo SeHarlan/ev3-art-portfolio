@@ -80,7 +80,7 @@ const Footer: FC = () => {
       <div className="relative flex">
         <div className="classic-divider h-full w-[1px] mr-1" />
         <div className="!px-4 classic-inset flex items-center justify-end gap-1">
-          <Links className="ev3-tray-links flex gap-2 items-center"/>
+          <Links className="flex gap-2 items-center"/>
           <p className="ml-2">
             {time?.toLocaleString(undefined, { "hour": "numeric", minute: "2-digit" }) || "0:00 PM"}
           </p>

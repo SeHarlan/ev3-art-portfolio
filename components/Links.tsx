@@ -4,6 +4,7 @@ import LinkedInIcon from "@/public/svg/linkedin"
 import TwitterIcon from "@/public/svg/twitter"
 import Image from "next/image"
 import Link from "next/link"
+import clsx from "clsx"
 import { FC } from "react"
 
 export const INSTAGRAM_URL = "https://www.instagram.com/ev3_art/"
@@ -11,7 +12,7 @@ export const TWITTER_URL = "https://twitter.com/EV3_art"
 
 const Links: FC<{className?: string}> = ({className}) => {
   return (
-    <div className={className}>
+    <div className={clsx("ev3-links", className)}>
       <Link href={INSTAGRAM_URL} target="_blank" aria-label="Instagram" title="Instagram">
         <InstagramIcon colorClass="stroke-current fill-none stroke-[1.5]" />
       </Link>
