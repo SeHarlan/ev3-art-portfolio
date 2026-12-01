@@ -58,7 +58,13 @@ const HomeWindow: FC = () => {
   return (
     <Window windowKey={WINDOWS.HOME} initSize={initSize} initPosition={initPos} menu={menu}>
       <div className="bg-windowsPaper h-full overflow-x-hidden p-3" ref={myDivRef}>
-        <Lines lines={contentList} typed={typed} paragraphClassName="mb-3" listClassName="list-disc list-outside pl-5 mb-3" />
+        {/* The whole text from the first render, for agents and screen readers (SCOTT-997); the typing is only for the eye. */}
+        <div className="sr-only top-0 left-0">
+          <Lines lines={contentList} tabbable={false} />
+        </div>
+        <div aria-hidden="true">
+          <Lines lines={contentList} typed={typed} paragraphClassName="mb-3" listClassName="list-disc list-outside pl-5 mb-3" />
+        </div>
       </div>
     </Window>
   )
