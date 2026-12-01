@@ -106,7 +106,7 @@ const StartMenu: FC = () => {
               active: open,
             })}
           >
-            <Image src="/images/static-icon.png" width={20} height={20} alt="" className="w-5 h-5" />
+            <Image src="/images/static-icon.png" width={20} height={20} alt="" className="w-5 h-5 ev3-icon-pixel" />
             <p className="-mb-0.5">Start</p>
           </Menu.Button>
 

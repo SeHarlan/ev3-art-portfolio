@@ -1,5 +1,5 @@
 import { useWindowsContext } from "../context/WindowsProvider";
-import { iconFor } from "../data/groups";
+import { iconFor, iconKindClass } from "../data/groups";
 import clsx from "clsx";
 import Image from "next/image";
 import { FC, useEffect, useState } from "react";
@@ -68,7 +68,7 @@ const Footer: FC = () => {
               onClick={handleClick}
               title={windowKey}
             >
-              <Image src={iconFor(windowKey)} width={20} height={20} alt="" className="w-5 h-5 shrink-0 object-contain" />
+              <Image src={iconFor(windowKey)} width={20} height={20} alt="" className={clsx("w-5 h-5 shrink-0 object-contain", iconKindClass(iconFor(windowKey)))} />
               <span className="truncate min-w-0 py-0.5">{windowKey}</span>
             </Button>
           )

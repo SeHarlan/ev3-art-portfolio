@@ -363,6 +363,10 @@ html, body {
 .classic-button img[src='/images/small-alt-logo.png'] {
   filter: var(--p95-bitmap-filter);
 }
+/* Maurer's black logo, white on the dark title bar. */
+.ev3-icon-invert {
+  filter: invert(1);
+}
 
 /* Pressed, and toggled on (taskbar item, open Start, aria-pressed): the
    sunken bevel, a 50% dither when toggled, and the label 1 down-right.

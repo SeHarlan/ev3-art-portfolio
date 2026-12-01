@@ -81,6 +81,7 @@ Icons are `<img>`s, so they can't read the `--p95-icon-*` tokens that recolor th
 ## Progress
 
 - 2026-12-01 plan written
+- 2026-12-01 step 1: `iconKindClass` helper, kind classes on the five render sites, Maurer title-bar invert moved to `.ev3-icon-invert`; `yarn test` and `tsc` pass
 
 ## Decisions
 
