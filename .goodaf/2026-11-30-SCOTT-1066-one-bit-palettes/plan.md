@@ -1,0 +1,59 @@
+# Plan: SCOTT-1066 Bring back true one-bit palettes: 1-Bit and 1-Bit Dark
+
+Tier: Standard · visual diff
+Branch: goodaf/SCOTT-1066-one-bit-palettes · Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1066-one-bit-palettes
+Tags: visual: all of it (palette CSS, bevels, dithers, Sk3tch chrome override)
+
+## Approach
+
+Palettes are token sets on `:root[data-p95-theme=…]` in `styles/globals.css`. Every chrome surface already reads the `--p95-*` tokens through Tailwind colors (`tailwind.config.js`) and the bevel/dither vars, so the build is two token blocks plus 1-bit overrides of the few derived vars that can't be expressed as two colors. `f0c6af6` shows the shape of the removed `bw` block and its arrow-glyph and bitmap-filter overrides; reuse that wiring, but with only `#000000` / `#ffffff` values.
+
+- Theme keys: `bw` ("1-Bit", white surfaces, black ink) and `bw-dark` ("1-Bit Dark", inverse). Add to `THEMES` and `PALETTES` in `context/ThemeProvider.tsx`; the View menu (`components/DefaultMenu.tsx`), My Computer (`components/windows/Settings.tsx`) and `_document`'s pre-paint script all read those lists already.
+- Bevels: in both 1-bit palettes, redefine `--p95-bevel-raised` / `--p95-bevel-sunken` / `--p95-bevel-window` as ink-only insets: a 1px outline all round plus a second ink line bottom-right (raised, window) or top-left (sunken/pressed). The base sunken bevel's `color-mix` must not apply in 1-bit.
+- Grays become patterns: desktop, workspace, scrollbar track, toggled buttons (`.classic-button.active`, `.p95-dithered`) and the inactive title bar (`components/Window.tsx:133` uses `bg-windowsDarkGray`) get a 50% ink/paper checker. Build the checker as a 2×2 data-URI SVG with `shape-rendering='crispEdges'` at `background-size: calc(2 * var(--u))`, not the `conic-gradient` in `--p95-dither`, whose hard stops Chrome can anti-alias; if the conic version passes the pixel count, keep it.
+- Disabled text (`.classic-button:disabled`, `.ev3-menu-item:disabled`, `--p95-text-disabled` users): in 1-bit, drop the emboss `text-shadow` and draw the text through the checker (`background: <checker>; -webkit-background-clip: text; color: transparent`). Disabled pixel glyphs use ink, not a gray.
+- Desktop icon labels (`components/Icons.tsx`, `text-white` on the desktop) are unreadable on a checker: in 1-bit give the label a solid paper background with ink text.
+- Sk3tch: its bundle sets `data-p95-theme` on `.p95-root` and scopes its own vars there (its `bw` uses grays). Override from `globals.css` with `:root[data-p95-theme='bw'] .p95-root` / `:root[data-p95-theme='bw-dark'] .p95-root` (higher specificity than the bundle's `.p95-root[data-p95-theme=…]`), setting the same 1-bit tokens and bevels. Sk3tch's paint color swatches and canvas stay in color (spec).
+- Logos: `--p95-bitmap-filter: invert(1)` in `bw-dark` only, for the black EV3 logos on button faces (existing rule at `styles/globals.css` `.classic-button img[src=…logo…]`). All other images untouched.
+- Scrollbar arrow glyphs: black in `bw`, white in `bw-dark` (copy the removed white-arrow block from `f0c6af6`).
+
+## Files
+
+- `context/ThemeProvider.tsx`: add `bw`, `bw-dark` to `THEMES` and `PALETTES`.
+- `styles/globals.css`: two 1-bit token blocks, 1-bit bevels, checker, disabled text, icon labels, arrows, Sk3tch override.
+- `components/Window.tsx`, `components/Icons.tsx`: only if a class hook is needed for the inactive title checker or icon labels (prefer CSS selectors on existing classes).
+- `.goodaf/2026-11-30-SCOTT-1066-one-bit-palettes/pixelcount.mjs`: the pixel-count check (task folder, not shipped).
+
+## Steps
+
+1. Theme keys and labels in `ThemeProvider.tsx`; token blocks for `bw` and `bw-dark` in `globals.css` with every `--p95-*` color token set to `#000000` or `#ffffff` (icon tokens included: color glyph tokens map to ink or paper). Files: `context/ThemeProvider.tsx`, `styles/globals.css`. Checks: 1
+2. 1-bit bevels, checker fills (desktop, workspace, scrollbar track, toggled buttons, inactive title bar), disabled text, desktop icon labels, arrows, logo invert. Files: `styles/globals.css`, maybe `components/Window.tsx`, `components/Icons.tsx`. Checks: 2
+3. Sk3tch chrome override. Files: `styles/globals.css`. Checks: 2
+4. Pixel-count script and browser checks under both palettes at DPR 1 and 2; fix any non-1-bit pixels found. Files: `.goodaf/…/pixelcount.mjs`, `styles/globals.css`. Checks: 1, 2
+
+## Acceptance checks
+
+| # | Done-when | Command | Expected result | Verified by |
+|---|---|---|---|---|
+| 1 | Both palettes listed, apply, survive reload | browser check: dev server, open My Computer and the View menu, pick "1-Bit", reload, then "1-Bit Dark", reload | both labels listed in both places; `document.documentElement.dataset.p95Theme` is `bw` / `bw-dark` after each reload and the chrome is recolored | browser check |
+| 2 | Only #000/#fff in chrome, DPR 1 and 2 | `node .goodaf/2026-11-30-SCOTT-1066-one-bit-palettes/pixelcount.mjs <png> <mask.json>` on Playwright full-page screenshots taken under each palette at `deviceScaleFactor` 1 and 2, with a work window (one active, one inactive), an open menu showing a disabled item, and the Sk3tch window open; the mask lists the bounding boxes of every `img`, `canvas`, `iframe`, `video` and Sk3tch color-swatch element, read from the page with `getBoundingClientRect` | script prints `colors: #000000 #ffffff` and exit 0 for all 4 screenshots; any other color prints its count and a sample coordinate and exits 1 | new script: the spec's own oracle, nothing else measures it |
+
+## Hard rules
+
+- Full check: `yarn test` and `npx tsc --noEmit -p tsconfig.json`; lint: none in this repo: `next lint` prompts to set up ESLint.
+- Standard (`gray`) stays `DEFAULT_THEME`; Standard and Classic must look unchanged.
+- Don't edit `public/sk3tch/app.js`; the Sk3tch override lives in `styles/globals.css`.
+- `pixelcount.mjs` reads PNGs with `sharp` (already in `node_modules` via Next); no new packages.
+
+## Progress
+
+- 2026-11-30 plan written
+
+## Decisions
+
+- Normal: theme keys `bw` and `bw-dark`, labels "1-Bit" and "1-Bit Dark": matches the removed palette's key and label. Reverse: rename in `THEMES`/`PALETTES` and the CSS selectors.
+- Normal: Sk3tch receives the host theme key unchanged, and host CSS overrides its vars by the `<html>` attribute; Sk3tch stores any key (`setTheme` just sets it). Reverse: map both to `bw` in `components/windows/Sk3tch.tsx`.
+- Normal: 50% checker for every gray fill, one pattern site-wide. Reverse: swap the data-URI per surface.
+- Normal: desktop icon labels get a solid paper background in 1-bit, for legibility on the checker. Reverse: drop the rule.
+
+## Parked asks
