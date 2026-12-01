@@ -4,6 +4,8 @@ import Image from "next/image"
 import { FC, Ref, useEffect, useRef, useState } from "react"
 import usePieceFocus from "@/hooks/usePieceFocus"
 import { usePieceRequest } from "@/context/WindowsProvider"
+import { workByWindowKey } from "@/data/works"
+import Lines from "./Lines"
 import Loading from "./Loading"
 import PlayButton from "./PlayButton"
 import Window, { WindowMenuItem } from "./Window"
@@ -160,7 +162,7 @@ const MediaWindow: FC<MediaWindowProps> = ({ windowKey, data }) => {
       {view === "selector" && <WorkSelector works={items} selectedId={activeId} onOpen={openWork} />}
 
       <div className={clsx("p-4 absolute top-0 left-0 h-full w-full overflow-auto bg-windowsPaper", view === "about" ? "block" : "hidden")}>
-        {data.about.map(p => <p key={p} className="mb-4">{p}</p>)}
+        <Lines lines={workByWindowKey(windowKey)?.about ?? []} paragraphClassName="mb-4" />
         <button className="classic-button px-2" onClick={() => setView(item ? "work" : "selector")}>
           <span>Go back</span>
         </button>

@@ -1,6 +1,7 @@
 // Group-by folders for the desktop and Start menu (SCOTT-995). Tags per the ticket's table.
 import { PIECES } from "./pieces";
 import { ICONS, WINDOWS } from "./windows";
+import { EXPERIENCES, MEDIA, WORKS } from "./works";
 
 const GROUP_BYS =["year", "media", "experience"] as const
 export type GroupBy = typeof GROUP_BYS[number]
@@ -17,36 +18,14 @@ export const GROUP_BY_OPTIONS: { value: GroupBy, label: string }[] = [
 
 export const FOLDER_ICON = "/svg/folder-icon.svg"
 
-const MEDIA = ["code", "video", "image", "audio"] as const
-const EXPERIENCES = ["Interactive", "Generative", "Fixed"] as const
-
 interface Tags {
   year: string;
   media: typeof MEDIA[number][];
   experience: typeof EXPERIENCES[number];
 }
 
-const TAGS: Record<string, Tags> = {
-  [WINDOWS.GP]: { year: "2024", media: ["code"], experience: "Generative" },
-  [WINDOWS.DUET]: { year: "2023", media: ["code", "audio"], experience: "Interactive" },
-  [WINDOWS.NOISE]: { year: "2023", media: ["code"], experience: "Generative" },
-  [WINDOWS.ITB]: { year: "2024", media: ["code"], experience: "Interactive" },
-  [WINDOWS.R3MIX]: { year: "2024", media: ["code"], experience: "Generative" },
-  [WINDOWS.MAURER]: { year: "2023", media: ["code"], experience: "Interactive" },
-  [WINDOWS.SOMEDAYS]: { year: "2024", media: ["video"], experience: "Fixed" },
-  [WINDOWS.TECHTONIC]: { year: "2026", media: ["code"], experience: "Generative" },
-  [WINDOWS.OBH]: { year: "2026", media: ["code"], experience: "Generative" },
-  [WINDOWS.SK3TCH]: { year: "2026", media: ["code"], experience: "Interactive" },
-  [WINDOWS.CEASEFIRE]: { year: "2025", media: ["video"], experience: "Fixed" },
-  [WINDOWS.REMEMBER]: { year: "2025", media: ["code"], experience: "Interactive" },
-  [WINDOWS.SEASONS]: { year: "2025", media: ["image"], experience: "Fixed" },
-  [WINDOWS.ISAAC]: { year: "2025", media: ["video"], experience: "Fixed" },
-  [WINDOWS.PROGRESS]: { year: "2023", media: ["code"], experience: "Interactive" },
-  [WINDOWS.SINGLEPATH]: { year: "2023", media: ["image"], experience: "Fixed" },
-  [WINDOWS.TERRA]: { year: "2023", media: ["image", "video"], experience: "Fixed" },
-  [WINDOWS.FLOWER]: { year: "2022", media: ["video", "audio"], experience: "Fixed" },
-  [WINDOWS.TUNEOUT]: { year: "2022", media: ["video", "audio"], experience: "Fixed" },
-}
+// From the works catalog.
+const TAGS: Record<string, Tags> = Object.fromEntries(WORKS.map(({ windowKey, year, media, experience }) => [windowKey, { year, media, experience }]))
 
 /** For tests: whether a window has tags. */
 export const hasTags = (key: string) => key in TAGS

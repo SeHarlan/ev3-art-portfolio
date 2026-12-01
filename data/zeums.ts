@@ -18,7 +18,6 @@ export interface ZeumsItem {
 
 export interface ZeumsWindow {
   title: string;
-  about: string[];
   /** The media's width / height: the window opens at it, as large as fits the desktop. */
   ratio?: number;
   /** A fixed opening size, for a window with no ratio of its own. */
@@ -36,11 +35,6 @@ export const rememberSrc = (seed: string) =>
 export const ZEUMS = {
   CEASEFIRE: {
     title: "CEASEFIRE",
-    about: [
-      "A collaborative piece formed from conversations between EV3 and Celestial Body.",
-      "It pays homage to the photography of Samar Abu Elouf and the poetry of Refaat Alareer, woven with original poetry, settler map data and repeated glitch and distortion work.",
-      "All proceeds went to Islamic Relief USA and the Palestine Children's Relief Fund.",
-    ],
     ratio: 0.625,
     position: { x: 150, y: 30 },
     items: [
@@ -49,11 +43,6 @@ export const ZEUMS = {
   },
   REMEMBER: {
     title: "remember.exe",
-    about: [
-      "Interactive glitch artwork generated from real memories: friends and community members wrote down personal memories, and each one seeds the remember algorithm, locking it to its own output.",
-      "Press c, f, g or r to toggle clear, feedback, glitch loop and reverse, s to save a screen capture, left/right to cycle sister remembrances and up/down to change the pixel size.",
-      "Use Seed to render any memory of your own.",
-    ],
     ratio: 4 / 3,
     position: { x: 175, y: 45 },
     items: [
@@ -82,9 +71,6 @@ export const ZEUMS = {
   },
   SEASONS: {
     title: "s34s0ns",
-    about: [
-      "A series of landscape photos taken over a year, \"glitched\" and transformed with a custom coded program.",
-    ],
     ratio: 1650 / 1350,
     position: { x: 200, y: 60 },
     items: [
@@ -96,11 +82,6 @@ export const ZEUMS = {
   },
   ISAAC: {
     title: "Exaltation of Isaac",
-    about: [
-      "Completed during the Primavera Digitale residency and exhibited in Florence, Italy.",
-      "It explores two interpretations of the biblical sacrifice of Isaac, one cynical and one inspiring, each exalting him as a willing sacrifice and foreshadowing Christ.",
-      "Made with GLSL shaders and TouchDesigner, using elements from the painting \"The Sacrifice of Isaac\" by Valdés Leal.",
-    ],
     ratio: 16 / 9,
     position: { x: 225, y: 75 },
     items: [
@@ -109,10 +90,6 @@ export const ZEUMS = {
   },
   PROGRESS: {
     title: "\"Progress\"",
-    about: [
-      "Blocks try to maintain order by erasing the color, all the while experiencing entropy themselves.",
-      "Click or tap to introduce more color, and press \"n\" or swipe across the screen to start over.",
-    ],
     size: { w: 700, h: 700 },
     position: { x: 250, y: 90 },
     items: [
@@ -121,10 +98,6 @@ export const ZEUMS = {
   },
   SINGLEPATH: {
     title: "A Single Path",
-    about: [
-      "\"How many stories can you tell with a single line?\"",
-      "A code art study on detail and constrained composition, made entirely with code.",
-    ],
     ratio: 1,
     position: { x: 275, y: 105 },
     items: [
@@ -146,10 +119,6 @@ export const ZEUMS = {
   },
   TERRA: {
     title: "T3RRA",
-    about: [
-      "Images and videos made with custom trained and modified GAN models, a precursor of text-to-image generators like Midjourney.",
-      "One model learned textures such as stone, wood and fabric, another surreal and abstract art; the two were meshed together, and thousands of their images were curated into this collection.",
-    ],
     ratio: 1,
     position: { x: 300, y: 120 },
     items: [
@@ -180,10 +149,6 @@ export const ZEUMS = {
   },
   FLOWER: {
     title: "A Flower Blooms in Autumn",
-    about: [
-      "An original short composition, written, recorded, mixed and mastered in a home studio, paired with generative video.",
-      "The visuals blend two StyleGAN2 models trained on abstract and surreal art, curated to each section of the music and finished with added textures, lighting and framing.",
-    ],
     ratio: 1024 / 1406,
     position: { x: 325, y: 135 },
     items: [
@@ -192,9 +157,6 @@ export const ZEUMS = {
   },
   TUNEOUT: {
     title: "Tune Out",
-    about: [
-      "Original musical compositions looped and paired with GAN generated videos.",
-    ],
     ratio: 16 / 9,
     position: { x: 350, y: 150 },
     items: [
@@ -207,6 +169,23 @@ export const ZEUMS = {
     ],
   },
 } satisfies Record<string, ZeumsWindow>;
+
+// "some days" as published on zeums: the video recorded from its GLSL sketch, served from the Blob store.
+// Kept out of ZEUMS, whose entries the desktop opens through MediaWindow by key: some days has its own window.
+export const SOMEDAYS: ZeumsWindow = {
+  title: "some days",
+  ratio: 562 / 842,
+  position: { x: 200, y: 10 },
+  items: [
+    {
+      id: "some-days",
+      title: "some days",
+      kind: "video",
+      src: "https://k4xw43ajr4eh6re3.public.blob.vercel-storage.com/somedays/B6A1z61cRcakU6qUzGaO5NIrBl5Jlg1QBWcQA0OkLDM-wBgxfRHQNPCrrE8aatr6tVjaeBkylf.mp4",
+      thumb: "/images/thumbs/somedays-some-days.jpg",
+    },
+  ],
+}
 
 export type ZeumsKey = keyof typeof ZEUMS;
 

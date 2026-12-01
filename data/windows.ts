@@ -51,3 +51,10 @@ export const ICONS = {
   [WINDOWS.FIND]: "/svg/find-icon.svg",
   [WINDOWS.SETTINGS]: "/svg/my-computer-icon.svg",
 };
+
+// External links the windows show, also listed on each work's page (data/works.ts).
+export const TECHTONIC_SITE = "https://techtonic.ev3.art/"
+export const ITB_MINT = "https://gamma.io/ordinals/collections/itb"
+export const SK3TCH_SITE = "https://sk3tch.ev3.art"
+// The Manifold page of the on being human collection (contract 0x4759A45c80eB04571902df74200F0D8d6c83F070).
+export const OBH_PURCHASE_URL = "https://manifold.xyz/@ev3/contract/124346608"

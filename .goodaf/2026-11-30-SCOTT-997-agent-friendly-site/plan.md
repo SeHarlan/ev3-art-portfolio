@@ -90,6 +90,7 @@ Run against a production build: `yarn build && yarn start -p <port>` in the work
 - 2026-11-30 plan written
 - 2026-11-30 plan check: 4 must-fix fixed, 4 notes adopted (F5, F6, F9, F7's Cache-Control half), 2 dismissed (F7's Link half, F8).
 - 2026-11-30 step 1: before screenshots (42: desktop, Welcome after Skip, 2024 folder, Start 2024 cascade, all 19 work windows via ?window= with About open where it has one, mobile desktop) in screens/before/, uncommitted; taken with Chrome + SwiftShader so WebGL pieces render; checks: none
+- 2026-11-30 step 2: works catalog `data/works.ts` (19 works, About, stills, items, links), `Line`/`Segment` in `data/lines.ts`, Welcome copy in `data/welcome.ts`, `TAGS` from the catalog, zeums About moved to the catalog (MediaWindow, Remember and Home render through the new `components/Lines.tsx`, needed once zeums lost `about`); new `components/works.test.tsx`; checks 1 pass (`yarn test`: 8 suites, 68 tests, 0 fail)
 
 ## Decisions
 
@@ -109,5 +110,14 @@ Run against a production build: `yarn build && yarn start -p <port>` in the work
 - Normal: Markdown responses keep `Link: <html>; rel="canonical"` so search engines treat the Markdown as the HTML page's alternate, not a duplicate (Vercel's documented pattern); `Cache-Control` left at the platform default. Reverse: drop the header.
 - Normal: step 10's extra names (per-window close/minimize/maximize, canvas `role="img"`, iframe `title`, Twitter link name, whole-word menu names, focusable Start group entries) stay in: the user asked for maximal agent accessibility and the browser-agent research ranked named media and controls in its top 6. Reverse: drop the attributes.
 - Normal: `invisible` (`visibility:hidden` via class) on a server-opened window doesn't hide its text from non-JS extractors: Readability only drops inline-style or attribute hiding, and Trafilatura's class check matches the ` hidden` token, not `invisible`. Reverse: none needed.
+- Normal: `Line`/`Segment` and their helpers live in `data/lines.ts`, not `data/welcome.ts`: welcome imports `randomArtPick` from groups, groups imports the catalog, so the catalog importing welcome would be a runtime cycle. Reverse: merge `lines.ts` into `welcome.ts` once nothing cycles.
+- Normal: `Line` gains a `br` line (a window's `<br />` spacer), a `bold` flag (3xGP's and on being human's title lines) and a `links` line (Welcome's social links, replacing its JSX element line), so one renderer reproduces each window's markup. Reverse: drop them and render those windows by hand.
+- Normal: `Lines` takes an optional `typed` count, so Welcome's typing animation and every static About share one renderer; text segments render as bare text (Welcome's were `<span>`s, which look the same). Reverse: restore Home's own `renderContent`.
+- Normal: descriptions where the About doesn't open with one: 3xGP's is "Original digital art by Strakts, modified with code by EV3" (its first sentence after the title and piece list); on being human's is its series line. A test checks each description appears verbatim in its About. Reverse: edit the catalog.
+- Normal: until step 11 captures stills, DUET, it's just noise, ITB, Maurer Expanse, techtonic and Sk3tch point their `still` at their desktop icon; some days already has `thumbs/somedays-some-days.jpg`. Reverse: step 11 repoints them.
+- Normal: some days' window data (`SOMEDAYS`, minus About) moved to `data/zeums.ts` beside `ZEUMS`, not into the catalog: ratio and position are window layout, not catalog facts. Reverse: move it back into `SomeDays.tsx`.
+- Normal: the windows' external URLs (ITB mint, techtonic site, Sk3tch site, on being human's Manifold page) moved to `data/windows.ts` beside `TECHTONIC_MINT`, shared by windows and catalog. Reverse: inline them again.
+- Normal: `Lines` renders every href with `rel="noopener noreferrer"` (Welcome's link had `noreferrer` only; no visible change). Reverse: a per-segment rel.
+- Normal: `MediaWindow` and `Remember` look their About up by `windowKey` in the catalog; a window key outside it (some tests use `"Progress"` unquoted) renders an empty About. Reverse: pass About as a prop.
 
 ## Parked asks
