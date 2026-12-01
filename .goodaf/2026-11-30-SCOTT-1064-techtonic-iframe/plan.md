@@ -48,8 +48,8 @@ Portfolio (this worktree):
   - Tests: `/Users/scottharlan/Scottys art/Techtonic/.claude/worktrees/SCOTT-1064-allow-ev3-framing/src/pages/canvas/seed-url.framed.test.ts`
   - Run: `bun test src/pages/canvas/seed-url.framed.test.ts` in the Techtonic worktree
 
-Oracle commit: <set by the test-author>
-Oracle paths: <set by the test-author>
+Oracle commit: cf84fc12fa48ce96ac32ff9ca9c7f5440bec321a (Techtonic branch goodaf/SCOTT-1064-allow-ev3-framing)
+Oracle paths: /Users/scottharlan/Scottys art/Techtonic/.claude/worktrees/SCOTT-1064-allow-ev3-framing/src/pages/frame-headers.test.ts, /Users/scottharlan/Scottys art/Techtonic/.claude/worktrees/SCOTT-1064-allow-ev3-framing/src/pages/canvas/seed-url.framed.test.ts
 Red run: <set by execute: the command, and the assertion it failed on>
 
 ## Hard rules
