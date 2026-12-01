@@ -78,6 +78,7 @@ Repro facts, checked in the browser on `main`:
 - 2026-11-30 step 3 fix: minimized windows ignore the pointer (see Decisions); browser: 2025 listbox focused then minimized → focus BODY, Welcome active + pressed, desktop double-click on 2026 under the faded 2025 opens 2026; checks 3, 4 pass
 - 2026-11-30 step 4: 3xGP key gate checks WINDOWS.GP; checks 2, 4 pass (browser: 2026 techtonic + Enter → focus BODY, two → presses leave techtonic selected; window keydown listener after p5's: `c` defaultPrevented true ×2 with 3xGP active on "that which blooms", false with 2024 active, false with R3MIX active)
 - 2026-11-30 simplify: 1 edit (Footer drops unused minimizedMap); skipped: redundant `&& !isMin` in Sk3tch/usePieceFocus (Decisions keep them), real hiding of minimized windows (offsetHeight is read from refs during render, so display:none risks a 0-height layout on restore), a shared useWindowActive hook and renaming the site's other p95-* classes (outside this diff), and merging the drag and inactive pointer rules (changes drag behavior); all checks pass (yarn test, tsc; browser re-check of check 3 on minimize)
+- 2026-11-30 follow-up 1 A1: SeedDropdown focus effect runs on [seedOpen] only; repro "SCOTT-1055 A1: an open Seed field takes focus once…" seen failing (2 !== 1 focuses) before, passes after; checks 4 pass (yarn test 53 pass, tsc clean); browser on :3055: Maurer's Seed open and focused, a click on 2023's taskbar button → 2023 active and stays; Seed focused again, a click on Welcome behind → Welcome active and stays, focus BODY
 
 ## Decisions
 

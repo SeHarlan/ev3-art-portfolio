@@ -22,6 +22,7 @@ import NoiseWindow from "./Noise";
 import OnBeingHumanWindow from "./OnBeingHuman";
 import R3MIXWindow from "./R3MIX";
 import RememberWindow from "./Remember";
+import SeedDropdown from "../SeedDropdown";
 import STEV3Window from "./STEV3";
 import Sk3tchWindow from "./Sk3tch";
 import SomeDaysWindow from "./SomeDays";
@@ -292,4 +293,49 @@ test("SCOTT-1055 F5: a piece that loads in a background window doesn't take focu
   } as unknown as HTMLIFrameElement;
   piece!.focusPiece();
   assert.deepEqual(focused, []);
+});
+
+test("SCOTT-1055 A1: an open Seed field takes focus once when it opens, not again on each re-render, so a click on another window isn't undone", () => {
+  // renderToStaticMarkup runs no effects: record them, then replay them by React's rule
+  // (an effect runs again when it has no dependency list or one of its dependencies changed).
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const react = require("react");
+  const realUseEffect = react.useEffect;
+  const renderOnce = (field: { focus: () => void; blur: () => void }) => {
+    const effects: { run: () => void | (() => void); deps?: unknown[] }[] = [];
+    let tree: ReactElement | undefined;
+    const Probe = () => {
+      tree = SeedDropdown({ seedOpen: true, setSeedOpen: () => null, onUseSeed: () => null }) as ReactElement;
+      return null;
+    };
+    react.useEffect = (run: () => void | (() => void), deps?: unknown[]) => { effects.push({ run, deps }) };
+    try {
+      html(<Probe />);
+    } finally {
+      react.useEffect = realUseEffect;
+    }
+    const attach = (el: unknown): void => {
+      if (!el || typeof el !== "object") return;
+      if (Array.isArray(el)) return el.forEach(attach);
+      const node = el as ReactElement & { ref?: (v: unknown) => void };
+      if (node.type === "input" && typeof node.ref === "function") node.ref(field);
+      attach(node.props?.children);
+    };
+    attach(tree);
+    return effects;
+  };
+  let focuses = 0;
+  const field = { focus: () => { focuses++ }, blur: () => null };
+  const first = renderOnce(field);
+  const cleanups = first.map((e) => e.run());
+  const second = renderOnce(field);
+  second.forEach((e, i) => {
+    const before = first[i].deps;
+    const changed = !e.deps || !before || e.deps.some((d, j) => !Object.is(d, before[j]));
+    if (!changed) return;
+    const cleanup = cleanups[i];
+    if (typeof cleanup === "function") cleanup();
+    e.run();
+  });
+  assert.equal(focuses, 1);
 });

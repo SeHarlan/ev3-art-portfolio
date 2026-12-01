@@ -33,7 +33,7 @@ const SeedDropdown: FC<SeedDropdownProps> = ({ onUseSeed, seedOpen, setSeedOpen,
       inputRef.current?.focus()
     }
     return() => inputRef.current?.blur()
-  })
+  }, [seedOpen])
 
   const fieldProps = {
     value: seed,
