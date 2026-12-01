@@ -10,7 +10,9 @@ import { ZEUMS, ZeumsItem, ZeumsKey } from "../../data/zeums";
 import { WINDOWS } from "../../data/windows";
 import MediaWindow, { WorkMedia } from "../MediaWindow";
 import DUETWindow from "./DUET";
+import { groupsFor } from "../../data/groups";
 import FindWindow from "./Find";
+import FolderWindow from "./Folder";
 import InTheBeginningWindow from "./InTheBeginning";
 import MaurerWindow from "./Maurer";
 import NoiseWindow from "./Noise";
@@ -148,6 +150,21 @@ test("F4: Find's Randomize sits left of where every work opens, so the work it o
 test("SCOTT-995 B7: Find's search field is labeled Search, not Named", () => {
   const label = html(<FindWindow />).match(/<label [^>]*>(.*?)<\/label>/)![1].replace(/<[^>]+>/g, "");
   assert.equal(label, "Search:");
+});
+
+test("a selector window draws one inset around its white well: the window's content box adds none", () => {
+  const shown = {
+    Find: html(<FindWindow />),
+    Folder: html(<FolderWindow group={groupsFor("year")[0]} />),
+    ...Object.fromEntries(selectorWindows.map((name) => [name, windows[name]()])),
+  };
+  for (const [name, markup] of Object.entries(shown)) {
+    // WorkSelector's well; a window not opening on its selector shows a work instead.
+    if (!markup.includes('class="classic-inset p95-field flex-initial')) continue;
+    assert.ok(!/class="classic-inset bg-white/.test(markup), `${name}: content box is inset too`);
+  }
+  assert.ok(shown.Find.includes('class="classic-inset p95-field flex-initial'), "Find shows its selector");
+  assert.ok(shown.Folder.includes('class="classic-inset p95-field flex-initial'), "a folder shows its selector");
 });
 
 const media = (item: ZeumsItem, fullRes: boolean) =>
