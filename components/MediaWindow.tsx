@@ -114,12 +114,13 @@ const MediaWindow: FC<MediaWindowProps> = ({ windowKey, data }) => {
 
   const menu: WindowMenuItem[] = [
     ...(isGallery ? [{ label: "Select Piece", function: () => setView("selector") }] : []),
-    { label: "Refresh", function: () => setMountCount(n => n + 1) },
+    // Only generative art (an HTML piece) has anything to refresh.
+    ...(item?.kind === "html" ? [{ label: "Refresh", function: () => setMountCount(n => n + 1) }] : []),
     { label: "About", function: () => setView("about") },
   ]
 
-  // The open item's mount key, new on each open of another item, on Refresh, which restarts a
-  // video and reloads an iframe, and on switching Full Res.
+  // The open item's mount key, new on each open of another item, on Refresh, which reloads an
+  // iframe, and on switching Full Res.
   const itemKey = item && `${item.id}-${mountCount}${fullRes ? "-full" : ""}`
   // The mount key whose image or video is ready; until it matches the open one, the work is
   // transparent and Loading shows.

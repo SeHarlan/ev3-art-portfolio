@@ -89,6 +89,19 @@ test("B5: every window's menu runs Select Piece, Seed, Refresh, Purchase/Mint, A
   }
 });
 
+test("only generative art gets Refresh: a video or image work's menu has none, an HTML piece's does", () => {
+  for (const [name, markup] of [
+    ["CEASEFIRE (video)", windows["CEASEFIRE (single)"]()],
+    ["some days (video)", windows["some days"]()],
+    ["Seasons (image)", singleWork(ZEUMS.SEASONS.items[0])],
+  ]) {
+    const labels = menuLabels(markup);
+    assert.ok(!labels.includes("Refresh"), `${name}: ${labels.join(", ")}`);
+  }
+  const progress = menuLabels(html(<MediaWindow windowKey="Progress" data={ZEUMS.PROGRESS} />));
+  assert.ok(progress.includes("Refresh"), `Progress (html): ${progress.join(", ")}`);
+});
+
 test("B6: some days shows its zeums video from the Blob store, not the interactive sketch", () => {
   const markup = windows["some days"]();
   const video = markup.match(/<video [^>]*>/)?.[0];
