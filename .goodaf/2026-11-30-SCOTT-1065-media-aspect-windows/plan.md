@@ -75,6 +75,7 @@ Ratios, measured from the source files (spec discussion, 2026-11-30):
 ## Progress
 
 - 2026-11-30 plan written
+- 2026-11-30 step 1: `fitAspect` in `hooks/useDragResize.tsx` with a unit test in `windows.test.tsx`; checks 1 pass
 
 ## Decisions
 
@@ -82,5 +83,6 @@ Ratios, measured from the source files (spec discussion, 2026-11-30):
 - Normal: chrome as px constants per window kind (inset 12×76, OBH 12×120, Sk3tch 86×136/146), not measured live, because the chrome is fixed-size. Reverse: measure the content box after mount and correct.
 - Normal: `ZeumsWindow` gains an optional `ratio` and keeps `size` as the fallback, since PROGRESS has no intrinsic ratio. Reverse: drop `ratio` and set sizes by hand.
 - Normal: the opening position moves only up or left, and only as far as needed for the fitted window to stay on the desktop. Reverse: center the fitted window.
+- Normal: fit rounding: whole px on the media's short side, the long side rounded to it, so contain-fit bars stay ≤ 0.5px; a width-limited wide window can end up to ratio+0.5 px short of the desktop edge. Reverse: floor both axes (bars up to ~ratio px on wide media).
 
 ## Parked asks

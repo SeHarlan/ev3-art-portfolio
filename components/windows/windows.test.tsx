@@ -11,6 +11,7 @@ import { WINDOWS } from "../../data/windows";
 import { WindowsContext, activeWindowOf } from "../../context/WindowsProvider";
 import MediaWindow, { WorkMedia } from "../MediaWindow";
 import Window from "../Window";
+import { Aspect, Position, Size, fitAspect } from "../../hooks/useDragResize";
 import usePieceFocus from "../../hooks/usePieceFocus";
 import DUETWindow from "./DUET";
 import { DEFAULT_GROUP_BY, groupsFor } from "../../data/groups";
@@ -446,4 +447,39 @@ test("SCOTT-1064: a Techtonic seed loads the site with ?seed=, and no seed loads
   assert.equal(techtonicSrc(""), "https://techtonic.ev3.art/");
   assert.equal(techtonicSrc("42"), "https://techtonic.ev3.art/?seed=42");
   assert.equal(techtonicSrc("a b&c"), "https://techtonic.ev3.art/?seed=a%20b%26c");
+});
+
+test("SCOTT-1065: fitAspect gives the largest window at the media's ratio that fits the desktop, pulled back on-screen", () => {
+  const inset = { w: 12, h: 76 };
+  const check = (name: string, aspect: Aspect, desktop: Size, position: Position) => {
+    const { size, position: at } = fitAspect(aspect, desktop, position);
+    const cw = size.w - aspect.chrome.w;
+    const ch = size.h - aspect.chrome.h;
+    // The media, contain-fit in the content box, leaves under 1px of bars.
+    const bars = cw / ch > aspect.ratio ? cw - ch * aspect.ratio : ch - cw / aspect.ratio;
+    assert.ok(bars <= 1, `${name}: content ${cw}x${ch} leaves ${bars}px bars at ${aspect.ratio}`);
+    assert.ok(at.x >= 0 && at.y >= 0 && at.x + size.w <= desktop.w && at.y + size.h <= desktop.h, `${name}: ${JSON.stringify({ size, at })} leaves ${JSON.stringify(desktop)}`);
+    // As large as fits: the window meets the desktop's edge on its limiting axis, short by
+    // less than one px step of its short side.
+    const step = Math.max(aspect.ratio, 1 / aspect.ratio) + 1;
+    assert.ok(desktop.w - size.w < step || desktop.h - size.h < step, `${name}: ${size.w}x${size.h} could be larger in ${desktop.w}x${desktop.h}`);
+    return { size, at };
+  };
+  // Landscape on a wide desktop: height-limited.
+  const wide = check("16:9", { ratio: 16 / 9, chrome: inset }, { w: 1440, h: 860 }, { x: 150, y: 30 });
+  assert.equal(wide.size.h, 860);
+  assert.deepEqual(wide.at, { x: 1440 - wide.size.w, y: 0 });
+  // Portrait: height-limited, position kept where it fits.
+  const tall = check("CEASEFIRE", { ratio: 0.625, chrome: inset }, { w: 1440, h: 860 }, { x: 150, y: 30 });
+  assert.ok(tall.size.w < tall.size.h);
+  assert.equal(tall.at.x, 150);
+  // A desktop smaller than the ideal: wide media becomes width-limited and shrinks on both axes.
+  const small = check("DEGEN DOLLAR", { ratio: 4000 / 1789, chrome: inset }, { w: 1024, h: 600 }, { x: 400, y: 200 });
+  assert.ok(small.size.w <= 1024 && small.size.h < 600);
+  // Pulled back only as far as needed.
+  assert.deepEqual(small.at, { x: Math.min(400, 1024 - small.size.w), y: Math.min(200, 600 - small.size.h) });
+  // Sk3tch: a fit below its compact threshold refits with the compact chrome.
+  const sk3tch: Aspect = { ratio: 4 / 3, chrome: { w: 86, h: 136 }, compact: { below: { w: 553, h: 486 }, chrome: { w: 86, h: 146 } } };
+  assert.deepEqual(fitAspect(sk3tch, { w: 500, h: 400 }, { x: 0, y: 0 }).size, fitAspect({ ratio: 4 / 3, chrome: { w: 86, h: 146 } }, { w: 500, h: 400 }, { x: 0, y: 0 }).size);
+  assert.deepEqual(fitAspect(sk3tch, { w: 1440, h: 860 }, { x: 0, y: 0 }).size, fitAspect({ ratio: 4 / 3, chrome: { w: 86, h: 136 } }, { w: 1440, h: 860 }, { x: 0, y: 0 }).size);
 });
