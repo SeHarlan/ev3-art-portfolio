@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review SCOTT-1058</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e6; --panel: #f6f6f8;
+  --accent: #2856d8; --bad: #b3261e; --bad-bg: #fdecea; --ok: #1e7b34; --ok-bg: #e7f4ea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --fg: #e8e8ea; --muted: #a0a0a8; --line: #2e2e33; --panel: #1f1f23;
+    --accent: #8aa8ff; --bad: #ff8a80; --bad-bg: #3a1d1b; --ok: #7fd18f; --ok-bg: #18301e; --warn: #f0c060; --warn-bg: #352b14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.status { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.status p { margin: 2px 0; }
+.verdict { font-weight: 600; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.ask { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.ask.must { border-left-color: var(--bad); }
+.ask p { margin: 4px 0; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: var(--panel); color: var(--muted); margin-right: 6px; }
+.tag.must { background: var(--bad-bg); color: var(--bad); }
+.rec { font-weight: 600; }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+.elevated { background: var(--warn-bg); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.elevated p { margin: 3px 0; }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.wide { overflow-x: auto; }
+ul { padding-left: 20px; }
+.muted { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SCOTT-1058 Working View/Edit/Help menus</h1>
+<div class="status">
+  <p class="verdict ok">Ready for your check</p>
+  <p>Built on <code>goodaf/SCOTT-1058-view-edit-help-menus</code>, not merged · reviewed commit <code>376adf7</code>, final <code>376adf7</code> · ticket In Review</p>
+  <p>Review: general reviewer; no Codex pass: visual or device diff · 0 fix rounds</p>
+  <p>Running at <a href="http://localhost:3058">http://localhost:3058</a></p>
+</div>
+
+<h2>Asks</h2>
+<p>None.</p>
+
+<h2>Worth checking by hand</h2>
+<ul>
+  <li>From a year folder, View → Arrange by Media → that folder closes, since its year isn't a group any more (Settings already does this)</li>
+  <li>Shrink the window below the md breakpoint, open View → Maximize is grayed out and does nothing</li>
+</ul>
+
+<h2>Outcome</h2>
+<div class="wide"><table>
+  <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
+  <tr><td>1</td><td>View/Edit/Help open their lists; outside click or Escape closes</td><td class="pass">pass</td><td>Headless Playwright, dev server at 1400×900: in the 2026 folder, My Computer and Find, all 9 titles open a list right under the title and on top; an outside click closes it; reopen + Escape closes it</td></tr>
+  <tr><td>2</td><td>Arrange by / Palette change the setting, check moves, My Computer agrees</td><td class="pass">pass</td><td>Folder View → Arrange by Media: Start menu groups became code/video/image/audio (the 2026 folder closed, as planned); Palette Classic: <code>data-p95-theme</code> gray → win95; reopened View bullets on Media and Classic; My Computer's Media and Classic buttons pressed</td></tr>
+  <tr><td>3</td><td>Maximize, Minimize all, Close all; Find…, Random piece, Welcome; Instagram, Twitter</td><td class="pass">pass</td><td>From Find: Maximize 560×420 → 1400×864 → back; Find… raised Find; Random piece opened s34s0ns on top; Welcome opened on top; Instagram and Twitter opened new tabs at the right URLs; Minimize all hid every window and the taskbar restored Find; Close all left no windows</td></tr>
+  <tr><td>4</td><td>Real menus only where no <code>menu</code> is passed</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0, 0 failures, includes the SCOTT-1058 test</td></tr>
+  <tr><td>—</td><td>Full check</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0; <code>npx tsc --noEmit</code> → exit 0</td></tr>
+</table></div>
+
+<h2>Deviations from the spec</h2>
+<p>None.</p>
+
+<h2>Elevated decisions</h2>
+<p>None.</p>
+
+<h2>Decided for you</h2>
+<details><summary>10 decisions</summary>
+<ul>
+  <li>Dropdown mechanism: headlessui <code>Menu</code> per title, as the Start menu does (handles outside click, Escape and focus)</li>
+  <li>Checked choice: shown as a Win95 radio bullet (a new PixelGlyph)</li>
+  <li>Arrange by from a Folder: can close that folder when its group goes away, as Settings already does</li>
+  <li>Minimize all / Close all: act on every window, the calling one included</li>
+  <li>Random piece: remembers its last pick so two in a row differ, like Find's Randomize</li>
+  <li>Hover-switching between open titles (Win95 menu-bar tracking): left out; each title opens on its own click</li>
+  <li>Find…, Random piece and Welcome open three animation frames after the click, so the new window stays on top of the calling one</li>
+  <li><code>PALETTES</code> and <code>GROUP_BY_OPTIONS</code> moved to <code>context/ThemeProvider.tsx</code> and <code>data/groups.ts</code> to avoid an import cycle</li>
+  <li>New CSS: disabled menu row style, open-title highlight, bullet turns white with its highlighted row</li>
+  <li>Social items: <code>&lt;a target="_blank" rel="noopener noreferrer"&gt;</code> with the URLs from <code>components/Links.tsx</code></li>
+</ul>
+</details>
+
+<h2>Not verified or skipped</h2>
+<ul>
+  <li>Maximize disabled on small screens: not rerun in review (execute's log says it checked it headless); listed under Worth checking by hand</li>
+  <li>Keyboard navigation inside the menus: not rerun in review</li>
+  <li>Simplify skipped a proposal to make windows raise on focus only after Tab, instead of deferring opens three frames; left as built, not reviewed as a change</li>
+  <li>Browser console: one hydration warning on a Next <code>Image</code> style at page load, unrelated to the menus</li>
+</ul>
+
+<h2>Review</h2>
+<p>0 fixed · 1 tracked · 0 dropped · 0 asks</p>
+
+<h2>Tracked follow-ups</h2>
+<p class="muted">Not done unless you pull one in. They don't become tickets.</p>
+<h3>Menu accessibility</h3>
+<ul>
+  <li>T1 Expose the checked Arrange by and Palette choice to screen readers: the rows render as <code>menuitem</code>, where <code>aria-checked</code> isn't supported, so the current choice isn't announced; <code>menuitemradio</code> would fix it (<code>components/DefaultMenu.tsx:18</code>)</li>
+</ul>
+
+<footer>
+  <p>Answer in the review session, one line: "T1 in", "all as recommended", or a bug you found.</p>
+  <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1058-view-edit-help-menus/.goodaf/2026-11-30-SCOTT-1058-view-edit-help-menus/review.md</code></p>
+</footer>
+
+</main>
+</body>
+</html>
