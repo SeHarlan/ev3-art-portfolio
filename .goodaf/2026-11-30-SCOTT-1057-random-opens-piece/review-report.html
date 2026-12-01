@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review SCOTT-1057</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e6; --panel: #f6f6f8;
+  --accent: #2856d8; --bad: #b3261e; --bad-bg: #fdecea; --ok: #1e7b34; --ok-bg: #e7f4ea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --fg: #e8e8ea; --muted: #a0a0a8; --line: #2e2e33; --panel: #1f1f23;
+    --accent: #8aa8ff; --bad: #ff8a80; --bad-bg: #3a1d1b; --ok: #7fd18f; --ok-bg: #18301e; --warn: #f0c060; --warn-bg: #352b14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.status { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.status p { margin: 2px 0; }
+.verdict { font-weight: 600; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.ask { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.ask.must { border-left-color: var(--bad); }
+.ask p { margin: 4px 0; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: var(--panel); color: var(--muted); margin-right: 6px; }
+.tag.must { background: var(--bad-bg); color: var(--bad); }
+.rec { font-weight: 600; }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+.elevated { background: var(--warn-bg); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.elevated p { margin: 3px 0; }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.wide { overflow-x: auto; }
+ul { padding-left: 20px; }
+.muted { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SCOTT-1057 Random opens a specific piece, not a selector</h1>
+<div class="status">
+  <p class="verdict ok">Ready for your check</p>
+  <p>Built on <code>goodaf/SCOTT-1057-random-opens-piece</code>, not merged · reviewed commit <code>9996dac</code>, final <code>9996dac</code> · ticket In Review</p>
+  <p>Review: general reviewer, Codex · 0 fix rounds</p>
+  <p>Running at <a href="http://localhost:3157">http://localhost:3157</a></p>
+</div>
+
+<h2>Asks</h2>
+<p>None.</p>
+
+<h2>Worth checking by hand</h2>
+<ul>
+  <li>Click Welcome's "click here" quickly several times while R3MIX or 3xGP comes up → in dev a Next.js overlay may show "Cannot read properties of null (reading 'clientWidth')" from a p5 sketch. That crash is on main too (a sketch unmounted before its image loads); the separate p5-sketch-crashes-if-unmounted session covers it. Random switching just makes it easier to hit.</li>
+</ul>
+
+<h2>Outcome</h2>
+<div class="wide"><table>
+  <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
+  <tr><td>1</td><td>Random picks a piece of the picked work; Find never repeats only the last window</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0; the three SCOTT-1057 pick tests pass</td></tr>
+  <tr><td>2</td><td>Random opens a piece, never a selector, for each of the eight multi-piece windows</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0; SSR test for all eight windows passes</td></tr>
+  <tr><td>3</td><td>Already-open window switches to the picked piece and comes to front</td><td class="pass">pass</td><td>Browser: 6 random R3MIX picks with R3MIX already open (4 on its selector, 2 on another piece) → front, on a piece each time (Frame #35, DEGEN DOLLAR, In Bloom)</td></tr>
+  <tr><td>4</td><td>Welcome's link and Find's Randomize open pieces end to end</td><td class="pass">pass</td><td>Browser: 36 "click here" and 30 Randomize clicks → 0 selectors on top; 0 back-to-back repeats from Randomize</td></tr>
+  <tr><td>5</td><td>Icon, folder and Find-list opens still show the selector</td><td class="pass">pass</td><td><code>yarn test</code> existing selector tests pass; browser: 2024 folder → R3MIX selector; random-opened R3MIX closed, reopened from Find's list → selector</td></tr>
+  <tr><td>—</td><td>Full check</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0, 57 pass, 0 fail; <code>npx tsc --noEmit -p tsconfig.json</code> → exit 0</td></tr>
+</table></div>
+
+<h2>Deviations from the spec</h2>
+<p>None.</p>
+
+<h2>Elevated decisions</h2>
+<p>None.</p>
+
+<h2>Decided for you</h2>
+<details><summary>6 decisions</summary>
+<ul>
+  <li>Where R3MIX's and 3xGP's piece lists live: moved to <code>data/pieces.ts</code>, since their components import p5 and the picker runs in node tests</li>
+  <li>How a window learns its piece: a piece request in WindowsContext, cleared by a plain open, read on mount for initial state and on each new request while open</li>
+  <li>Pick shape: <code>{ windowKey, pieceId? }</code>, with a piece only for multi-piece windows</li>
+  <li>Exclusions: Welcome's link excludes nothing; Find excludes only its last pick's window (both as before)</li>
+  <li>Step 1 pointed Home and Find at the pick's window only so the branch typechecked between steps; step 3 passes the piece</li>
+  <li>Hook shape: <code>usePieceRequest(windowKey)</code> returns <code>{ initialPiece, request }</code>; each window runs its own effect calling its <code>openWork</code></li>
+</ul>
+</details>
+
+<h2>Not verified or skipped</h2>
+<ul>
+  <li>Browser checks ran on R3MIX for the already-open case; the other seven multi-piece windows share the same hook and pattern but weren't each forced open-then-switched by hand.</li>
+  <li>No lint: <code>next lint</code> prompts to set up ESLint, so none runs in this repo.</li>
+  <li>The p5 <code>clientWidth</code> crash seen during rapid switching wasn't chased here: it's on main too and another session covers it.</li>
+</ul>
+
+<h2>Review</h2>
+<p>0 fixed · 2 tracked · 1 dropped · 0 asks</p>
+<details><summary>Dropped</summary>
+<ul>
+  <li>F3 Opening an already-open multi-piece window from its icon, a folder or Find's list keeps its current piece rather than showing the selector — matches main: a plain open never reset an open window's view; a fresh open still shows the selector, and Select Piece still reaches it.</li>
+</ul>
+</details>
+
+<h2>Tracked follow-ups</h2>
+<p class="muted">Not done unless you pull one in. They don't become tickets.</p>
+<h3>Test coverage of the picked piece in p5 windows</h3>
+<ul>
+  <li>T1 The render test for R3MIX and 3xGP checks only that a sketch shows, not which piece; assert the picked piece too.</li>
+</ul>
+<h3>Random pick test coverage</h3>
+<ul>
+  <li>T2 The pick test checks each piece belongs to its window but not that different pieces come up; assert each piece appears over many picks.</li>
+</ul>
+
+<footer>
+  <p>Answer in the review session, one line: "T1 in", "all as recommended", or a bug you found.</p>
+  <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1057-random-opens-piece/.goodaf/2026-11-30-SCOTT-1057-random-opens-piece/review.md</code></p>
+</footer>
+
+</main>
+</body>
+</html>
