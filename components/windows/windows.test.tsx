@@ -639,3 +639,29 @@ test("SCOTT-997: folder and Find entries are links to each work's page, and a wi
   const duet = windows.DUET();
   for (const control of ["Minimize", "Maximize", "Close"]) assert.match(duet, new RegExp(`aria-label="${control} DUET"`));
 });
+
+test("SCOTT-997: once Welcome has typed out, none of its links or buttons sit inside an aria-hidden subtree", () => {
+  // Render Welcome as it is after typing: its first state (typed) holds more than the whole text.
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const react = require("react");
+  const useState = react.useState;
+  let first = true;
+  react.useState = (init: unknown) => {
+    if (!first) return useState(init);
+    first = false;
+    return [Number.MAX_SAFE_INTEGER, () => null];
+  };
+  let markup: string;
+  try {
+    markup = html(<HomeWindow />);
+  } finally {
+    react.useState = useState;
+  }
+  const content = markup.match(/<div class="bg-windowsPaper[^"]*">(.*)$/)?.[1] ?? "";
+  assert.ok(content.includes(">Sk3tch</button>"), content);
+  // (The window chrome's resize grip is an aria-hidden svg; the text's wrapper is a div.)
+  assert.ok(!content.includes('<div aria-hidden="true">'), content);
+  // Its controls are each in the Tab order once, as on main.
+  assert.equal((content.match(/>Sk3tch<\/button>/g) ?? []).length, 1, content);
+  assert.ok(!/<(a|button) [^>]*tabindex="-1"/.test(content), content);
+});

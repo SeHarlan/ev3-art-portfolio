@@ -55,14 +55,19 @@ const HomeWindow: FC = () => {
     y: 100
   }
 
+  // Once typed out, the shown text is the whole text, its links and buttons in the Tab order.
+  const done = typed >= totalLength
+
   return (
     <Window windowKey={WINDOWS.HOME} initSize={initSize} initPosition={initPos} menu={menu}>
       <div className="bg-windowsPaper h-full overflow-x-hidden p-3" ref={myDivRef}>
         {/* The whole text from the first render, for agents and screen readers (SCOTT-997); the typing is only for the eye. */}
-        <div className="sr-only top-0 left-0">
-          <Lines lines={contentList} tabbable={false} />
-        </div>
-        <div aria-hidden="true">
+        {!done && (
+          <div className="sr-only top-0 left-0">
+            <Lines lines={contentList} tabbable={false} />
+          </div>
+        )}
+        <div aria-hidden={done ? undefined : true}>
           <Lines lines={contentList} typed={typed} paragraphClassName="mb-3" listClassName="list-disc list-outside pl-5 mb-3" />
         </div>
       </div>
