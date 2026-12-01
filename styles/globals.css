@@ -367,6 +367,27 @@ html, body {
 .ev3-icon-invert {
   filter: invert(1);
 }
+/* Icons follow the palette (SCOTT-1067): gray under Monochrome; under the
+   one-bit palettes pixel icons are thresholded to ink and paper (inverted in
+   1-Bit B) and art is dithered. Filters from components/IconFilters.tsx. */
+:root[data-p95-theme='gray'] :is(.ev3-icon-pixel, .ev3-icon-art) {
+  filter: grayscale(1);
+}
+:root[data-p95-theme='bw'] .ev3-icon-pixel {
+  filter: url(#ev3-threshold);
+}
+:root[data-p95-theme='bw-dark'] .ev3-icon-pixel {
+  filter: url(#ev3-threshold-invert);
+}
+:root[data-p95-theme^='bw'] .ev3-icon-art {
+  filter: url(#ev3-dither);
+}
+:root[data-p95-theme='gray'] .ev3-icon-invert.ev3-icon-art {
+  filter: invert(1) grayscale(1);
+}
+:root[data-p95-theme^='bw'] .ev3-icon-invert.ev3-icon-art {
+  filter: invert(1) url(#ev3-dither);
+}
 
 /* Pressed, and toggled on (taskbar item, open Start, aria-pressed): the
    sunken bevel, a 50% dither when toggled, and the label 1 down-right.

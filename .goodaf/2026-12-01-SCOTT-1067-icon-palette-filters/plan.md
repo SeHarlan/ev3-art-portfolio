@@ -82,6 +82,7 @@ Icons are `<img>`s, so they can't read the `--p95-icon-*` tokens that recolor th
 
 - 2026-12-01 plan written
 - 2026-12-01 step 1: `iconKindClass` helper, kind classes on the five render sites, Maurer title-bar invert moved to `.ev3-icon-invert`; `yarn test` and `tsc` pass
+- 2026-12-01 step 2: `IconFilters.tsx` (threshold, inverted threshold, Bayer dither) mounted in `pages/index.tsx`; gray, bw, bw-dark icon rules in `globals.css`; `tsc` and `yarn test` pass, bw@1x smoke capture all #000/#fff
 
 ## Decisions
 
