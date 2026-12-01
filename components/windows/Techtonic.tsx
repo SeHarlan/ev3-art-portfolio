@@ -7,7 +7,7 @@ import Window, { WindowMenuItem } from "../Window"
 
 type View = "site" | "about"
 
-export const TECHTONIC_SITE = "https://techtonic.ev3.art/"
+const TECHTONIC_SITE = "https://techtonic.ev3.art/"
 
 /** The framed site's URL: the plain site for no seed, else the site booted with `?seed=`. */
 export const techtonicSrc = (seed: string): string =>
@@ -54,7 +54,7 @@ const TechtonicWindow: FC = () => {
       <div className={clsx("absolute inset-0 bg-black", view !== "site" && "invisible")}>
         <iframe
           // A remount reloads the frame without adding a Back entry to this page, as setting a live frame's src would.
-          key={`${seed}-${loadCount}`}
+          key={loadCount}
           ref={iframeRef}
           src={techtonicSrc(seed)}
           title="techtonic"
