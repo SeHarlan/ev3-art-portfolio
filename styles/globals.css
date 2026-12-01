@@ -32,7 +32,7 @@
   }
 }
 /* Sk3tch's Win95 palettes (sk3tch paint.css). Classic (win95) is the base;
-   [data-p95-theme] on <html> swaps to gray (Standard). */
+   [data-p95-theme] on <html> swaps to gray (Monochrome). */
 :root {
   /* fallback for the useVHOverride hook */
   --vh: 1vh; 
@@ -119,8 +119,8 @@
   --p95-paper: #f7f7f7;
 }
 
-/* One-bit: every chrome pixel is ink or paper. 1-Bit is black ink on white
-   paper, 1-Bit Dark the inverse. The checker is ink on transparent, so it
+/* One-bit: every chrome pixel is ink or paper. 1-Bit W is black ink on white
+   paper, 1-Bit B the inverse. The checker is ink on transparent, so it
    lays a 50% pattern over paper and works as a mask too. */
 :root[data-p95-theme='bw'] {
   --p95-1bit-ink: #000000;
@@ -255,7 +255,7 @@ html, body {
 }
 /* ---------- Scrollbars: Win95's on the palette tokens ---------- */
 
-/* Arrow glyphs (Sk3tch's up/down/left/right), black, white in 1-Bit Dark. */
+/* Arrow glyphs (Sk3tch's up/down/left/right), black, white in 1-Bit B. */
 :root {
   --p95-arrow-up: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23000' shape-rendering='crispEdges'><rect x='7' y='6' width='1' height='1'/><rect x='6' y='7' width='3' height='1'/><rect x='5' y='8' width='5' height='1'/><rect x='4' y='9' width='7' height='1'/></svg>");
   --p95-arrow-down: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23000' shape-rendering='crispEdges'><rect x='4' y='6' width='7' height='1'/><rect x='5' y='7' width='5' height='1'/><rect x='6' y='8' width='3' height='1'/><rect x='7' y='9' width='1' height='1'/></svg>");
