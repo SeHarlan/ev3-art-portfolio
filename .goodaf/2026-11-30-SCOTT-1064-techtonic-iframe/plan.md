@@ -65,6 +65,7 @@ Red run: skeleton Techtonic commit 3c49c7e5 (`pushSeed` inverted push/replace an
 - 2026-11-30 plan written
 - 2026-11-30 plan check: 1 must-fix fixed, 2 notes adopted, 0 dismissed
 - 2026-11-30 step 1: Techtonic worktree on goodaf/SCOTT-1064-allow-ev3-framing (from main 366cc428), bun install --frozen-lockfile, .env linked; no checks
+- 2026-11-30 step 2: Techtonic commit 9b68bacb: vercel.json CSP frame-ancestors, no X-Frame-Options; framed pushSeed replaces; `bun test ./src ./packages ./scripts` 1063 pass 0 fail, `bun run build` and `bun run lint` exit 0; checks 2, 3 pass
 
 ## Decisions
 
