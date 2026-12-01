@@ -1,4 +1,4 @@
-import { ZeumsItem, ZeumsWindow } from "@/data/zeums"
+import { isGallery as isGalleryData, ZeumsItem, ZeumsWindow } from "@/data/zeums"
 import clsx from "clsx"
 import Image from "next/image"
 import { FC, Ref, useEffect, useRef, useState } from "react"
@@ -78,7 +78,7 @@ interface MediaWindowProps {
 /** One zeums entry: a selector of its items (galleries only), the open item, and About. */
 const MediaWindow: FC<MediaWindowProps> = ({ windowKey, data }) => {
   const { items } = data
-  const isGallery = items.length > 1
+  const isGallery = isGalleryData(data)
 
   const { initialPiece, request } = usePieceRequest(windowKey)
 

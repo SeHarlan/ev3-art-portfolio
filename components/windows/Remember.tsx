@@ -19,7 +19,7 @@ const RememberWindow: FC = () => {
   const [view, setView] = useState<View>(initialPiece ? "work" : "selector")
   const [activeId, setActiveId] = useState(initialPiece)
   // undefined until a piece or seed is opened; "" is the engine's random seed.
-  const [seed, setSeed] = useState(initialPiece && seedOf(initialPiece))
+  const [seed, setSeed] = useState(() => initialPiece && seedOf(initialPiece))
   const [seedOpen, setSeedOpen] = useState(false)
   const [refreshCount, setRefreshCount] = useState(0)
 

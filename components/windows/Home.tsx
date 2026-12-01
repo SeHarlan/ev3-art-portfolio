@@ -33,7 +33,7 @@ const contentList: Line[] = [
   ] },
   { type: "p", segments: [
     text("To explore my full portfolio double click on any of the folders, or "),
-    { type: "window", text: "click here", windowKey: () => randomArtPick() },
+    { type: "window", text: "click here", windowKey: randomArtPick },
     text(" for a random piece."),
   ] },
   { type: "p", segments: [

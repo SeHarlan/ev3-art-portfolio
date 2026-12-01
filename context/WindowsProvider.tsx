@@ -1,15 +1,14 @@
 import { useRouter } from "next/router";
-import { createContext, Dispatch, ReactNode, SetStateAction, useContext, useEffect, useRef, useState } from "react";
+import { createContext, Dispatch, ReactNode, SetStateAction, useContext, useEffect, useState } from "react";
 import { WINDOWS } from "../data/windows";
 import { DEFAULT_GROUP_BY, GroupBy, groupsFor, isGroupBy } from "../data/groups";
 
 export { WINDOWS, ICONS } from "../data/windows";
 
-/** A random open's piece for its window (SCOTT-1057); `nonce` is new on each request. */
-export interface PieceRequest {
+/** A random open's piece for its window (SCOTT-1057); each open makes a new object, so identity tells requests apart. */
+interface PieceRequest {
   windowKey: string;
   pieceId: string;
-  nonce: number;
 }
 
 interface InitContext {
@@ -63,7 +62,7 @@ export const usePieceRequest = (windowKey: string) => {
   const [initial] = useState(mine)
   return {
     initialPiece: initial?.pieceId,
-    request: mine && mine.nonce !== initial?.nonce ? mine : undefined,
+    request: mine !== initial ? mine : undefined,
   }
 }
 
@@ -111,10 +110,9 @@ export default function WindowsProvider({ children }: { children: ReactNode }) {
   }, [openWindow])
 
   const [pieceRequest, setPieceRequest] = useState<PieceRequest>()
-  const nonceRef = useRef(0)
 
   const handleOpen = (windowKey: string, pieceId?: string) => {
-    setPieceRequest(pieceId ? { windowKey, pieceId, nonce: ++nonceRef.current } : undefined)
+    setPieceRequest(pieceId ? { windowKey, pieceId } : undefined)
     const newOrder = [...orderList]
     const orderIndex = orderList.findIndex(item => item === windowKey);
 

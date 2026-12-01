@@ -207,3 +207,6 @@ export const ZEUMS = {
 } satisfies Record<string, ZeumsWindow>;
 
 export type ZeumsKey = keyof typeof ZEUMS;
+
+/** A gallery opens on its selector of items; a single work opens on the work. */
+export const isGallery = (data: ZeumsWindow) => data.items.length > 1;

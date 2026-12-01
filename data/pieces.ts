@@ -1,9 +1,8 @@
-// The pieces of each multi-piece window, for the random pick (SCOTT-1057). R3MIX's and 3xGP's lists
+// The pieces of each multi-piece window, for the random pick (SCOTT-1057). The component windows' lists
 // live here rather than in their components, which pull in p5 through next/dynamic.
 import type { Work } from "../components/WorkSelector";
-import { works as OBH_WORKS } from "../components/windows/obh";
 import { WINDOWS } from "./windows";
-import { ZEUMS, ZeumsKey } from "./zeums";
+import { isGallery, ZEUMS, ZeumsKey } from "./zeums";
 
 export const R3MIX_WORKS: Work[] = [
   { id: "dithered_sky", title: "dithered sky 11", thumb: "/images/thumbs/rmx-dithered-sky.jpg" },
@@ -21,6 +20,15 @@ export const GP_WORKS: Work[] = [
   { id: "3", title: "icarus never did fall", thumb: "/images/thumbs/3xgp-3.jpg" },
 ]
 
+// Each piece is the baked page its ETH token's animation_url points to, vendored in public/obh/.
+export const OBH_WORKS: Work[] = [
+  { id: "a", title: "A: there must be something", thumb: "/images/thumbs/obh-a.jpg" },
+  { id: "b", title: "B: there is nothing else", thumb: "/images/thumbs/obh-b.jpg" },
+  { id: "c", title: "C: was it all a dream", thumb: "/images/thumbs/obh-c.jpg" },
+  { id: "d", title: "D: the abyss gazes back", thumb: "/images/thumbs/obh-d.jpg" },
+  { id: "e", title: "E: something was found", thumb: "/images/thumbs/obh-e.jpg" },
+]
+
 const ids = (works: { id: string }[]) => works.map(work => work.id)
 
 /** Piece ids by window name, for each window with more than one piece. */
@@ -30,6 +38,6 @@ export const PIECES: Record<string, string[]> = {
   [WINDOWS.OBH]: ids(OBH_WORKS),
   // The zeums galleries, remember.exe among them.
   ...Object.fromEntries((Object.keys(ZEUMS) as ZeumsKey[])
-    .filter(key => ZEUMS[key].items.length > 1)
+    .filter(key => isGallery(ZEUMS[key]))
     .map(key => [WINDOWS[key], ids(ZEUMS[key].items)])),
 }

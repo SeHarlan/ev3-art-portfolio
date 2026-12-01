@@ -369,7 +369,7 @@ test("SCOTT-1057: a window opened with a piece shows that piece, never its selec
       minimizedState: [{}, () => null] as [Record<string, boolean>, () => null],
       openState: [{ [name]: true }, () => null] as [Record<string, boolean>, () => null],
       handleOpen: () => null,
-      pieceRequest: { windowKey: name, pieceId: id, nonce: 1 },
+      pieceRequest: { windowKey: name, pieceId: id },
       activeWindow: name,
       groupBy: DEFAULT_GROUP_BY,
       setGroupBy: () => null,
