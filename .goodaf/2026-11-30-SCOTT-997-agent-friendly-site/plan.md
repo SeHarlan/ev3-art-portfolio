@@ -107,6 +107,7 @@ Run against a production build: `yarn build && yarn start -p <port>` in the work
 - 2026-12-01 slice 3 checks on the production build (`yarn build && yarn start -p 3100`): check 2: every marker for all 19 slugs except the literal `<title>` (as in slice 2), the six `grep -F`s match, `/work/nope` 404; check 4: `19`, `1`, `1`; `og:image` on `/work/{duet,some-days,sk3tch}` is the new still, each served 200
 - 2026-12-01 slice 3 done (full check: `yarn test` exit 0, `yarn build` exit 0)
 - 2026-12-01 step 12: `lib/markdown.ts` (`linesMarkdown` over `Line`s, `workMarkdown`, `homeMarkdown`, `llmsTxt`, `llmsFullTxt`); `SITE_DESCRIPTION` moved to `data/works.ts`, social URLs to `data/windows.ts`; new `components/agentOutputs.test.tsx` (5 tests); checks 3 and 5 content part pass (`yarn test` exit 0)
+- 2026-12-01 step 13: `lib/agentFiles.ts` (`robotsTxt`, `sitemapXml`, `agentFile` dispatching a path to its body, content type and Markdown canonical) and `pages/api/agent/[...path].ts` serving it (404 for an unknown path; Markdown with `Vary: Accept` and `Link: <html>; rel="canonical"`); `agentOutputs.test` +3 tests (robots exact, sitemap locs/images/videos/escaping, path dispatch); checks 3 and 5 content part pass (`yarn test` exit 0, `tsc --noEmit` exit 0); serving is checked after step 14's rewrites
 
 ## Decisions
 
@@ -160,5 +161,7 @@ Run against a production build: `yarn build && yarn start -p <port>` in the work
 - Normal: a work's Markdown order: H1 title, facts line (as the HTML details block), description as a blockquote summary, still image, `## About`, then `## Pieces` (series: each piece with its kind and image, linked where it has a file), `## Media` (non-series files), `## Links`, `Canonical URL:` line. Text isn't Markdown-escaped: agents read it raw. Reverse: edit `workMarkdown`.
 - Normal: `SITE_DESCRIPTION` moved from `WorkHead.tsx` to `data/works.ts`, and `INSTAGRAM_URL`/`TWITTER_URL` from `Links.tsx` to `data/windows.ts` (re-exported by `Links`), so `lib/` reads them without importing React components. Reverse: move them back.
 - Normal: home Markdown's works list is headed "All works", as the HTML nav, each entry linking the page and its Markdown with year, experience and description. Reverse: edit `homeMarkdown`.
+- Normal: robots.txt and sitemap.xml live in `lib/agentFiles.ts` beside an `agentFile(path)` dispatcher, and one catch-all API route serves every agent file, so the route is a thin wrapper and the dispatch is unit-tested without Next. Reverse: one API route per file.
+- Normal: the sitemap's images per work are its still plus every image file it shows (gallery images); series pieces' thumbnails stay out (they're selector icons). Video entries take the video's own title and thumbnail and the work's description. Reverse: edit `workUrl` in `lib/agentFiles.ts`.
 
 ## Parked asks

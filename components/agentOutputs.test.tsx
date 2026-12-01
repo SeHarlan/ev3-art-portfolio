@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lineText } from "../data/lines";
 import { absoluteUrl, workBySlug, WORKS } from "../data/works";
+import { agentFile, robotsTxt, sitemapXml } from "../lib/agentFiles";
 import { homeMarkdown, llmsFullTxt, llmsTxt, workMarkdown } from "../lib/markdown";
 
 const h1s = (markdown: string) => markdown.split("\n").filter(line => line.startsWith("# "));
@@ -83,4 +84,45 @@ test("SCOTT-997: llms-full.txt is the home Markdown then every work's, one H1 ea
   assert.equal(h1s(full).length, 20);
   assert.ok(full.startsWith(homeMarkdown()));
   for (const work of WORKS) assert.ok(full.includes(workMarkdown(work)), work.slug);
+});
+
+test("SCOTT-997: robots.txt blocks training crawlers, allows the rest, and names the sitemap", () => {
+  assert.equal(robotsTxt(), [
+    "User-agent: GPTBot", "Disallow: /", "",
+    "User-agent: ClaudeBot", "Disallow: /", "",
+    "User-agent: CCBot", "Disallow: /", "",
+    "User-agent: Google-Extended", "Disallow: /", "",
+    "User-agent: Applebot-Extended", "Disallow: /", "",
+    "User-agent: *", "Allow: /", "Content-Signal: search=yes, ai-input=yes, ai-train=no", "",
+    "Sitemap: https://www.ev3.art/sitemap.xml", "",
+  ].join("\n"));
+});
+
+test("SCOTT-997: sitemap.xml lists home and every work, with each work's still, image files and videos", () => {
+  const xml = sitemapXml();
+  const locs = Array.from(xml.matchAll(/<loc>([^<]*)<\/loc>/g), m => m[1]);
+  assert.deepEqual(locs, ["https://www.ev3.art/", ...WORKS.map(w => `https://www.ev3.art/work/${w.slug}`)]);
+  for (const work of WORKS) assert.ok(xml.includes(`<image:loc>${absoluteUrl(work.still)}</image:loc>`), work.slug);
+  const videos = WORKS.flatMap(w => w.items.filter(i => i.kind === "video" && i.url));
+  assert.ok(videos.length > 0);
+  assert.equal(xml.match(/<video:video>/g)?.length, videos.length);
+  for (const field of ["thumbnail_loc", "title", "description", "content_loc"]) {
+    assert.equal(xml.match(new RegExp(`<video:${field}>`, "g"))?.length, videos.length, field);
+  }
+  const terra = workBySlug("t3rra")!.items.find(i => i.kind === "image")!;
+  assert.ok(xml.includes(`<image:loc>${terra.url}</image:loc>`));
+  // Text is escaped: no bare ampersand anywhere.
+  assert.ok(!/&(?!amp;|lt;|gt;|quot;|apos;)/.test(xml));
+});
+
+test("SCOTT-997: agentFile serves each path with its content type, Markdown with its HTML page, and nothing for an unknown one", () => {
+  assert.equal(agentFile("robots.txt")?.contentType, "text/plain; charset=utf-8");
+  assert.equal(agentFile("sitemap.xml")?.contentType, "application/xml; charset=utf-8");
+  assert.equal(agentFile("llms.txt")?.body, llmsTxt());
+  assert.equal(agentFile("llms-full.txt")?.contentType, "text/plain; charset=utf-8");
+  assert.deepEqual(agentFile("index.md"), { contentType: "text/markdown; charset=utf-8", body: homeMarkdown(), canonical: "https://www.ev3.art/" });
+  assert.deepEqual(agentFile("work/duet.md"), {
+    contentType: "text/markdown; charset=utf-8", body: workMarkdown(workBySlug("duet")!), canonical: "https://www.ev3.art/work/duet",
+  });
+  for (const path of ["work/nope.md", "work/duet", "hello", "", "work/duet.md/x"]) assert.equal(agentFile(path), undefined, path);
 });
