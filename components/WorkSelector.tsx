@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { FC, KeyboardEvent, useId, useRef, useState } from "react";
+import { FC, KeyboardEvent, MouseEvent, RefObject, useId, useRef, useState } from "react";
 import Button from "./Button";
 
 export interface Work {
@@ -15,12 +15,40 @@ interface WorkSelectorProps {
   /** The open work, which starts selected; else the first work. */
   selectedId?: string;
   onOpen: (id: string) => void;
+  /** Each work's page: given, the works are a list of links (folders, Find) instead of a listbox
+   *  (a work's pieces), so agents find them; a click still selects, double-click and Enter open. */
+  hrefFor?: (id: string) => string | undefined;
 }
 
+const GRID = "ev3-icon-grid outline-none flex flex-wrap content-start gap-y-3 p-2";
+const ITEM = "flex flex-col items-center gap-1";
+
+/** A work's thumb and label, in the Large Icons layout. */
+const Item: FC<{ work: Work; isSelected: boolean }> = ({ work, isSelected }) => (
+  <>
+    {/* Thumbs keep their work's aspect ratio, centered in the 96px
+        icon area; the dither covers the image only. */}
+    <div className="w-24 h-24 flex-none flex items-center justify-center">
+      <div className="relative">
+        <img src={work.thumb} alt="" draggable={false} className="block max-w-[96px] max-h-[96px]" />
+        {isSelected && <div className="ev3-icon-dither absolute inset-0" />}
+      </div>
+    </div>
+    <span
+      className={clsx(
+        "ev3-icon-label max-w-full px-0.5 py-px text-center break-words",
+        isSelected && "bg-windowsSelect text-windowsSelectText"
+      )}
+    >
+      {work.title}
+    </span>
+  </>
+);
+
 /** Explorer's "Large Icons" view of a collection, with an Open button. Fills its positioned parent. */
-const WorkSelector: FC<WorkSelectorProps> = ({ works, selectedId, onOpen }) => {
+const WorkSelector: FC<WorkSelectorProps> = ({ works, selectedId, onOpen, hrefFor }) => {
   const [selected, setSelected] = useState(selectedId ?? works[0]?.id);
-  const gridRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLElement>(null);
   const labelId = useId();
   const selectedTitle = works.find((w) => w.id === selected)?.title ?? "";
 
@@ -36,10 +64,13 @@ const WorkSelector: FC<WorkSelectorProps> = ({ works, selectedId, onOpen }) => {
     const work = works[index];
     if (!work) return;
     setSelected(work.id);
-    gridRef.current?.children[index]?.scrollIntoView({ block: "nearest" });
+    const item = gridRef.current?.children[index];
+    item?.scrollIntoView({ block: "nearest" });
+    // A list of links moves focus with the selection, as Tab does.
+    item?.querySelector("a")?.focus({ preventScroll: true });
   };
 
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     const i = works.findIndex((w) => w.id === selected);
     const moves: Record<string, () => number> = {
       ArrowLeft: () => i - 1,
@@ -66,47 +97,61 @@ const WorkSelector: FC<WorkSelectorProps> = ({ works, selectedId, onOpen }) => {
     <div className="p95-chrome absolute inset-0 flex flex-col bg-windowsGray">
       <div className="classic-inset p95-field flex-initial min-h-0 flex">
         <div className="flex-1 min-w-0 overflow-auto">
-          <div
-            ref={gridRef}
-            role="listbox"
-            aria-label="Works"
-            aria-activedescendant={selected ? `work-${selected}` : undefined}
-            tabIndex={0}
-            onKeyDown={onKeyDown}
-            className="ev3-icon-grid outline-none flex flex-wrap content-start gap-y-3 p-2"
-          >
-            {works.map((work) => {
-              const isSelected = work.id === selected;
-              return (
-                <div
-                  key={work.id}
-                  id={`work-${work.id}`}
-                  role="option"
-                  aria-selected={isSelected}
-                  onClick={() => setSelected(work.id)}
-                  onDoubleClick={() => onOpen(work.id)}
-                  className="ev3-icon w-[112px] flex flex-col items-center gap-1"
-                >
-                  {/* Thumbs keep their work's aspect ratio, centered in the 96px
-                      icon area; the dither covers the image only. */}
-                  <div className="w-24 h-24 flex-none flex items-center justify-center">
-                    <div className="relative">
-                      <img src={work.thumb} alt="" draggable={false} className="block max-w-[96px] max-h-[96px]" />
-                      {isSelected && <div className="ev3-icon-dither absolute inset-0" />}
-                    </div>
-                  </div>
-                  <span
-                    className={clsx(
-                      "ev3-icon-label max-w-full px-0.5 py-px text-center break-words",
-                      isSelected && "bg-windowsSelect text-windowsSelectText"
-                    )}
+          {hrefFor ? (
+            <ul ref={gridRef as RefObject<HTMLUListElement>} aria-label="Works" onKeyDown={onKeyDown} className={GRID}>
+              {works.map((work) => {
+                const isSelected = work.id === selected;
+                // A plain click selects, as before; a modified click opens the page in a new tab or window.
+                const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  setSelected(work.id);
+                  e.currentTarget.focus();
+                };
+                return (
+                  <li key={work.id} id={`work-${work.id}`} data-selected={isSelected || undefined} className="ev3-icon w-[112px]">
+                    <a
+                      href={hrefFor(work.id)}
+                      draggable={false}
+                      onClick={onClick}
+                      onDoubleClick={() => onOpen(work.id)}
+                      onFocus={() => setSelected(work.id)}
+                      className={clsx(ITEM, "custom-cursor outline-none [-webkit-tap-highlight-color:transparent]")}
+                    >
+                      <Item work={work} isSelected={isSelected} />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div
+              ref={gridRef as RefObject<HTMLDivElement>}
+              role="listbox"
+              aria-label="Works"
+              aria-activedescendant={selected ? `work-${selected}` : undefined}
+              tabIndex={0}
+              onKeyDown={onKeyDown}
+              className={GRID}
+            >
+              {works.map((work) => {
+                const isSelected = work.id === selected;
+                return (
+                  <div
+                    key={work.id}
+                    id={`work-${work.id}`}
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => setSelected(work.id)}
+                    onDoubleClick={() => onOpen(work.id)}
+                    className={clsx("ev3-icon w-[112px]", ITEM)}
                   >
-                    {work.title}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+                    <Item work={work} isSelected={isSelected} />
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 

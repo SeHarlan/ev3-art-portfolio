@@ -86,6 +86,8 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
   const menuRef = useRef<HTMLDivElement | null>(null)
 
   const invertIcon = [WINDOWS.MAURER].includes(windowKey)
+  // The title bar's text, which also names the window's controls ("Close DUET").
+  const name = title ?? windowKey
 
   
   const offsetHeight = menuRef.current && dragRef.current && resizeRef.current
@@ -185,26 +187,26 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
       >
         <div className="flex items-center gap-[5px] min-w-0">
           <Image src={iconFor(windowKey)} width={16} height={16} alt="" className="w-4 h-4 object-contain flex-none" style={{filter: invertIcon ? "invert(1)" : ""}} />
-          <p id={titleId(windowKey)} className="translate-y-px whitespace-nowrap min-w-0 overflow-x-clip">{title ?? windowKey}</p>
+          <p id={titleId(windowKey)} className="translate-y-px whitespace-nowrap min-w-0 overflow-x-clip">{name}</p>
         </div>
         <div className="flex items-center">
           <Button className="w-[18px] h-4 flex justify-center items-center"
             onClick={handleMinimize}
-            aria-label="Minimize"
+            aria-label={`Minimize ${name}`}
           >
             <PixelGlyph name="minimize" />
           </Button>
           <Button className="w-[18px] h-4 flex justify-center items-center"
             onClick={handleMaximize}
             disabled={isMdScreen}
-            aria-label="Maximize"
+            aria-label={`Maximize ${name}`}
           >
             <PixelGlyph name="maximize" />
           </Button>
           
           <Button className="w-[18px] h-4 flex justify-center items-center ml-0.5"
             onClick={handleClose}
-            aria-label="Close"
+            aria-label={`Close ${name}`}
           >
             <PixelGlyph name="close" />
           </Button>
@@ -215,7 +217,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
         {menu
           ? menu.map(item => {
             return (
-              <button key={item.label} className="ev3-menu-item text-windowsText relative flex items-center h-[18px] px-1.5" onClick={item.function}>
+              <button key={item.label} aria-label={item.label} className="ev3-menu-item text-windowsText relative flex items-center h-[18px] px-1.5" onClick={item.function}>
                 <span className="underline">{item.label[0]}</span>
                 {item.label.slice(1)}
                 {menuComponents && item.component}

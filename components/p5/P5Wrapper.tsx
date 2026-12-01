@@ -25,6 +25,13 @@ const P5Wrapper: FC<P5WrapperProps> = ({
 
   const [initialized, setInitialized] = useState(false)
 
+  // The canvas is an image named by its window's title (the work), so agents know what it shows.
+  useEffect(() => {
+    const container = containerRef.current
+    const title = container?.closest('[role="dialog"]')?.getAttribute('aria-labelledby')
+    if (container && title) container.setAttribute('aria-labelledby', title)
+  }, [])
+
   useEffect(() => {
     let cleanUp: any;
     let observer: ResizeObserver;
@@ -142,6 +149,7 @@ const P5Wrapper: FC<P5WrapperProps> = ({
   }, [sketch, seed, initialized]);
 
   return <div ref={containerRef}
+    role="img"
     className={className}
   />;
 };

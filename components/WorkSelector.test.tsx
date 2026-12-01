@@ -19,6 +19,17 @@ test("B2: the Open bar sits under the grid, with a File name field showing the s
   assert.ok(open > field, "the Open button beside the field");
 });
 
+test("SCOTT-997: given each work's page, the works are a list of links, each with its thumb and title; without, a listbox of options", () => {
+  const links = renderToStaticMarkup(<WorkSelector works={works} onOpen={() => {}} hrefFor={(id) => `/work/${id}`} />);
+  assert.match(links, /<ul aria-label="Works"/);
+  assert.ok(!/role="(listbox|option)"/.test(links), "no listbox or options");
+  assert.deepEqual(Array.from(links.matchAll(/<a href="([^"]*)"/g), (m) => m[1]), ["/work/a", "/work/b"]);
+  assert.match(links, /<a href="\/work\/a"[^>]*>.*?<img [^>]*src="\/a\.jpg".*?>dithered sky 11<\/span><\/a>/);
+  const listbox = renderToStaticMarkup(<WorkSelector works={works} onOpen={() => {}} />);
+  assert.equal(listbox.match(/role="option"/g)?.length, 2);
+  assert.ok(!listbox.includes("<a "), "no links");
+});
+
 test("B10 (SCOTT-989): a thumb shows at its own shape, centered in the 96×96 icon box, not stretched square", () => {
   const html = renderToStaticMarkup(<WorkSelector works={works} onOpen={() => {}} />);
   const img = html.match(/<img [^>]*>/)![0];

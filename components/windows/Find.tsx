@@ -1,5 +1,6 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import { ART_KEYS, matchesSearch, selectorWorks, windowFromId } from "@/data/groups"
+import { workPathOf } from "@/data/works"
 import useRandomPick from "@/hooks/useRandomPick"
 import Window from "../Window"
 import WorkSelector from "../WorkSelector"
@@ -49,7 +50,7 @@ const FindWindow: FC = () => {
         </div>
         {/* Keyed by the query, so the selection resets as the list changes. */}
         <div className="relative flex-1 min-h-0">
-          <WorkSelector key={query} works={works} onOpen={id => handleOpen(windowFromId(id))} />
+          <WorkSelector key={query} works={works} onOpen={id => handleOpen(windowFromId(id))} hrefFor={id => workPathOf(windowFromId(id))} />
         </div>
       </div>
     </Window>

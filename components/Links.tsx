@@ -15,7 +15,7 @@ const Links: FC<{className?: string, tabIndex?: number}> = ({className, tabIndex
       <Link href={INSTAGRAM_URL} target="_blank" aria-label="Instagram" title="Instagram" tabIndex={tabIndex}>
         <InstagramIcon colorClass="stroke-current fill-none stroke-[1.5]" />
       </Link>
-      <Link href={TWITTER_URL} target="_blank" tabIndex={tabIndex}>
+      <Link href={TWITTER_URL} target="_blank" aria-label="X (Twitter)" tabIndex={tabIndex}>
         <TwitterIcon sizeClass="h-[13px] w-[13px]" colorClass="fill-current" />
       </Link>
       {/* <Link href="https://collector.sh/EV3" target="_blank">

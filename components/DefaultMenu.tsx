@@ -34,7 +34,7 @@ const LinkItem: FC<{ href: string, children: ReactNode }> = ({ href, children })
 /** A menu bar title with its dropdown below it. */
 const Title: FC<{ label: string, children: ReactNode }> = ({ label, children }) => (
   <Menu as="div" className="relative">
-    <Menu.Button className="ev3-menu-item text-windowsText flex items-center h-[18px] px-1.5">
+    <Menu.Button className="ev3-menu-item text-windowsText flex items-center h-[18px] px-1.5" aria-label={label}>
       <span className="underline">{label[0]}</span>
       {label.slice(1)}
     </Menu.Button>

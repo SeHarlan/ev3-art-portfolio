@@ -1,6 +1,7 @@
 import { useWindowsContext } from "@/context/WindowsProvider";
 import { Group, groupsFor, TOP_LEVEL } from "@/data/groups";
-import { FC, useLayoutEffect, useRef, useState } from "react";
+import { workPathOf } from "@/data/works";
+import { FC, RefObject, useLayoutEffect, useRef, useState } from "react";
 import { Menu } from '@headlessui/react'
 import Button from "./Button";
 import PixelGlyph from "./PixelGlyph";
@@ -19,7 +20,7 @@ const Label: FC<{ label: string }> = ({ label }) => (
 
 /** A group's works, beside its entry. Kept on screen: shifted up off the taskbar
  *  and left off the right edge, and capped at the height above the taskbar. */
-const Cascade: FC<{ group: Group }> = ({ group }) => {
+const Cascade: FC<{ group: Group, startRef: RefObject<HTMLButtonElement> }> = ({ group, startRef }) => {
   const { handleOpen } = useWindowsContext()
   const panelRef = useRef<HTMLDivElement>(null)
   const [fit, setFit] = useState<{ x: number, y: number, maxHeight?: number }>({ x: 0, y: 0 })
@@ -45,9 +46,29 @@ const Cascade: FC<{ group: Group }> = ({ group }) => {
     >
       {group.keys.map(key => (
         <Menu.Item key={key}>
-          <div className={clsx(ITEM, "break-words")} onClick={() => handleOpen(key)}>
-            <Label label={key} />
-          </div>
+          {({ close }) => (
+            // The menu item holds a link to the work's page, so agents find it. The item opens the work
+            // (headlessui clicks it on Enter). A plain click on the link does what the item's click does
+            // itself, since headlessui skips the item's handlers once the link has prevented its default;
+            // a modified click opens the page in a new tab instead.
+            <div className="ev3-menu-item select-none break-words" onClick={() => handleOpen(key)}>
+              <a
+                href={workPathOf(key)}
+                aria-label={key}
+                draggable={false}
+                className="block px-2 py-1 custom-cursor outline-none [-webkit-tap-highlight-color:transparent]"
+                onClick={e => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return e.stopPropagation()
+                  e.preventDefault()
+                  handleOpen(key)
+                  close()
+                  startRef.current?.focus()
+                }}
+              >
+                <Label label={key} />
+              </a>
+            </div>
+          )}
         </Menu.Item>
       ))}
     </div>
@@ -55,13 +76,13 @@ const Cascade: FC<{ group: Group }> = ({ group }) => {
 }
 
 // Rendered inside Menu.Items, which unmounts on close, so the open cascade resets with the menu.
-const StartMenuList: FC = () => {
+const StartMenuList: FC<{ startRef: RefObject<HTMLButtonElement> }> = ({ startRef }) => {
   const { handleOpen, groupBy } = useWindowsContext()
   const [openGroup, setOpenGroup] = useState<string | null>(null)
 
   const item = (windowKey: string) => (
     <Menu.Item key={windowKey}>
-      <div className={clsx(ITEM, "w-36")} onMouseEnter={() => setOpenGroup(null)} onClick={() => handleOpen(windowKey)}>
+      <div className={clsx(ITEM, "w-36")} aria-label={windowKey} onMouseEnter={() => setOpenGroup(null)} onClick={() => handleOpen(windowKey)}>
         <Label label={windowKey} />
       </div>
     </Menu.Item>
@@ -71,14 +92,16 @@ const StartMenuList: FC = () => {
     <div>
       {TOP_LEVEL.map(item)}
       <div className="classic-divider-h mx-0.5 my-1" />
-      {/* Group entries are plain elements, not Menu.Items: a Menu.Item click closes the whole menu. */}
+      {/* Group entries are buttons, not Menu.Items: a Menu.Item click closes the whole menu. */}
       {groupsFor(groupBy).map(group => {
         const open = openGroup === group.name
         const show = () => setOpenGroup(group.name)
         return (
           <div key={group.name} className="relative">
-            <div
-              className={clsx(ITEM, "w-36 flex items-center justify-between gap-2")}
+            <button
+              type="button"
+              className={clsx(ITEM, "w-36 flex items-center justify-between gap-2 custom-cursor [-webkit-tap-highlight-color:transparent]")}
+              aria-label={group.name}
               aria-haspopup="menu"
               aria-expanded={open}
               onMouseEnter={show}
@@ -86,8 +109,8 @@ const StartMenuList: FC = () => {
             >
               <Label label={group.name} />
               <PixelGlyph name="cascade" />
-            </div>
-            {open && <Cascade group={group} />}
+            </button>
+            {open && <Cascade group={group} startRef={startRef} />}
           </div>
         )
       })}
@@ -96,12 +119,14 @@ const StartMenuList: FC = () => {
 }
 
 const StartMenu: FC = () => {
+  const startRef = useRef<HTMLButtonElement>(null)
   return (
     <Menu>
       {({ open }) => (
         <>
           <Menu.Button
             as={Button}
+            ref={startRef}
             className={clsx("px-3 py-1 flex gap-2 items-center", {
               active: open,
             })}
@@ -116,7 +141,7 @@ const StartMenu: FC = () => {
                 EV3
               </p>
             </div>
-            <StartMenuList />
+            <StartMenuList startRef={startRef} />
           </Menu.Items>
         </>
       )}

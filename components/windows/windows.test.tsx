@@ -16,6 +16,7 @@ import usePieceFocus from "../../hooks/usePieceFocus";
 import DUETWindow from "./DUET";
 import { DEFAULT_GROUP_BY, groupsFor } from "../../data/groups";
 import { PIECES } from "../../data/pieces";
+import { workPathOf } from "../../data/works";
 import FindWindow from "./Find";
 import FolderWindow from "./Folder";
 import HomeWindow from "./Home";
@@ -39,7 +40,7 @@ const html = (el: ReactElement) =>
   renderToStaticMarkup(<ImageConfigContext.Provider value={imageConfig}>{el}</ImageConfigContext.Provider>);
 // A menu item renders its first letter underlined, then the rest of its label (then any dropdown).
 const menuLabels = (markup: string) =>
-  Array.from(markup.matchAll(/<button class="ev3-menu-item[^"]*"><span class="underline">(.)<\/span>([^<]*)/g), (m) => m[1] + m[2]);
+  Array.from(markup.matchAll(/<button [^>]*class="ev3-menu-item[^"]*"[^>]*><span class="underline">(.)<\/span>([^<]*)/g), (m) => m[1] + m[2]);
 
 const windows: Record<string, () => string> = {
   "Tune Out (gallery)": () => html(<MediaWindow windowKey="Tune Out" data={ZEUMS.TUNEOUT} />),
@@ -624,4 +625,17 @@ test("SCOTT-997: a work window is a dialog named by its title and described by i
   const find = html(<FindWindow />);
   assert.match(find, /^<div [^>]*role="dialog"/);
   assert.ok(!/^<div [^>]*aria-describedby/.test(find), find.slice(0, 300));
+});
+
+test("SCOTT-997: folder and Find entries are links to each work's page, and a window's controls are named for it", () => {
+  const group = groupsFor(DEFAULT_GROUP_BY)[0];
+  const hrefs = (markup: string) => Array.from(markup.matchAll(/<a href="([^"]*)"/g), (m) => m[1]);
+  const folder = html(<FolderWindow group={group} />);
+  assert.ok(!folder.includes('role="listbox"'), "a folder lists links, not options");
+  assert.deepEqual(hrefs(folder), group.keys.map((key) => workPathOf(key)));
+  const find = hrefs(html(<FindWindow />));
+  assert.equal(find.length, 19);
+  assert.ok(find.every((href) => /^\/work\/[a-z0-9-]+$/.test(href)), find.join(" "));
+  const duet = windows.DUET();
+  for (const control of ["Minimize", "Maximize", "Close"]) assert.match(duet, new RegExp(`aria-label="${control} DUET"`));
 });
