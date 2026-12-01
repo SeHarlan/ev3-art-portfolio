@@ -560,6 +560,42 @@ test("SCOTT-1065 F1: a piece of another ratio opened while maximized is fitted w
   }
 });
 
+test("SCOTT-997: a window opened in a work page's server HTML nests no button in a button, which the HTML parser would reshape and break hydration", () => {
+  // Whether any <button> opens before the one around it closes.
+  const nestedButton = (markup: string) => {
+    let depth = 0;
+    for (const tag of markup.match(/<\/?button\b/g) ?? []) {
+      if (tag === "</button") depth--;
+      else if (++depth > 1) return true;
+    }
+    return false;
+  };
+  const seedWindows: [string, ReactElement][] = [
+    [WINDOWS.DUET, <DUETWindow key="d" />],
+    [WINDOWS.NOISE, <NoiseWindow key="n" />],
+    [WINDOWS.MAURER, <MaurerWindow key="m" />],
+    [WINDOWS.ITB, <InTheBeginningWindow key="i" />],
+    [WINDOWS.TECHTONIC, <TechtonicWindow key="t" />],
+    [WINDOWS.REMEMBER, <RememberWindow key="r" />],
+  ];
+  for (const [windowKey, element] of seedWindows) {
+    const context = {
+      orderState: [[windowKey], () => null] as [string[], () => null],
+      minimizedState: [{}, () => null] as [Record<string, boolean>, () => null],
+      openState: [{ [windowKey]: true }, () => null] as [Record<string, boolean>, () => null],
+      handleOpen: () => null,
+      groupBy: DEFAULT_GROUP_BY,
+      setGroupBy: () => null,
+      ready: true,
+    };
+    const server = html(<WindowsContext.Provider value={{ ...context, serverWindow: windowKey }}>{element}</WindowsContext.Provider>);
+    assert.ok(!nestedButton(server), `${windowKey}: a button inside a button in server HTML`);
+    // Opened on the desktop, it keeps its Seed field from the first render, as before.
+    const client = html(<WindowsContext.Provider value={context}>{element}</WindowsContext.Provider>);
+    assert.ok(/placeholder="Seed"/.test(client), `${windowKey}: no Seed field`);
+  }
+});
+
 test("SCOTT-997: a work window is a dialog named by its title and described by its About, kept screen-reader-only while closed, and its hidden details", () => {
   const markup = windows.R3MIX();
   const root = markup.match(/^<div [^>]*>/)![0];

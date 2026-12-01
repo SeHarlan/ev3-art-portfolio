@@ -75,6 +75,11 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
   useEffect(() => {
     if (fitting && width && (!isMdScreen || isMax)) setFitting(false)
   }, [fitting, width, isMdScreen, isMax])
+
+  // A menu item's dropdown (Seed) sits inside its button, which HTML can't parse from server markup
+  // (a button in a button), so a server-opened window adds them once hydrated; they start closed.
+  const [menuComponents, setMenuComponents] = useState(serverWindow !== windowKey)
+  useEffect(() => setMenuComponents(true), [])
   
   const [isHidden, setIsHidden] = useState(false)
 
@@ -213,7 +218,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
               <button key={item.label} className="ev3-menu-item text-windowsText relative flex items-center h-[18px] px-1.5" onClick={item.function}>
                 <span className="underline">{item.label[0]}</span>
                 {item.label.slice(1)}
-                {item.component}
+                {menuComponents && item.component}
               </button>
             )
           })
