@@ -43,11 +43,12 @@ Random gets a piece-level picker and the open call learns to carry a piece. `ran
 - 2026-11-30 step 1: `data/pieces.ts` (R3MIX, 3xGP lists moved; PIECES for the eight windows), `randomArtPick` replaces `randomArtKey`; Home and Find open `pick.windowKey` until step 3; checks 1 pass
 - 2026-11-30 step 2: `handleOpen(windowKey, pieceId?)`, `pieceRequest` in context (cleared by a plain open; nonce from a ref so it never repeats), `usePieceRequest` hook; checks — (yarn test, tsc pass)
 - 2026-11-30 step 3: R3MIX, STEV3, OnBeingHuman, Remember, MediaWindow seed initial state from the request and open a newer one; Home and Find pass the pick's piece; new SSR test for all eight windows; checks 2, 3, 4, 5 pass (browser on :3157: Welcome link 40 clicks and Find Randomize 50 clicks, no selector on top, no back-to-back repeat from Find; forced R3MIX picks came to front on "The Monitor" from another piece and "Seeing Beyond this Moment" from its selector; Find-list and 2024-folder opens show the selector)
+- 2026-11-30 simplify: 6 edits (request told apart by object identity, nonce dropped; `PieceRequest` unexported; OBH list moved to `data/pieces.ts`, re-exported from obh.tsx; shared `isGallery` in `data/zeums.ts`; Home passes `randomArtPick` directly; Remember's initial seed lazy). Skipped: hook running openWork itself (initial state is what keeps the selector from ever rendering, and the SSR check relies on it); test-only reuse nits. All checks pass (yarn test, tsc, browser checks 3–5 re-run on :3157)
 
 ## Decisions
 
 - Normal: piece lists for R3MIX and 3xGP: moved to `data/pieces.ts` rather than imported from their components, since those import p5 via `next/dynamic` and the picker runs in node tests. Reverse: move the arrays back and keep a duplicated id list.
-- Normal: how a window learns its piece: a request `{ windowKey, pieceId, nonce }` in WindowsContext, cleared by a plain `handleOpen`, read once on mount for initial state and on each new nonce while open. Reverse: drop the request and the optional argument.
+- Normal (simplify: nonce dropped, each request is a new object and identity tells them apart): how a window learns its piece: a request `{ windowKey, pieceId, nonce }` in WindowsContext, cleared by a plain `handleOpen`, read once on mount for initial state and on each new nonce while open. Reverse: drop the request and the optional argument.
 - Normal: pick shape: `{ windowKey: string; pieceId?: string }`, `pieceId` only for multi-piece windows. Reverse: return the window key alone as before.
 - Normal: Home's "click here" excludes nothing (as today); Find excludes its last pick's window only (as today). Reverse: n/a, unchanged behavior.
 
