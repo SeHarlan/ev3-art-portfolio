@@ -48,6 +48,7 @@ Palettes are token sets on `:root[data-p95-theme=…]` in `styles/globals.css`. 
 ## Progress
 
 - 2026-11-30 plan written
+- 2026-11-30 step 1: `bw`/`bw-dark` keys and labels, ink/paper token blocks; checks 1 pass
 
 ## Decisions
 

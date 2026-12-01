@@ -1,13 +1,16 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
-// Sk3tch's palette keys: gray is Standard, win95 is Classic.
-export const THEMES = ["gray", "win95"] as const
+// Sk3tch's palette keys: gray is Standard, win95 is Classic, bw is 1-Bit and
+// bw-dark is 1-Bit Dark (both drawn by styles/globals.css, Sk3tch's chrome too).
+export const THEMES = ["gray", "win95", "bw", "bw-dark"] as const
 export type Theme = typeof THEMES[number]
 
 /** Each palette's label, for My Computer and the View menu. */
 export const PALETTES: { value: Theme, label: string }[] = [
   { value: "gray", label: "Standard" },
   { value: "win95", label: "Classic" },
+  { value: "bw", label: "1-Bit" },
+  { value: "bw-dark", label: "1-Bit Dark" },
 ]
 
 export const THEME_STORAGE_KEY = "ev3-p95-theme"

@@ -119,6 +119,52 @@
   --p95-paper: #f7f7f7;
 }
 
+/* One-bit: every chrome pixel is ink or paper. 1-Bit is black ink on white
+   paper, 1-Bit Dark the inverse. The checker is ink on transparent, so it
+   lays a 50% pattern over paper and works as a mask too. */
+:root[data-p95-theme='bw'] {
+  --p95-1bit-ink: #000000;
+  --p95-1bit-paper: #ffffff;
+  --p95-1bit-checker: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='2' height='2' fill='%23000' shape-rendering='crispEdges'><rect width='1' height='1'/><rect x='1' y='1' width='1' height='1'/></svg>");
+}
+:root[data-p95-theme='bw-dark'] {
+  --p95-1bit-ink: #ffffff;
+  --p95-1bit-paper: #000000;
+  --p95-1bit-checker: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='2' height='2' fill='%23fff' shape-rendering='crispEdges'><rect width='1' height='1'/><rect x='1' y='1' width='1' height='1'/></svg>");
+  /* The black EV3 logos on button faces, kept visible on black. */
+  --p95-bitmap-filter: invert(1);
+}
+:root:is([data-p95-theme='bw'], [data-p95-theme='bw-dark']) {
+  --p95-face: var(--p95-1bit-paper);
+  --p95-light: var(--p95-1bit-paper);
+  --p95-hilight: var(--p95-1bit-paper);
+  --p95-shadow: var(--p95-1bit-ink);
+  --p95-dark: var(--p95-1bit-ink);
+  --p95-text: var(--p95-1bit-ink);
+  /* Disabled text is drawn through the checker (below); this is its glyphs. */
+  --p95-text-disabled: var(--p95-1bit-ink);
+  --p95-title-bg: var(--p95-1bit-ink);
+  --p95-title-fg: var(--p95-1bit-paper);
+  --p95-select-bg: var(--p95-1bit-ink);
+  --p95-select-fg: var(--p95-1bit-paper);
+  --p95-workspace: var(--p95-1bit-ink);
+  --p95-desktop: var(--p95-1bit-ink);
+  --p95-paper: var(--p95-1bit-paper);
+  --p95-dither-ink: var(--p95-1bit-ink);
+  /* Glyph colors: darks to ink, lights to paper. */
+  --p95-icon-ink: var(--p95-1bit-ink);
+  --p95-icon-shadow: var(--p95-1bit-ink);
+  --p95-icon-silver: var(--p95-1bit-paper);
+  --p95-icon-light: var(--p95-1bit-paper);
+  --p95-icon-blue: var(--p95-1bit-ink);
+  --p95-icon-cyan: var(--p95-1bit-ink);
+  --p95-icon-aqua: var(--p95-1bit-paper);
+  --p95-icon-yellow: var(--p95-1bit-paper);
+  --p95-icon-olive: var(--p95-1bit-ink);
+  --p95-icon-red: var(--p95-1bit-ink);
+  --p95-icon-maroon: var(--p95-1bit-ink);
+}
+
 html, body {
   overflow: hidden;
 
