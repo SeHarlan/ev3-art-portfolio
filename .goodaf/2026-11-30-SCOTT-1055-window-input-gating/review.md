@@ -19,7 +19,7 @@ Run on a41ee82 before fixes, and again on final 1fb5f03; both passed.
 ## Asks
 
 - A1. [must-fix] While a work's Seed field is open (Maurer Expanse, it's just noise, DUET, ITB, remember.exe), a click on another window or its taskbar button gets undone, and the seed window stays on top. Until the user closes the Seed field with Escape, Use or Clear, they can't switch windows by clicking. From F4. Recommend: change — give SeedDropdown's focus effect a `[seedOpen]` dependency list, so it focuses the field once on opening instead of after every render (the round-2 fixer tried this in the browser and the other window then stayed active; it reverted that change, so it isn't committed).
-  Answer: —
+  Answer: 2026-11-30 "All as recommended" → change
 
 ## Tracked follow-ups
 
