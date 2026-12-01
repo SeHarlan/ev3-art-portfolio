@@ -1,5 +1,5 @@
-import clsx from "clsx"
 import { FC } from "react"
+import AboutPanel from "../AboutPanel"
 import { OBH_WORKS as works } from "../../data/pieces"
 import { WINDOWS } from "../../data/windows"
 import { aboutOf } from "../../data/works"
@@ -16,13 +16,12 @@ interface AboutProps {
 
 export const About: FC<AboutProps> = ({ visible, onBack }) => (
   // Fills the window's content box, inside its inset bevel, as the selector does.
-  <div
-    className={clsx(
-      "p-4 absolute top-0 left-0 h-full w-full overflow-auto bg-windowsPaper",
-      visible ? "block" : "hidden"
-    )}
+  <AboutPanel
+    windowKey={WINDOWS.OBH}
+    open={visible}
+    className="bg-windowsPaper"
+    about={<Lines lines={aboutOf(WINDOWS.OBH)} tabbable={visible} />}
   >
-    <Lines lines={aboutOf(WINDOWS.OBH)} />
     <br />
     <button
       className="classic-button px-2"
@@ -30,5 +29,5 @@ export const About: FC<AboutProps> = ({ visible, onBack }) => (
     >
       <span>Go back</span>
     </button>
-  </div>
+  </AboutPanel>
 )

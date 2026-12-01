@@ -37,7 +37,7 @@ test("B5: Purchase opens the Manifold collection page, the same for every piece"
 // would now draw a second bevel.
 test("B6, after SCOTT-994 B2: the About view sits inside the window's sunken bevel, drawing no second one", () => {
   const html = renderToStaticMarkup(<About visible onBack={() => {}} />);
-  const root = html.match(/^<div class="([^"]*)"/)![1].split(" ");
+  const root = html.match(/^<div [^>]*?class="([^"]*)"/)![1].split(" ");
   assert.ok(root.includes("absolute") && root.includes("h-full") && root.includes("w-full"), "the About root fills the content box");
   assert.ok(!root.includes("classic-inset"), "no second bevel on the About root");
 });
@@ -45,14 +45,14 @@ test("B6, after SCOTT-994 B2: the About view sits inside the window's sunken bev
 test("F3: the About view keeps its 16px padding", () => {
   // .classic-inset would set a 2px padding after @tailwind utilities, overriding p-4; the root has none.
   const html = renderToStaticMarkup(<About visible onBack={() => {}} />);
-  const root = html.match(/^<div class="([^"]*)"/)![1].split(" ");
+  const root = html.match(/^<div [^>]*?class="([^"]*)"/)![1].split(" ");
   assert.ok(root.includes("p-4") || root.includes("!p-4"), "the About root has 16px padding");
   assert.ok(!root.includes("classic-inset"), "nothing overrides that padding");
 });
 
 test("the About view uses the Welcome window's paper background, so it follows the palette", () => {
   const html = renderToStaticMarkup(<About visible onBack={() => {}} />);
-  const root = html.match(/^<div class="([^"]*)"/)![1].split(" ");
+  const root = html.match(/^<div [^>]*?class="([^"]*)"/)![1].split(" ");
   assert.ok(root.includes("bg-windowsPaper"), "the About root uses bg-windowsPaper");
   assert.ok(!root.some(c => c.startsWith("bg-amber")), "no hard-coded amber");
 });

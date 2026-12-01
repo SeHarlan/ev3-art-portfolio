@@ -1,4 +1,5 @@
 import { WINDOWS, usePieceRequest } from "@/context/WindowsProvider"
+import AboutPanel from "../AboutPanel"
 import usePieceFocus from "@/hooks/usePieceFocus"
 import { ZEUMS, rememberSrc } from "@/data/zeums"
 import { aboutOf } from "@/data/works"
@@ -72,12 +73,16 @@ const RememberWindow: FC = () => {
 
       {view === "selector" && <WorkSelector works={data.items} selectedId={activeId} onOpen={openWork} />}
 
-      <div className={clsx("p-4 absolute top-0 left-0 h-full w-full overflow-auto bg-windowsPaper", view === "about" ? "block" : "hidden")}>
-        <Lines lines={aboutOf(windowKey)} paragraphClassName="mb-4" />
+      <AboutPanel
+        windowKey={windowKey}
+        open={view === "about"}
+        className="bg-windowsPaper"
+        about={<Lines lines={aboutOf(windowKey)} paragraphClassName="mb-4" tabbable={view === "about"} />}
+      >
         <button className="classic-button px-2" onClick={() => setView(seed !== undefined ? "work" : "selector")}>
           <span>Go back</span>
         </button>
-      </div>
+      </AboutPanel>
     </Window>
   )
 }

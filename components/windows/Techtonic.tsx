@@ -1,4 +1,5 @@
 import { WINDOWS } from "@/context/WindowsProvider"
+import AboutPanel from "../AboutPanel"
 import { TECHTONIC_SITE } from "@/data/windows"
 import { aboutOf } from "@/data/works"
 import usePieceFocus from "@/hooks/usePieceFocus"
@@ -61,12 +62,16 @@ const TechtonicWindow: FC = () => {
         />
       </div>
 
-      <div className={clsx("p-4 absolute top-0 left-0 h-full w-full overflow-auto bg-windowsPaper", view === "about" ? "block" : "hidden")}>
-        <Lines lines={aboutOf(windowKey)} paragraphClassName="mb-4" />
+      <AboutPanel
+        windowKey={windowKey}
+        open={view === "about"}
+        className="bg-windowsPaper"
+        about={<Lines lines={aboutOf(windowKey)} paragraphClassName="mb-4" tabbable={view === "about"} />}
+      >
         <button className="classic-button px-2" onClick={() => setView("site")}>
           <span>Go back</span>
         </button>
-      </div>
+      </AboutPanel>
     </Window>
   )
 }

@@ -6,7 +6,7 @@ import { Line, Segment } from "../data/lines"
 import Links from "./Links"
 
 /** Opens a window, or a random pick, in place. */
-export const WindowLink: FC<{ windowKey: string | (() => ArtPick), label: string }> = ({ windowKey, label }) => {
+export const WindowLink: FC<{ windowKey: string | (() => ArtPick), label: string, tabIndex?: number }> = ({ windowKey, label, tabIndex }) => {
   const { handleOpen } = useWindowsContext()
 
   const open = () => {
@@ -14,7 +14,7 @@ export const WindowLink: FC<{ windowKey: string | (() => ArtPick), label: string
     handleOpen(pick.windowKey, pick.pieceId)
   }
   return (
-    <button onClick={open} className="underline">
+    <button onClick={open} className="underline" tabIndex={tabIndex}>
       {label}
     </button>
   )
@@ -32,11 +32,11 @@ export const lineEnds = (lines: Line[]): number[] => {
 
 export const totalLength = (lines: Line[]): number => lines.reduce((sum, line) => sum + lineLength(line), 0)
 
-const renderSegment = (segment: Segment, shown: number, key: number) => {
+const renderSegment = (segment: Segment, shown: number, key: number, tabIndex?: number) => {
   const visible = segment.text.slice(0, shown)
   switch (segment.type) {
-    case "window": return <WindowLink key={key} windowKey={segment.windowKey} label={visible} />
-    case "href": return <a key={key} href={segment.href} target="_blank" rel="noopener noreferrer" className="underline">{visible}</a>
+    case "window": return <WindowLink key={key} windowKey={segment.windowKey} label={visible} tabIndex={tabIndex} />
+    case "href": return <a key={key} href={segment.href} target="_blank" rel="noopener noreferrer" className="underline" tabIndex={tabIndex}>{visible}</a>
     default: return <Fragment key={key}>{visible}</Fragment>
   }
 }
@@ -49,10 +49,13 @@ interface LinesProps {
   listClassName?: string;
   /** Show only this many characters, as Welcome types them out. */
   typed?: number;
+  /** False for text that's only visually hidden: its links and buttons stay out of the Tab order. */
+  tabbable?: boolean;
 }
 
 /** Rich-text lines as markup, consecutive list items grouped into one list. */
-const Lines: FC<LinesProps> = ({ lines, paragraphClassName, listClassName, typed = Infinity }) => {
+const Lines: FC<LinesProps> = ({ lines, paragraphClassName, listClassName, typed = Infinity, tabbable = true }) => {
+  const tabIndex = tabbable ? undefined : -1
   const blocks: ReactNode[] = []
   let items: ReactNode[] = []
   const flushList = () => {
@@ -74,7 +77,7 @@ const Lines: FC<LinesProps> = ({ lines, paragraphClassName, listClassName, typed
     if (line.type === "links") {
       remaining -= 1
       flushList()
-      blocks.push(<div key={index}><Links className="flex gap-2" /></div>)
+      blocks.push(<div key={index}><Links className="flex gap-2" tabIndex={tabIndex} /></div>)
       return
     }
 
@@ -82,7 +85,7 @@ const Lines: FC<LinesProps> = ({ lines, paragraphClassName, listClassName, typed
     line.segments.forEach((segment, segmentIndex) => {
       if (remaining <= 0) return
       const shown = Math.min(remaining, segment.text.length)
-      segments.push(renderSegment(segment, shown, segmentIndex))
+      segments.push(renderSegment(segment, shown, segmentIndex, tabIndex))
       remaining -= shown
     })
 

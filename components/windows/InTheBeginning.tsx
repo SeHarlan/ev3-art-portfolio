@@ -1,4 +1,5 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
+import AboutPanel from "../AboutPanel"
 import Window, { WindowMenuItem } from "../Window"
 import Lines from "../Lines"
 import { aboutOf } from "@/data/works"
@@ -99,13 +100,11 @@ const ITBWindow: FC = () => {
         />
       </div>
 
-      <div
-        className={clsx(
-          "p-4 absolute top-0 left-0 h-full w-full overflow-auto",
-          activeContent === 1 ? "block" : "hidden"
-        )}
+      <AboutPanel
+        windowKey={WINDOWS.ITB}
+        open={activeContent === 1}
+        about={<Lines lines={aboutOf(WINDOWS.ITB)} listClassName="list-disc list-inside" tabbable={activeContent === 1} />}
       >
-        <Lines lines={aboutOf(WINDOWS.ITB)} listClassName="list-disc list-inside" />
         <br />
         <button
           className="classic-button px-2"
@@ -113,7 +112,7 @@ const ITBWindow: FC = () => {
         >
           <span>Go back</span>
         </button>
-      </div>
+      </AboutPanel>
     </Window>
   );
 }

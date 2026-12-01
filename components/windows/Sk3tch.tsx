@@ -122,7 +122,7 @@ const Sk3tchWindow: FC = () => {
   }
 
   return (
-    <Window windowKey={WINDOWS.SK3TCH} title={title} bare aspect={SK3TCH_ASPECT} initPosition={initPos}>
+    <Window windowKey={WINDOWS.SK3TCH} title={title} bare aspect={SK3TCH_ASPECT} initPosition={initPos} aboutInDetails>
       <div ref={boxRef} data-sk3tch-host className="absolute inset-0">
         {error ? <p className="p95-chrome text-windowsText p-3">{error}</p> : null}
       </div>

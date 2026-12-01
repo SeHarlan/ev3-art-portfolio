@@ -1,4 +1,5 @@
 import { isGallery as isGalleryData, ZeumsItem, ZeumsWindow } from "@/data/zeums"
+import AboutPanel from "./AboutPanel"
 import clsx from "clsx"
 import Image from "next/image"
 import { FC, Ref, useEffect, useRef, useState } from "react"
@@ -161,8 +162,12 @@ const MediaWindow: FC<MediaWindowProps> = ({ windowKey, data }) => {
 
       {view === "selector" && <WorkSelector works={items} selectedId={activeId} onOpen={openWork} />}
 
-      <div className={clsx("p-4 absolute top-0 left-0 h-full w-full overflow-auto bg-windowsPaper", view === "about" ? "block" : "hidden")}>
-        <Lines lines={aboutOf(windowKey)} paragraphClassName="mb-4" />
+      <AboutPanel
+        windowKey={windowKey}
+        open={view === "about"}
+        className="bg-windowsPaper"
+        about={<Lines lines={aboutOf(windowKey)} paragraphClassName="mb-4" tabbable={view === "about"} />}
+      >
         <button className="classic-button px-2" onClick={() => setView(item ? "work" : "selector")}>
           <span>Go back</span>
         </button>
@@ -171,7 +176,7 @@ const MediaWindow: FC<MediaWindowProps> = ({ windowKey, data }) => {
             <span>{fullRes ? "Optimized" : "Full Res"}</span>
           </button>
         )}
-      </div>
+      </AboutPanel>
     </Window>
   )
 }

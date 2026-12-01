@@ -430,7 +430,7 @@ test("SCOTT-1064: Techtonic frames its site, with Seed and About in the menu and
   assert.match(frames[0], /\ballow="fullscreen"/, frames[0]);
   assert.ok(!markup.includes("Mint now"), "still shows Mint now");
   assert.ok(!menuLabels(markup).includes("Visit"), "still has Visit");
-  const about = markup.match(/<div class="p-4 absolute[^"]*">(.*?)<button /)?.[1] ?? "";
+  const about = markup.match(/<div id="techtonic-about"[^>]*>(.*?)<button /)?.[1] ?? "";
   for (const paragraph of [
     "An exploration of pixels and natural movement. Digital systems with a life of their own, colliding and breaking apart, ebbing and flowing over time.",
     "This long-form generative collection has 999 unique pieces, each grown from its own seed. Every piece opens at its snapshot, 33 seconds along its unique path, and keeps evolving from there for as long as you watch.",
@@ -558,4 +558,34 @@ test("SCOTT-1065 F1: a piece of another ratio opened while maximized is fitted w
     delete g.document;
     delete g.window;
   }
+});
+
+test("SCOTT-997: a work window is a dialog named by its title and described by its About, kept screen-reader-only while closed, and its hidden details", () => {
+  const markup = windows.R3MIX();
+  const root = markup.match(/^<div [^>]*>/)![0];
+  assert.match(root, /\brole="dialog"/, root);
+  assert.match(root, /\baria-modal="false"/, root);
+  assert.match(root, /\baria-labelledby="r3mix-title"/, root);
+  assert.match(root, /\baria-describedby="r3mix-about r3mix-details"/, root);
+  assert.match(markup, /<p id="r3mix-title"[^>]*>R3MIX<\/p>/);
+  // Closed: visually hidden, never display:none, with its links out of the Tab order.
+  const about = markup.match(/<div id="r3mix-about" class="([^"]*)">(.*?)<div hidden="">/);
+  assert.ok(about, "a closed About panel, its controls hidden");
+  assert.deepEqual(about![1].split(" ").filter((c) => c === "sr-only" || c === "hidden"), ["sr-only"]);
+  assert.ok(about![2].includes("R3MIX is a series of glitch studies."), about![2]);
+  const link = about![2].match(/<a [^>]*href="https:\/\/x\.com\/Rez_inProgress"[^>]*>/)?.[0];
+  assert.match(link ?? "", /\btabindex="-1"/, link);
+  // Details: facts, still, each piece, and the work's absolute URL, links untabbable.
+  const details = markup.match(/<div id="r3mix-details" class="sr-only[^"]*">(.*?)<\/div>/)?.[1] ?? "";
+  assert.ok(details.includes("R3MIX by EV3, 2024. Media: code. Experience: Generative."), details);
+  assert.match(details, /<img [^>]*src="https:\/\/www\.ev3\.art\/images\/thumbs\/[^"]+"[^>]*alt="R3MIX by EV3"/);
+  assert.match(details, /<a href="https:\/\/www\.ev3\.art\/work\/r3mix" tabindex="-1">/);
+  assert.ok(!/<a (?![^>]*tabindex="-1")[^>]*>/.test(details), details);
+  // Sk3tch has no About panel: its catalog About is in its details.
+  const sk3tch = html(<Sk3tchWindow />);
+  assert.match(sk3tch, /<div id="sk3tch-details"[^>]*>.*<div id="sk3tch-about"><p>An interactive glitchy painting app by EV3/);
+  // Non-work windows are dialogs too, with nothing to describe them.
+  const find = html(<FindWindow />);
+  assert.match(find, /^<div [^>]*role="dialog"/);
+  assert.ok(!/^<div [^>]*aria-describedby/.test(find), find.slice(0, 300));
 });

@@ -4,7 +4,10 @@ import Image from "next/image";
 import { FC, MouseEventHandler, ReactNode, useEffect, useRef, useState } from "react";
 import { WINDOWS, useWindowsContext } from "../context/WindowsProvider";
 import { iconFor } from "../data/groups";
+import { workByWindowKey } from "../data/works";
+import { aboutId, detailsId, titleId } from "./AboutPanel";
 import Button from "./Button";
+import WorkDetails from "./WorkDetails";
 import DefaultMenu from "./DefaultMenu";
 import PixelGlyph from "./PixelGlyph";
 
@@ -46,8 +49,12 @@ interface WindowProps {
   inset?: boolean;
   menu?: WindowMenuItem[];
   wrapperClassName?: string;
+  /** A work window with no About panel of its own (Sk3tch): its catalog About goes in its hidden details. */
+  aboutInDetails?: boolean;
 }
-const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bare = false, initSize, aspect, inset = true, menu, wrapperClassName = "bg-windowsGray" }) => {
+const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bare = false, initSize, aspect, inset = true, menu, wrapperClassName = "bg-windowsGray", aboutInDetails = false }) => {
+  // A work window describes itself by its About and its hidden details (SCOTT-997).
+  const work = workByWindowKey(windowKey)
   const frame = bare ? BARE_FRAME : INSET_FRAME
   const fit: Aspect | undefined = aspect && {
     ratio: aspect.ratio,
@@ -137,6 +144,11 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
     <div
       hidden={isHidden}
       ref={containerRef}
+      // Not modal: the desktop and other windows stay usable around it.
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={titleId(windowKey)}
+      aria-describedby={work ? `${aboutId(windowKey)} ${detailsId(windowKey)}` : undefined}
       style={{
         width: size.w,
         height: size.h,
@@ -168,7 +180,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
       >
         <div className="flex items-center gap-[5px] min-w-0">
           <Image src={iconFor(windowKey)} width={16} height={16} alt="" className="w-4 h-4 object-contain flex-none" style={{filter: invertIcon ? "invert(1)" : ""}} />
-          <p className="translate-y-px whitespace-nowrap min-w-0 overflow-x-clip">{title ?? windowKey}</p>
+          <p id={titleId(windowKey)} className="translate-y-px whitespace-nowrap min-w-0 overflow-x-clip">{title ?? windowKey}</p>
         </div>
         <div className="flex items-center">
           <Button className="w-[18px] h-4 flex justify-center items-center"
@@ -225,6 +237,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
           wrapperClassName
         )}>
           {children}
+          {work && <WorkDetails work={work} withAbout={aboutInDetails} />}
         </div>
         {bare && grip}
       </div>

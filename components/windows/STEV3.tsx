@@ -1,4 +1,5 @@
 import { WINDOWS, usePieceRequest, useWindowsContext } from "@/context/WindowsProvider"
+import AboutPanel from "../AboutPanel"
 import Window, { WindowMenuItem } from "../Window"
 import Lines from "../Lines"
 import { aboutOf } from "@/data/works"
@@ -130,13 +131,11 @@ const STEV3_Window: FC = () => {
         <WorkSelector works={GP_WORKS} selectedId={activeRemix} onOpen={openWork} />
       )}
 
-      <div
-        className={clsx(
-          "p-4 absolute top-0 left-0 h-full w-full overflow-auto",
-          view === "about" ? "block" : "hidden"
-        )}
+      <AboutPanel
+        windowKey={WINDOWS.GP}
+        open={view === "about"}
+        about={<Lines lines={aboutOf(WINDOWS.GP)} listClassName="list-disc list-inside" tabbable={view === "about"} />}
       >
-        <Lines lines={aboutOf(WINDOWS.GP)} listClassName="list-disc list-inside" />
         <br />
         <button
           className="classic-button px-2"
@@ -144,7 +143,7 @@ const STEV3_Window: FC = () => {
         >
           <span>Go back</span>
         </button>
-      </div>
+      </AboutPanel>
     </Window>
   );
 }

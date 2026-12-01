@@ -1,4 +1,5 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
+import AboutPanel from "../AboutPanel"
 import Window, { WindowMenuItem } from "../Window"
 import Lines from "../Lines"
 import { aboutOf } from "@/data/works"
@@ -80,13 +81,16 @@ const DuetWindow: FC = () => {
         <Duet className={sketchCounter} menuOpen={seedOpenRef} seed={seed} isActive={isActiveRef} />
       </div>
 
-      <div className={clsx("p-4 absolute top-0 left-0 h-full w-full overflow-auto", activeContent === 1 ? "block" : "hidden")}>
-        <Lines lines={aboutOf(WINDOWS.DUET)} listClassName="list-disc list-inside" />
+      <AboutPanel
+        windowKey={WINDOWS.DUET}
+        open={activeContent === 1}
+        about={<Lines lines={aboutOf(WINDOWS.DUET)} listClassName="list-disc list-inside" tabbable={activeContent === 1} />}
+      >
         <br />
         <button className="classic-button px-2" onClick={() => setActiveContent(0)}>
           <span>Go back</span>
         </button>
-      </div>
+      </AboutPanel>
     </Window>
   )
 }
