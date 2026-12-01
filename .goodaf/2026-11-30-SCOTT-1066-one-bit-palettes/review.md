@@ -38,7 +38,10 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
 
 - B1. 2026-11-30 "make the "gray" dithered areas darker in the dark version"
   Done: 2026-11-30, ecf55e3, small change, no repro test (1-Bit Dark gray fills use a staggered 25% dot pattern; disabled text keeps the 50% checker; check 2 rerun on 12 shots: `colors: #000000 #ffffff`)
+- B2. 2026-11-30 "do the lightness equivalent fo the gray in  the light 1bit theme"
+  Done: 2026-11-30, 88cf56c, small change, no repro test (1-Bit gray fills use a staggered 25% black dot pattern on white; disabled text keeps the 50% checker; check 2 rerun on 12 shots: `colors: #000000 #ffffff`, exit 0 each)
 
 ## Follow-ups
 
 - 2026-11-30 small changes in review: head ecf55e3; did B1; not reviewed
+- 2026-11-30 small changes in review: head 88cf56c; did B2; not reviewed
