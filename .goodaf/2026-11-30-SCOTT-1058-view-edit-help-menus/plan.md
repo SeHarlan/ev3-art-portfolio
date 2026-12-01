@@ -39,6 +39,7 @@ Replace the three `<p>` placeholders in `Window.tsx`'s `menu ? … : …` fallba
 
 - 2026-11-30 plan written
 - 2026-11-30 step 1: DefaultMenu (View/Edit/Help dropdowns) rendered from Window's fallback; checks 1, 2, 3 pass (browser: in-app pane for Folder, Find, My Computer open/close and Arrange by Media + Palette Classic; headless Playwright for each item's effect, keyboard Enter, small-screen Maximize disabled, social links opening new tabs)
+- 2026-11-30 step 2: static test SCOTT-1058 in windows.test (Folder, Find, My Computer titles are menu buttons, no placeholders; Welcome has none); checks 4 pass
 
 ## Decisions
 
