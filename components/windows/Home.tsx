@@ -2,13 +2,13 @@ import { FC, useState, useEffect, useRef } from "react"
 import { WINDOWS } from "../../context/WindowsProvider"
 import { contentList } from "../../data/welcome"
 import Window, { WindowMenuItem } from "../Window"
-import Lines, { lineEnds as lineEndsOf, totalLength as totalLengthOf } from "../Lines"
+import Lines, { lineEnds as lineEndsOf } from "../Lines"
 
 const CHAR_DELAY = 15
 const BREAK_DELAY = 120
 
 const lineEnds = lineEndsOf(contentList)
-const totalLength = totalLengthOf(contentList)
+const totalLength = lineEnds[lineEnds.length - 1] ?? 0
 
 const HomeWindow: FC = () => {
   const [typed, setTyped] = useState(0)

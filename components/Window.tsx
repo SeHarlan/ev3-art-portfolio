@@ -78,8 +78,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
 
   // A menu item's dropdown (Seed) sits inside its button, which HTML can't parse from server markup
   // (a button in a button), so a server-opened window adds them once hydrated; they start closed.
-  const [menuComponents, setMenuComponents] = useState(serverWindow !== windowKey)
-  useEffect(() => setMenuComponents(true), [])
+  const menuComponents = serverWindow !== windowKey
   
   const [isHidden, setIsHidden] = useState(false)
 

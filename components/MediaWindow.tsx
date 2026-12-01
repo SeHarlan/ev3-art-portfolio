@@ -5,8 +5,6 @@ import Image from "next/image"
 import { FC, Ref, useEffect, useRef, useState } from "react"
 import usePieceFocus from "@/hooks/usePieceFocus"
 import { usePieceRequest } from "@/context/WindowsProvider"
-import { aboutOf } from "@/data/works"
-import Lines from "./Lines"
 import Loading from "./Loading"
 import PlayButton from "./PlayButton"
 import Window, { WindowMenuItem } from "./Window"
@@ -166,7 +164,7 @@ const MediaWindow: FC<MediaWindowProps> = ({ windowKey, data }) => {
         windowKey={windowKey}
         open={view === "about"}
         className="bg-windowsPaper"
-        about={<Lines lines={aboutOf(windowKey)} paragraphClassName="mb-4" tabbable={view === "about"} />}
+        paragraphClassName="mb-4"
       >
         <button className="classic-button px-2" onClick={() => setView(item ? "work" : "selector")}>
           <span>Go back</span>

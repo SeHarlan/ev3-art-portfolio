@@ -1,8 +1,6 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import AboutPanel from "../AboutPanel"
 import Window, { WindowMenuItem } from "../Window"
-import Lines from "../Lines"
-import { aboutOf } from "@/data/works"
 import { ITB_MINT } from "@/data/windows"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
@@ -103,7 +101,7 @@ const ITBWindow: FC = () => {
       <AboutPanel
         windowKey={WINDOWS.ITB}
         open={activeContent === 1}
-        about={<Lines lines={aboutOf(WINDOWS.ITB)} listClassName="list-disc list-inside" tabbable={activeContent === 1} />}
+        listClassName="list-disc list-inside"
       >
         <br />
         <button

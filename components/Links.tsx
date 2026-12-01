@@ -7,8 +7,6 @@ import Link from "next/link"
 import { FC } from "react"
 import { INSTAGRAM_URL, TWITTER_URL } from "../data/windows"
 
-export { INSTAGRAM_URL, TWITTER_URL }
-
 const Links: FC<{className?: string, tabIndex?: number}> = ({className, tabIndex}) => {
   return (
     <div className={className}>

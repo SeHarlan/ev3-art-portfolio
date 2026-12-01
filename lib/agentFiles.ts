@@ -1,7 +1,7 @@
 // The files served for crawlers and agents (SCOTT-997), all generated from the works catalog:
 // robots.txt, sitemap.xml, llms.txt, llms-full.txt and each page's Markdown. pages/api/agent serves
 // them; next.config.js rewrites their public paths there.
-import { SITE_URL, WORKS, Work, absoluteUrl, workBySlug, workPath } from "../data/works"
+import { SITE_URL, WORKS, Work, absoluteUrl, workBySlug, workUrl } from "../data/works"
 import { homeMarkdown, llmsFullTxt, llmsTxt, workMarkdown } from "./markdown"
 
 const TRAINING_CRAWLERS = ["GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended"]
@@ -19,13 +19,13 @@ const xml = (text: string) =>
 const tag = (name: string, value: string) => `<${name}>${xml(value)}</${name}>`
 
 /** A work's entry: its still and image files, and each video with its thumbnail. */
-const workUrl = (work: Work) => {
+const sitemapEntry = (work: Work) => {
   const files = work.items.filter(item => item.url)
   const images = [work.still, ...files.filter(item => item.kind === "image").map(item => item.url!)]
   const videos = files.filter(item => item.kind === "video")
   return [
     "  <url>",
-    `    ${tag("loc", absoluteUrl(workPath(work)))}`,
+    `    ${tag("loc", workUrl(work))}`,
     ...images.map(image => `    <image:image>${tag("image:loc", absoluteUrl(image))}</image:image>`),
     ...videos.map(video => [
       "    <video:video>",
@@ -44,7 +44,7 @@ export const sitemapXml = (): string => [
   `<?xml version="1.0" encoding="UTF-8"?>`,
   `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">`,
   `  <url>\n    ${tag("loc", `${SITE_URL}/`)}\n  </url>`,
-  ...WORKS.map(workUrl),
+  ...WORKS.map(sitemapEntry),
   "</urlset>",
 ].join("\n") + "\n"
 
@@ -69,5 +69,5 @@ export const agentFile = (path: string): AgentFile | undefined => {
   }
   const work = /^work\/([^/]+)\.md$/.exec(path)?.[1]
   const found = work !== undefined ? workBySlug(work) : undefined
-  return found && { contentType: MARKDOWN, body: workMarkdown(found), canonical: absoluteUrl(workPath(found)) }
+  return found && { contentType: MARKDOWN, body: workMarkdown(found), canonical: workUrl(found) }
 }

@@ -3,7 +3,7 @@
 import { Line, Segment } from "../data/lines"
 import { contentList } from "../data/welcome"
 import { INSTAGRAM_URL, TWITTER_URL } from "../data/windows"
-import { SITE_DESCRIPTION, WORKS, Work, WorkItem, absoluteUrl, workByWindowKey, workPath } from "../data/works"
+import { KIND_LABEL, SITE_DESCRIPTION, WORKS, Work, WorkItem, absoluteUrl, workByWindowKey, workFacts, workUrl } from "../data/works"
 
 const link = (text: string, url: string) => `[${text}](${url})`
 
@@ -12,13 +12,13 @@ const segment = (s: Segment): string => {
   if (s.type === "href") return link(s.text, s.href)
   if (s.type === "window" && typeof s.windowKey === "string") {
     const work = workByWindowKey(s.windowKey)
-    if (work) return link(s.text, absoluteUrl(workPath(work)))
+    if (work) return link(s.text, workUrl(work))
   }
   return s.text
 }
 
 /** Rich-text lines as Markdown: paragraphs apart, consecutive list items one list. */
-export const linesMarkdown = (lines: Line[]): string => {
+const linesMarkdown = (lines: Line[]): string => {
   const blocks: string[] = []
   let items: string[] = []
   const flush = () => {
@@ -42,16 +42,6 @@ export const linesMarkdown = (lines: Line[]): string => {
   return blocks.join("\n\n")
 }
 
-const KIND_LABEL: Record<WorkItem["kind"], string> = {
-  image: "image",
-  video: "video",
-  html: "HTML piece",
-  code: "drawn live with code",
-}
-
-const facts = (work: Work) =>
-  `${work.title} by EV3, ${work.year}. Media: ${work.media.join(", ")}. Experience: ${work.experience}.`
-
 /** A series piece: its name (linked to its file where it has one) and its image. */
 const piece = (item: WorkItem) => {
   const name = item.url ? link(item.title, absoluteUrl(item.url)) : item.title
@@ -64,7 +54,7 @@ const media = (item: WorkItem) => `- ${link(item.title, absoluteUrl(item.url!))}
 export const workMarkdown = (work: Work): string => {
   const sections = [
     `# ${work.title}`,
-    facts(work),
+    workFacts(work),
     `> ${work.description}`,
     `![${work.title} by EV3](${absoluteUrl(work.still)})`,
     "## About",
@@ -74,7 +64,7 @@ export const workMarkdown = (work: Work): string => {
   const files = work.series ? [] : work.items.filter(item => item.url)
   if (files.length) sections.push("## Media", files.map(media).join("\n"))
   if (work.links.length) sections.push("## Links", work.links.map(l => `- ${link(l.label, l.url)}`).join("\n"))
-  sections.push(`Canonical URL: ${absoluteUrl(workPath(work))}`)
+  sections.push(`Canonical URL: ${workUrl(work)}`)
   return sections.join("\n\n") + "\n"
 }
 
@@ -84,8 +74,7 @@ export const homeMarkdown = (): string => [
   linesMarkdown(contentList),
   "## All works",
   WORKS.map(work => {
-    const path = workPath(work)
-    return `- ${link(work.title, absoluteUrl(path))} (${link("Markdown", absoluteUrl(`${path}.md`))}): ${work.year}, ${work.experience}. ${work.description}`
+    return `- ${link(work.title, workUrl(work))} (${link("Markdown", `${workUrl(work)}.md`)}): ${work.year}, ${work.experience}. ${work.description}`
   }).join("\n"),
   `Canonical URL: ${absoluteUrl("/")}`,
 ].join("\n\n") + "\n"
@@ -95,7 +84,7 @@ export const llmsTxt = (): string => [
   "# EV3",
   `> I am EV3. I explore art with code. ${SITE_DESCRIPTION}`,
   "## Works",
-  WORKS.map(work => `- ${link(work.title, absoluteUrl(`${workPath(work)}.md`))}: ${work.description}`).join("\n"),
+  WORKS.map(work => `- ${link(work.title, `${workUrl(work)}.md`)}: ${work.description}`).join("\n"),
   "## About",
   `- ${link("EV3", absoluteUrl("/index.md"))}: Welcome text, social links and every work with its year and experience`,
   "## Optional",

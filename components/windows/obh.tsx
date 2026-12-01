@@ -2,8 +2,6 @@ import { FC } from "react"
 import AboutPanel from "../AboutPanel"
 import { OBH_WORKS as works } from "../../data/pieces"
 import { WINDOWS } from "../../data/windows"
-import { aboutOf } from "../../data/works"
-import Lines from "../Lines"
 
 export { works }
 
@@ -20,7 +18,6 @@ export const About: FC<AboutProps> = ({ visible, onBack }) => (
     windowKey={WINDOWS.OBH}
     open={visible}
     className="bg-windowsPaper"
-    about={<Lines lines={aboutOf(WINDOWS.OBH)} tabbable={visible} />}
   >
     <br />
     <button

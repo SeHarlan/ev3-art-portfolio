@@ -1,8 +1,6 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import AboutPanel from "../AboutPanel"
 import Window, { WindowMenuItem } from "../Window"
-import Lines from "../Lines"
-import { aboutOf } from "@/data/works"
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import clsx from "clsx";
@@ -84,7 +82,7 @@ const DuetWindow: FC = () => {
       <AboutPanel
         windowKey={WINDOWS.DUET}
         open={activeContent === 1}
-        about={<Lines lines={aboutOf(WINDOWS.DUET)} listClassName="list-disc list-inside" tabbable={activeContent === 1} />}
+        listClassName="list-disc list-inside"
       >
         <br />
         <button className="classic-button px-2" onClick={() => setActiveContent(0)}>

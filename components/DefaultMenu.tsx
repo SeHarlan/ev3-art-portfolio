@@ -4,7 +4,7 @@ import { GROUP_BY_OPTIONS } from "@/data/groups"
 import useRandomPick from "@/hooks/useRandomPick"
 import { Menu } from "@headlessui/react"
 import { FC, ReactNode, memo } from "react"
-import { INSTAGRAM_URL, TWITTER_URL } from "./Links"
+import { INSTAGRAM_URL, TWITTER_URL } from "../data/windows"
 import PixelGlyph from "./PixelGlyph"
 
 const ITEM = "ev3-menu-item flex items-center w-full h-[18px] pr-5 whitespace-nowrap text-left select-none"

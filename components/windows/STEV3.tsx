@@ -1,8 +1,6 @@
 import { WINDOWS, usePieceRequest, useWindowsContext } from "@/context/WindowsProvider"
 import AboutPanel from "../AboutPanel"
 import Window, { WindowMenuItem } from "../Window"
-import Lines from "../Lines"
-import { aboutOf } from "@/data/works"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import clsx from "clsx";
@@ -134,7 +132,7 @@ const STEV3_Window: FC = () => {
       <AboutPanel
         windowKey={WINDOWS.GP}
         open={view === "about"}
-        about={<Lines lines={aboutOf(WINDOWS.GP)} listClassName="list-disc list-inside" tabbable={view === "about"} />}
+        listClassName="list-disc list-inside"
       >
         <br />
         <button

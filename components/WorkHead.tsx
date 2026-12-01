@@ -2,9 +2,11 @@
 // Twitter, the Markdown alternate and JSON-LD. Every catalog URL here is absolute on SITE_URL.
 import Head from "next/head"
 import { FC } from "react"
-import { SITE_DESCRIPTION, SITE_URL, WORKS, Work, WorkItem, absoluteUrl, workPath } from "../data/works"
+import { INSTAGRAM_URL, TECHTONIC_SITE } from "../data/windows"
+import { SITE_DESCRIPTION, SITE_URL, WORKS, Work, WorkItem, absoluteUrl, workPath, workUrl } from "../data/works"
 
 const PERSON_ID = `${SITE_URL}/#ev3`
+const TECHTONIC_ID = `${TECHTONIC_SITE}#techtonic`
 const WEBSITE_ID = `${SITE_URL}/#website`
 
 const person = {
@@ -13,8 +15,8 @@ const person = {
   name: "EV3",
   url: `${SITE_URL}/`,
   jobTitle: "Generative artist",
-  sameAs: ["https://x.com/EV3_art", "https://www.instagram.com/ev3_art/"],
-  workExample: [{ "@id": "https://techtonic.ev3.art/#techtonic" }],
+  sameAs: ["https://x.com/EV3_art", INSTAGRAM_URL],
+  workExample: [{ "@id": TECHTONIC_ID }],
 }
 
 const website = {
@@ -25,8 +27,6 @@ const website = {
   description: SITE_DESCRIPTION,
   publisher: { "@id": PERSON_ID },
 }
-
-const workUrl = (work: Work) => absoluteUrl(workPath(work))
 
 /** The works index on `/`. */
 const worksList = {
@@ -69,13 +69,13 @@ const seriesPiece = (work: Work, item: WorkItem) => ({
 })
 
 /** One work as a VisualArtwork: its media, series pieces, standalone site and collect links. */
-export const visualArtwork = (work: Work) => {
+const visualArtwork = (work: Work) => {
   const ofKind = (kind: WorkItem["kind"]) => work.items.filter(item => item.kind === kind && item.url)
   const images = work.series ? [] : ofKind("image").map(item => absoluteUrl(item.url!))
   const videos = ofKind("video").map(item => videoObject(work, item))
   const pages = ofKind("html").map(htmlPiece)
-  const standalone = work.links.filter(link => link.label === "Standalone app").map(link => link.url)
-  const collect = work.links.filter(link => link.label !== "Standalone app")
+  const standalone = work.links.filter(link => link.kind === "site").map(link => link.url)
+  const collect = work.links.filter(link => link.kind === "offer")
   return {
     "@type": "VisualArtwork",
     "@id": `${workUrl(work)}#work`,
@@ -151,9 +151,9 @@ export const HomeHead: FC = () => (
       worksList,
       {
         "@type": "Collection",
-        "@id": "https://techtonic.ev3.art/#techtonic",
+        "@id": TECHTONIC_ID,
         name: "techtonic",
-        url: "https://techtonic.ev3.art/",
+        url: TECHTONIC_SITE,
         creator: { "@id": PERSON_ID },
       },
     ]}

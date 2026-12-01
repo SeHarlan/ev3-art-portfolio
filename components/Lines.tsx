@@ -6,7 +6,7 @@ import { Line, Segment } from "../data/lines"
 import Links from "./Links"
 
 /** Opens a window, or a random pick, in place. */
-export const WindowLink: FC<{ windowKey: string | (() => ArtPick), label: string, tabIndex?: number }> = ({ windowKey, label, tabIndex }) => {
+const WindowLink: FC<{ windowKey: string | (() => ArtPick), label: string, tabIndex?: number }> = ({ windowKey, label, tabIndex }) => {
   const { handleOpen } = useWindowsContext()
 
   const open = () => {
@@ -29,8 +29,6 @@ export const lineEnds = (lines: Line[]): number[] => {
   let sum = 0
   return lines.map(line => (sum += lineLength(line)))
 }
-
-export const totalLength = (lines: Line[]): number => lines.reduce((sum, line) => sum + lineLength(line), 0)
 
 const renderSegment = (segment: Segment, shown: number, key: number, tabIndex?: number) => {
   const visible = segment.text.slice(0, shown)

@@ -1,12 +1,10 @@
 import { WINDOWS } from "@/context/WindowsProvider"
 import AboutPanel from "../AboutPanel"
 import { TECHTONIC_SITE } from "@/data/windows"
-import { aboutOf } from "@/data/works"
 import usePieceFocus from "@/hooks/usePieceFocus"
 import clsx from "clsx"
 import { FC, useState } from "react"
 import SeedDropdown from "../SeedDropdown"
-import Lines from "../Lines"
 import Window, { WindowMenuItem } from "../Window"
 
 type View = "site" | "about"
@@ -66,7 +64,7 @@ const TechtonicWindow: FC = () => {
         windowKey={windowKey}
         open={view === "about"}
         className="bg-windowsPaper"
-        about={<Lines lines={aboutOf(windowKey)} paragraphClassName="mb-4" tabbable={view === "about"} />}
+        paragraphClassName="mb-4"
       >
         <button className="classic-button px-2" onClick={() => setView("site")}>
           <span>Go back</span>

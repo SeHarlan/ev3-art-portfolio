@@ -29,6 +29,8 @@ export interface WorkItem {
 export interface ExternalLink {
   label: string;
   url: string;
+  /** `site`: the work itself, elsewhere (a standalone app); `offer`: where to collect it. */
+  kind: "site" | "offer";
 }
 
 export interface Work {
@@ -164,7 +166,7 @@ export const WORKS: Work[] = [
       li("Press \"k\" to enter kill mode"),
     ],
     still: "/images/thumbs/itb.jpg",
-    links: [{ label: "Mint", url: ITB_MINT }],
+    links: [{ label: "Mint", url: ITB_MINT, kind: "offer" }],
   }),
   series({
     slug: "r3mix",
@@ -226,7 +228,7 @@ export const WORKS: Work[] = [
       p("View the full standalone app ", href("here", "https://techtonic.ev3.art"), "."),
     ],
     still: "/images/thumbs/techtonic.jpg",
-    links: [{ label: "Standalone app", url: TECHTONIC_SITE }, { label: "Mint", url: TECHTONIC_MINT }],
+    links: [{ label: "Standalone app", url: TECHTONIC_SITE, kind: "site" }, { label: "Mint", url: TECHTONIC_MINT, kind: "offer" }],
   }),
   series({
     slug: "on-being-human",
@@ -243,7 +245,7 @@ export const WORKS: Work[] = [
     still: OBH_WORKS[0].thumb,
     // Each piece is the baked page its ETH token's animation_url points to, vendored in public/obh/.
     items: OBH_WORKS.map(({ id, title, thumb }) => ({ id, title, kind: "html", url: `/obh/${id}.html`, thumb })),
-    links: [{ label: "Purchase", url: OBH_PURCHASE_URL }],
+    links: [{ label: "Purchase", url: OBH_PURCHASE_URL, kind: "offer" }],
   }),
   work({
     slug: "sk3tch",
@@ -255,7 +257,7 @@ export const WORKS: Work[] = [
       "Showcased as an interactive installation in London, 2026 for the “mallow x Caravana: A Group Show” exhibit.",
     ),
     still: "/images/thumbs/sk3tch.jpg",
-    links: [{ label: "Standalone app", url: SK3TCH_SITE }],
+    links: [{ label: "Standalone app", url: SK3TCH_SITE, kind: "site" }],
   }),
   zeums("CEASEFIRE", {
     slug: "ceasefire",
@@ -350,6 +352,21 @@ export const absoluteUrl = (path: string): string => /^https?:\/\//.test(path) ?
 
 /** The work's page, root-relative. */
 export const workPath = (work: Work): string => `/work/${work.slug}`
+
+/** The work's page on the canonical host. */
+export const workUrl = (work: Work): string => absoluteUrl(workPath(work))
+
+/** How an item reads after its title, in the details block and the Markdown. */
+export const KIND_LABEL: Record<WorkItem["kind"], string> = {
+  image: "image",
+  video: "video",
+  html: "HTML piece",
+  code: "drawn live with code",
+}
+
+/** The work's facts in a sentence, in the details block and the Markdown. */
+export const workFacts = (work: Work): string =>
+  `${work.title} by EV3, ${work.year}. Media: ${work.media.join(", ")}. Experience: ${work.experience}.`
 
 /** A window's work page, root-relative; none for a window outside the catalog. */
 export const workPathOf = (windowKey: string): string | undefined => {

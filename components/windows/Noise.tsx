@@ -1,8 +1,6 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import AboutPanel from "../AboutPanel"
 import Window, { WindowMenuItem } from "../Window"
-import Lines from "../Lines"
-import { aboutOf } from "@/data/works"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import SeedDropdown from "../SeedDropdown";
@@ -82,7 +80,7 @@ const NoiseWindow: FC = () => {
       <AboutPanel
         windowKey={WINDOWS.NOISE}
         open={activeContent === 1}
-        about={<Lines lines={aboutOf(WINDOWS.NOISE)} listClassName="list-disc list-inside" tabbable={activeContent === 1} />}
+        listClassName="list-disc list-inside"
       >
         <br />
         <button className="classic-button px-2" onClick={() => setActiveContent(0)}>

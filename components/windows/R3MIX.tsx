@@ -1,8 +1,6 @@
 import { WINDOWS, usePieceRequest, useWindowsContext } from "@/context/WindowsProvider"
 import AboutPanel from "../AboutPanel"
 import Window, { WindowMenuItem } from "../Window"
-import Lines from "../Lines"
-import { aboutOf } from "@/data/works"
 import { FC, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import clsx from "clsx";
@@ -125,7 +123,7 @@ const R3MIX_Window: FC = () => {
       <AboutPanel
         windowKey={WINDOWS.R3MIX}
         open={view === "about"}
-        about={<Lines lines={aboutOf(WINDOWS.R3MIX)} listClassName="list-disc list-inside" tabbable={view === "about"} />}
+        listClassName="list-disc list-inside"
       >
         <br />
         <button className="classic-button px-2" onClick={() => setView(activeRemix ? "sketch" : "selector")}>

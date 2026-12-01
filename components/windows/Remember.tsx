@@ -2,11 +2,9 @@ import { WINDOWS, usePieceRequest } from "@/context/WindowsProvider"
 import AboutPanel from "../AboutPanel"
 import usePieceFocus from "@/hooks/usePieceFocus"
 import { ZEUMS, rememberSrc } from "@/data/zeums"
-import { aboutOf } from "@/data/works"
 import clsx from "clsx"
 import { FC, useEffect, useState } from "react"
 import SeedDropdown from "../SeedDropdown"
-import Lines from "../Lines"
 import Window, { WindowMenuItem } from "../Window"
 import WorkSelector from "../WorkSelector"
 
@@ -77,7 +75,7 @@ const RememberWindow: FC = () => {
         windowKey={windowKey}
         open={view === "about"}
         className="bg-windowsPaper"
-        about={<Lines lines={aboutOf(windowKey)} paragraphClassName="mb-4" tabbable={view === "about"} />}
+        paragraphClassName="mb-4"
       >
         <button className="classic-button px-2" onClick={() => setView(seed !== undefined ? "work" : "selector")}>
           <span>Go back</span>
