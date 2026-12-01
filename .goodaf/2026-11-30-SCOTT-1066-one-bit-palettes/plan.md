@@ -75,4 +75,7 @@ Palettes are token sets on `:root[data-p95-theme=…]` in `styles/globals.css`. 
 - Normal: in 1-bit, `.list-disc` bullets use the pixel font's `•` (`list-style-type: '\2022\00a0\00a0'`), since Chrome anti-aliases a disc marker (found on Welcome at 1x). Reverse: drop the rule.
 - Normal: both one-bit palettes are selected with `:root[data-p95-theme^='bw']` (simplify), same specificity as the old `:is()` list. Reverse: spell out both keys.
 
+- Elevated (review F2): the Start menu banner gets the checker, and its "EV3" label a paper box. Situation: the banner was a gray fill that rendered solid ink in one-bit; on the checker the rotated label needed a paper box, which landed on half pixels. Options: (a) `::first-line` background, no padding, unlike the other paper boxes; (b) a selector on Tailwind classes (`.bg-windowsDarkGray > p > span`); (c) class hook `ev3-start-banner` plus a `<span>`, like `ev3-desktop-label`/`ev3-links`. Choice: (c), with `filter: contrast(1000)` on the opaque banner to threshold the rotated box's edges, the codebase's existing fix for anti-aliasing it can't control. Why: consistency with the other hooks and paper boxes. Reverse: drop the hook, the span and the two selectors/rules in `styles/globals.css`; the banner is then a plain checker with paper text.
+- Normal (review F1): the round-brush size preview in Sk3tch is thresholded with `filter: contrast(1000)` on `.p95-size[data-shape='circle']` in one-bit; an SVG mask with `crispEdges` still left gray edges. Reverse: drop the rule.
+
 ## Parked asks

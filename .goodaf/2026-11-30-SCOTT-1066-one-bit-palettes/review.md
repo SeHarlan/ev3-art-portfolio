@@ -1,0 +1,43 @@
+# Review: SCOTT-1066 Bring back true one-bit palettes: 1-Bit and 1-Bit Dark
+
+Tier: Standard · visual diff
+Reviewed: 2026-11-30 · main at 5b1528e · reviewed 59c7ed0 · final 3ba194e
+Panel: general; no Codex pass: visual or device diff
+Oracle check: no oracles
+Rounds: 1 (re-review found both fixes good and no new findings; hand-back matched)
+Counts: 2 fixed, 0 asks, 1 tracked, 0 dropped
+
+## Acceptance checks
+
+- 1 Both palettes listed, apply, survive reload: pass — Playwright browser check (scratch `check1.mjs`) against `http://localhost:3066` → exit 0; My Computer lists Standard, Classic, 1-Bit, 1-Bit Dark; View menu lists "Palette 1-Bit" and "Palette 1-Bit Dark"; `dataset.p95Theme` is `bw` / `bw-dark` after each reload; button face `rgb(216,216,216)` → `rgb(255,255,255)` (1-Bit) / `rgb(0,0,0)` (1-Bit Dark). Fixer reran it after both fixes: PASS.
+- 2 Only #000/#fff in chrome, DPR 1 and 2: pass — `node capture.mjs http://localhost:3066 <dir>` then `node pixelcount.mjs <png> <mask.json>` on 12 shots (Welcome, host View menu with disabled Maximize, Sk3tch Edit menu with 2 disabled items; bw and bw-dark; 1x and 2x) → each `colors: #000000 #ffffff`, exit 0. Fixer reran all 12 after each fix: same.
+- Full check: `yarn test` → exit 0, fail 0; `npx tsc --noEmit -p tsconfig.json` → exit 0. Lint: none in this repo (`next lint` prompts to set up ESLint).
+
+## Asks
+
+none
+
+## Tracked follow-ups
+
+- T1. [Sk3tch swatch frames / disabled fade] When Sk3tch is paused, its bundled `.p95-swatch[aria-disabled=true]{opacity:.35}` fades the swatch's sunken frame to gray (`#a6a6a6`) in one-bit, and check 2's mask hides whole swatch boxes, frames included. Fix: override the fade in the one-bit Sk3tch block and mask only swatch fills. From F3.
+  Answer: —
+
+## Worth checking by hand
+
+Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1066-one-bit-palettes · dev server: http://localhost:3066
+- In 1-Bit or 1-Bit Dark, open the Start menu → the side banner is a checker with "EV3" on a paper box.
+- In 1-Bit, open Sk3tch and pick Round Brush → the brush-size preview is a crisp round disc, no gray edge.
+
+## Findings
+
+- F1. [fixed ac896cd] styles/globals.css:446-477 Sk3tch's Round Brush draws the size preview as an anti-aliased disc (`border-radius:50%`), leaving gray pixels in Sk3tch's toolbar in one-bit; now thresholded with `filter: contrast(1000)`. Found by: general. Verifier: admit — reproduced 8 gray pixels at 1x in 1-Bit; the toolbar is chrome by the spec and check 2 never changes the brush shape.
+- F2. [fixed 3ba194e] components/StartMenu.tsx:114 The Start menu banner (`bg-windowsDarkGray`, a gray fill elsewhere) rendered solid ink in one-bit instead of the checker; now checker with a paper-boxed "EV3" label. Found by: general. Verifier: admit — the spec says every gray fill becomes a dither, and no checker rule covered the banner.
+- F3. [tracked T1] .goodaf/2026-11-30-SCOTT-1066-one-bit-palettes/capture.mjs The mask drops whole `.p95-swatch` / `.p95-current` boxes, frames included, so faded swatch frames go uncounted. Found by: general. Verifier: track — the mask follows plan check 2 and is clean in the checked state, but pausing Sk3tch gives gray swatch frames (`#a6a6a6`) the check can't see; the done-when scenario doesn't include pause.
+
+## Bug notes
+
+none
+
+## Follow-ups
+
+none
