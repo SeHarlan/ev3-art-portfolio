@@ -11,6 +11,7 @@ import { WINDOWS } from "../../data/windows";
 import { WindowsContext, activeWindowOf } from "../../context/WindowsProvider";
 import MediaWindow, { WorkMedia } from "../MediaWindow";
 import Window from "../Window";
+import usePieceFocus from "../../hooks/usePieceFocus";
 import DUETWindow from "./DUET";
 import { DEFAULT_GROUP_BY, groupsFor } from "../../data/groups";
 import FindWindow from "./Find";
@@ -265,4 +266,30 @@ test("SCOTT-1055 F4: focus inside the window already on top changes no order sta
   html(<WindowsContext.Provider value={context}><Probe /></WindowsContext.Provider>);
   container!.props.onFocusCapture();
   assert.deepEqual(orders, []);
+});
+
+test("SCOTT-1055 F5: a piece that loads in a background window doesn't take focus, so it can't pull its window back on top", () => {
+  const context = {
+    orderState: [[WINDOWS.MAURER, WINDOWS.FIND], () => null] as [string[], () => null],
+    minimizedState: [{}, () => null] as [Record<string, boolean>, () => null],
+    openState: [{ [WINDOWS.FIND]: true, [WINDOWS.MAURER]: true }, () => null] as [Record<string, boolean>, () => null],
+    handleOpen: () => null,
+    activeWindow: WINDOWS.FIND,
+    groupBy: DEFAULT_GROUP_BY,
+    setGroupBy: () => null,
+    ready: true,
+  };
+  let piece: ReturnType<typeof usePieceFocus> | undefined;
+  const Probe = () => {
+    piece = usePieceFocus(WINDOWS.MAURER, true);
+    return null;
+  };
+  html(<WindowsContext.Provider value={context}><Probe /></WindowsContext.Provider>);
+  const focused: string[] = [];
+  piece!.iframeRef.current = {
+    focus: () => focused.push("iframe"),
+    contentWindow: { focus: () => focused.push("contentWindow") },
+  } as unknown as HTMLIFrameElement;
+  piece!.focusPiece();
+  assert.deepEqual(focused, []);
 });

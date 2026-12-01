@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react"
 
 /**
  * Keyboard focus for a window's HTML piece: the iframe takes focus when it loads
- * (pass `focusPiece` to its onLoad) and whenever its window becomes active on the work view.
+ * (pass `focusPiece` to its onLoad) if its window is active, and whenever its window becomes active on the work view.
  */
 const usePieceFocus = (windowKey: string, onWork: boolean) => {
   const { activeWindow, minimizedState } = useWindowsContext()
@@ -15,6 +15,8 @@ const usePieceFocus = (windowKey: string, onWork: boolean) => {
   const iframeRef = useRef<HTMLIFrameElement | null>(null)
 
   const focusPiece = () => {
+    // Focus activates a window, so a piece loading in the background must not take it; the effect below focuses it on activation.
+    if (!isActive) return
     // A focused element scrolls into view, and body scrolls even with overflow hidden.
     iframeRef.current?.focus({ preventScroll: true })
     iframeRef.current?.contentWindow?.focus()
