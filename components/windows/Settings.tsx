@@ -1,21 +1,10 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
-import { GroupBy } from "@/data/groups"
-import { Theme, useThemeContext } from "@/context/ThemeProvider"
+import { GROUP_BY_OPTIONS } from "@/data/groups"
+import { PALETTES, useThemeContext } from "@/context/ThemeProvider"
 import Window from "../Window"
 import Button from "../Button"
 import clsx from "clsx"
 import { FC } from "react"
-
-const PALETTES: { value: Theme, label: string }[] = [
-  { value: "gray", label: "Standard" },
-  { value: "win95", label: "Classic" },
-]
-
-const GROUP_BY_OPTIONS: { value: GroupBy, label: string }[] = [
-  { value: "year", label: "Year" },
-  { value: "media", label: "Media" },
-  { value: "experience", label: "Experience" },
-]
 
 /** A label over a row of Win95 toggle buttons, one pressed. */
 const OptionRow = <T extends string>({ label, options, value, onChange }: {

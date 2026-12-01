@@ -17,6 +17,8 @@ import { DEFAULT_GROUP_BY, groupsFor } from "../../data/groups";
 import { PIECES } from "../../data/pieces";
 import FindWindow from "./Find";
 import FolderWindow from "./Folder";
+import HomeWindow from "./Home";
+import SettingsWindow from "./Settings";
 import InTheBeginningWindow from "./InTheBeginning";
 import MaurerWindow from "./Maurer";
 import NoiseWindow from "./Noise";
@@ -397,4 +399,23 @@ test("SCOTT-1057: a window opened with a piece shows that piece, never its selec
     const plain = html(<WindowsContext.Provider value={{ ...context, pieceRequest: { ...context.pieceRequest, windowKey: "other" } }}>{element(name)}</WindowsContext.Provider>);
     assert.ok(plain.includes('class="classic-inset p95-field flex-initial'), `${name}: no selector without a request`);
   }
+});
+
+test("SCOTT-1058: Folder, Find and My Computer show View, Edit and Help as menu buttons, not disabled placeholders; a window with its own menu doesn't", () => {
+  // The menu row's first-level titles: a button whose text is the label, first letter underlined.
+  const titles = (markup: string) =>
+    Array.from(markup.matchAll(/<button [^>]*aria-haspopup="menu"[^>]*><span class="underline">(.)<\/span>([^<]*)<\/button>/g), (m) => m[1] + m[2]);
+  const placeholder = /<p [^>]*><span class="underline">[VEH]<\/span>(iew|dit|elp)<\/p>/;
+  const shown = {
+    Folder: html(<FolderWindow group={groupsFor("year")[0]} />),
+    Find: html(<FindWindow />),
+    "My Computer": html(<SettingsWindow />),
+  };
+  for (const [name, markup] of Object.entries(shown)) {
+    assert.deepEqual(titles(markup), ["View", "Edit", "Help"], name);
+    assert.ok(!placeholder.test(markup), `${name}: still shows a placeholder`);
+  }
+  const home = html(<HomeWindow />);
+  assert.deepEqual(titles(home), []);
+  assert.ok(!placeholder.test(home), "Welcome shows a placeholder");
 });

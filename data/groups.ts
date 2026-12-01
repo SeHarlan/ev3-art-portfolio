@@ -8,6 +8,13 @@ export const DEFAULT_GROUP_BY: GroupBy = "year"
 
 export const isGroupBy = (value: string | null): value is GroupBy => GROUP_BYS.includes(value as GroupBy)
 
+/** Each grouping's label, for My Computer and the View menu. */
+export const GROUP_BY_OPTIONS: { value: GroupBy, label: string }[] = [
+  { value: "year", label: "Year" },
+  { value: "media", label: "Media" },
+  { value: "experience", label: "Experience" },
+]
+
 export const FOLDER_ICON = "/svg/folder-icon.svg"
 
 const MEDIA = ["code", "video", "image", "audio"] as const

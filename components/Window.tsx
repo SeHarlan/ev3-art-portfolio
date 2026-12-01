@@ -5,6 +5,7 @@ import { FC, MouseEventHandler, ReactNode, useEffect, useRef, useState } from "r
 import { WINDOWS, useWindowsContext } from "../context/WindowsProvider";
 import { iconFor } from "../data/groups";
 import Button from "./Button";
+import DefaultMenu from "./DefaultMenu";
 import PixelGlyph from "./PixelGlyph";
 
 import useWindowSize from "@/hooks/useWindowSize";
@@ -172,11 +173,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
               </button>
             )
           })
-        : <>
-            <p className="flex items-center h-[18px] px-1.5"><span className="underline">V</span>iew</p>
-            <p className="flex items-center h-[18px] px-1.5"><span className="underline">E</span>dit</p>
-            <p className="flex items-center h-[18px] px-1.5"><span className="underline">H</span>elp</p>
-          </>
+        : <DefaultMenu onMaximize={handleMaximize} canMaximize={!isMdScreen} />
         }
       </div>}
 

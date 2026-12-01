@@ -1,5 +1,5 @@
 import { useWindowsContext } from "@/context/WindowsProvider";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import useWindowSize from "./useWindowSize";
 
 export interface Position {
@@ -146,10 +146,11 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
     return () => resizeRef.current?.removeEventListener("mousedown", onResizeMouseDown)
   }, [resizeRef])
 
-  const handleMaximize = () => {
+  // Stable, so the default menu (which takes it) skips drag and resize frames. Reads only refs and setters.
+  const handleMaximize = useCallback(() => {
     if (isMax.current) setRegular();
     else setMax()
-  }
+  }, [])
   const setMax = () => {
     isMax.current = true
     setPosition({

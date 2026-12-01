@@ -6,13 +6,16 @@ import Image from "next/image"
 import Link from "next/link"
 import { FC } from "react"
 
+export const INSTAGRAM_URL = "https://www.instagram.com/ev3_art/"
+export const TWITTER_URL = "https://twitter.com/EV3_art"
+
 const Links: FC<{className?: string}> = ({className}) => {
   return (
     <div className={className}>
-      <Link href="https://www.instagram.com/ev3_art/" target="_blank" aria-label="Instagram" title="Instagram">
+      <Link href={INSTAGRAM_URL} target="_blank" aria-label="Instagram" title="Instagram">
         <InstagramIcon colorClass="stroke-current fill-none stroke-[1.5]" />
       </Link>
-      <Link href="https://twitter.com/EV3_art" target="_blank">
+      <Link href={TWITTER_URL} target="_blank">
         <TwitterIcon sizeClass="h-[13px] w-[13px]" colorClass="fill-current" />
       </Link>
       {/* <Link href="https://collector.sh/EV3" target="_blank">
