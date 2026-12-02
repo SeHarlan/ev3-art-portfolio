@@ -184,3 +184,8 @@ Base: 876abf1
 - T2: while Welcome is still typing, its typed links and buttons stay out of the Tab order (the typed layer is `aria-hidden`); once typed out or skipped they're tabbable as on main
 - B2 waits: the Welcome text update isn't on `main` yet; once it lands, port it into `data/welcome.ts` and recheck before wrap
 
+
+## Follow-up 2
+
+Base: a78cc11
+- B2: merge local `main` (the new Welcome from `direct-welcome-typewriter`, SCOTT-1070 palettes) and port Welcome into the branch's shape: main's copy, line holds and Techtonic window link into `data/welcome.ts`; main's typing pace, blinking cursor and 750×545 window into `components/windows/Home.tsx` and `components/Lines.tsx`, keeping the branch's `sr-only` full copy and typing-time Tab handling; the home Markdown's summary line follows the new copy
