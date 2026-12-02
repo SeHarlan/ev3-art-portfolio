@@ -1,24 +1,24 @@
 # Review: SCOTT-997 Make the portfolio scraper and agent friendly
 
 Tier: Feature (multi-session: works catalog extracted from ~12 windows, desktop moved into a shared layout, per-work routes, semantics pass, generated agent files)
-Reviewed: 2026-12-01 · main at 5654a8d · reviewed ab49635 · final 8110cac · follow-up 1: main at 2efba8b (merged), final 9b802b1
-Panel: general; no Codex pass: visual or device diff
+Reviewed: 2026-12-01 · main at 5654a8d · reviewed ab49635 · final 8110cac · follow-up 1: main at 2efba8b (merged), final 9b802b1 · follow-up 2: main at c29d653 (merged), final 76aceec
+Panel: general; no Codex pass: visual or device diff (follow-up 2 the same)
 Oracle check: no oracles
-Rounds: 1 (round 1 fixed F2; its re-review confirmed the fix and raised F3, which the verifier tracked, so no admitted finding was left for a round 2; hand-back matched: one commit, clean tree). Follow-up 1: 2 (round 1 fixed F5; its re-review confirmed it and raised F6–F8, of which F7 was admitted; round 2 fixed F7 and its re-review found nothing; both hand-backs matched: one commit each, clean tree)
+Rounds: 1 (round 1 fixed F2; its re-review confirmed the fix and raised F3, which the verifier tracked, so no admitted finding was left for a round 2; hand-back matched: one commit, clean tree). Follow-up 1: 2 (round 1 fixed F5; its re-review confirmed it and raised F6–F8, of which F7 was admitted; round 2 fixed F7 and its re-review found nothing; both hand-backs matched: one commit each, clean tree). Follow-up 2: 0 (the reviewer found nothing)
 Counts: 3 fixed, 0 asks, 5 tracked, 0 dropped
 
 ## Acceptance checks
 
-Follow-up 1 reran these on 9b802b1 (the merge of main 2efba8b, T1's stills, T2 and the F5/F7 fixes); 6 and 7 only in part, as each line says.
+Follow-up 2 reran the full check and checks 1, 3, 4 and 5 on 76aceec (the merge of main c29d653 with the new Welcome ported), and check 7 for Welcome; 2 and 6 stand from follow-up 1 on 9b802b1, since B2 changes no work page or desktop markup. Checks 3 and 4 look for the old copy's `I explore art with code.`; they ran with the new copy's line, as plan.md's Elevated decision says.
 
-- Full check: pass — `yarn test` on 9b802b1 → exit 0 (9 files, 87 pass, 0 fail); `yarn build` of 9b802b1 (a `git archive` copy, since the worktree's dev server holds `.next`) → exit 0; lint: none in this repo (`next lint` prompts to configure ESLint)
-- 1 Catalog: 19 works, stills exist: pass — `yarn test` → exit 0; works.test passes, including T1's "every work's still is its own full-size JPEG" (19 stills at `/images/thumbs/<slug>.jpg`, each ≥600px on its long side)
+- Full check: pass — `yarn test` on 76aceec → exit 0 (9 files, 90 pass, 0 fail); `yarn build` of 76aceec (a `git archive` copy) → exit 0; `tsc --noEmit` → exit 0 (reviewer); lint: none in this repo (`next lint` prompts to configure ESLint)
+- 1 Catalog: 19 works, stills exist: pass — `yarn test` on 76aceec → exit 0; works.test passes, including T1's "every work's still is its own full-size JPEG" (19 stills at `/images/thumbs/<slug>.jpg`, each ≥600px on its long side)
 - 2 Work URL server HTML: pass — marker loop over all 19 slugs on the production build of 9463c80 (F5/F7 touch only CSS) → no "missing" lines with the marker `<title` (Next's `<title data-next-head="">`, per plan.md's Elevated decision); every `og:image` and JSON-LD `image` is the work's own `/images/thumbs/<slug>.jpg`, served 200; DUET's sentence present; `/work/nope` → `404`
-- 3 Markdown negotiation: pass — `curl -s -H 'Accept: text/markdown'` on `/work/r3mix` → its Markdown, with the new still `![R3MIX by EV3](https://www.ev3.art/images/thumbs/r3mix.jpg)`; the headers and routes are unchanged since review (no route or config file in follow-up 1's diff). Not repeated on a preview deploy (none exists)
-- 4 Home HTML: pass — the three `curl | grep` counts → `19`, `1`, `1`
-- 5 robots, sitemap, llms files: pass — sitemap `19` work locs, `55` `<image:image>`, `15` `<video:video>`, `xmllint` well-formed; llms.txt `19`; llms-full.txt `20` H1s
+- 3 Markdown negotiation: pass — production build of 76aceec: `/` with `Accept: text/markdown` and `/index.md` → `text/markdown; charset=utf-8`, `Vary: Accept, Accept-Encoding`, each with `I’m a creative technologist. I go by EV3 online.` once and 19 unique work links, Techtonic linking `https://www.ev3.art/work/techtonic`; `/` HTML sends `Vary: Accept` and the alternate link; `/work/duet` Markdown holds DUET's sentence. Not repeated on a preview deploy (none exists)
+- 4 Home HTML: pass — production build of 76aceec: `19` work links, `1` for the new copy's `I’m a creative technologist. I go by EV3 online.`, `1` ItemList (the old `I explore art with code.` → `0`)
+- 5 robots, sitemap, llms files: pass — production build of 76aceec: sitemap `19` work locs; llms.txt `19`, its summary `> I’m a creative technologist. I go by EV3 online. Art portfolio of EV3 — …`; llms-full.txt `20` H1s; `/work/nope` → `404` (image and video counts `55`/`15` from follow-up 1; B2 touches no catalog media)
 - 6 Accessibility snapshot: pass, in part — the dev server's accessibility tree on 9b802b1: icons and folders `button`s named by their labels, the "All works" `link`s to `/work/<slug>`, Welcome a `dialog` with named controls; the folder and Start cascade links and `/work/duet` weren't re-snapshotted (the merge changed only class names and wrappers in that markup)
-- 7 No visible change: pass, in part — production builds of main 2efba8b and the branch, all five palettes (Monochrome, 1-Bit B, 1-Bit W, Classic, Standard) × Tune Out's gallery, the 2024 folder over it, and the Start 2024 cascade, 1440×900: 14 of 15 identical, the 15th 5 px inside a canvas-dithered gallery thumb; keyboard focus on a desktop icon (only with Tab) shows one dotted rect in every palette after F5/F7; Welcome's typed links still open on a mouse click while it types
+- 7 No visible change: pass, in part — production builds of main 2efba8b and the branch, all five palettes (Monochrome, 1-Bit B, 1-Bit W, Classic, Standard) × Tune Out's gallery, the 2024 folder over it, and the Start 2024 cascade, 1440×900: 14 of 15 identical, the 15th 5 px inside a canvas-dithered gallery thumb; keyboard focus on a desktop icon (only with Tab) shows one dotted rect in every palette after F5/F7; Welcome's typed links still open on a mouse click while it types. Follow-up 2: production builds of main c29d653 and 76aceec, 1440×900, all four palettes (1-Bit B, 1-Bit W, Monochrome, Classic): Welcome after Skip byte-identical screenshots in all four, both 750×545 with no scroll bar, the block cursor shown while typing on both; the reviewer rendered main's and the branch's Welcome at every typed count 0–886, identical markup apart from main's text `<span>`s
 
 ## Asks
 
@@ -45,6 +45,7 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
 - Look over the 12 new stills in `public/images/thumbs/` (`3xgp`, `r3mix`, `on-being-human`, `ceasefire`, `remember-exe`, `s34s0ns`, `exaltation-of-isaac`, `progress`, `a-single-path`, `t3rra`, `a-flower-blooms-in-autumn`, `tune-out` `.jpg`) → each is its work's first piece; 3xGP, R3MIX and remember.exe are one moment of a moving piece, so pick another frame if you'd rather
 - In My Computer, switch to 1-Bit B, then 1-Bit W, click empty desktop and press Tab → one dotted rect around "My Computer"'s label, in ink; a mouse click shows none
 - Reload, and while Welcome is still typing press Tab → focus skips Welcome's half-typed links; after Skip, Tab reaches Sk3tch, Techtonic and "click here"
+- Reload and watch Welcome type → main's new copy and pace, the blinking cursor on its holds; Techtonic opens the Techtonic window, as on main
 
 ## Findings
 
@@ -62,7 +63,9 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
 - B1. 2026-12-01 "update this branch with all the latest changes from local main, make sure everything is still up to date with the content of the website"
   Done: 2026-12-01, 464fdaa, repro windows.test "SCOTT-997 B1: the moved desktop keeps main's palette hooks"
 - B2. 2026-12-01 "the welcome text is being updated. so we'll need to check on it once its done before we wrap up this task"
+  Done: 2026-12-01, 76aceec, repro agentOutputs.test "SCOTT-997 B2: the home Markdown and llms.txt carry main's new Welcome text"
 
 ## Follow-ups
 
 - 2026-12-01 follow-up 1: base 876abf1, head 9b802b1; did B1, T1, T2 (B2 waits for the Welcome text update to land on main); review: general; no Codex pass: visual or device diff, 2 fixed, 0 new asks, 3 tracked, 0 dropped
+- 2026-12-01 follow-up 2: base a78cc11, head 76aceec; did B2 (merged main c29d653 with the new Welcome and SCOTT-1070 palettes, ported Welcome into `data/welcome.ts`, `Lines` and `Home.tsx`); review: general; no Codex pass: visual or device diff, 0 fixed, 0 new asks, 0 tracked, 0 dropped

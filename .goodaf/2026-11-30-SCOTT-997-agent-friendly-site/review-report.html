@@ -51,9 +51,9 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 <h1>SCOTT-997 Make the portfolio scraper and agent friendly</h1>
 <div class="status">
   <p class="verdict ok">Ready for your check</p>
-  <p>Built on <code>goodaf/SCOTT-997-agent-friendly-site</code>, not merged · reviewed commit <code>ab49635</code>, final <code>9b802b1</code> after follow-up 1 (base <code>876abf1</code>) · ticket In Review</p>
-  <p>Follow-up 1 did B1 (merged today's <code>main</code>), T1 (full-size stills) and T2 (Welcome typing focus). B2, the Welcome text update, waits for that change to land on <code>main</code>.</p>
-  <p>Review: general reviewer; no Codex pass: visual or device diff · 1 fix round in review, 2 in follow-up 1</p>
+  <p>Built on <code>goodaf/SCOTT-997-agent-friendly-site</code>, not merged · reviewed commit <code>ab49635</code>, final <code>76aceec</code> after follow-up 2 (base <code>a78cc11</code>) · ticket In Review</p>
+  <p>Follow-up 1 did B1 (merged <code>main</code>), T1 (full-size stills) and T2 (Welcome typing focus). Follow-up 2 did B2: merged <code>main</code> again (<code>c29d653</code>, with the new Welcome and the SCOTT-1070 palettes) and ported the new Welcome copy, pace, cursor and window size into the branch's <code>data/welcome.ts</code>.</p>
+  <p>Review: general reviewer; no Codex pass: visual or device diff · 1 fix round in review, 2 in follow-up 1, none needed in follow-up 2 (no findings)</p>
   <p>Running at <a href="http://localhost:3100">http://localhost:3100</a> (dev server)</p>
 </div>
 
@@ -66,19 +66,20 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   <li>Look over the 12 new stills in <code>public/images/thumbs/</code> (<code>3xgp</code>, <code>r3mix</code>, <code>on-being-human</code>, <code>ceasefire</code>, <code>remember-exe</code>, <code>s34s0ns</code>, <code>exaltation-of-isaac</code>, <code>progress</code>, <code>a-single-path</code>, <code>t3rra</code>, <code>a-flower-blooms-in-autumn</code>, <code>tune-out</code>) → each is its work's first piece; 3xGP, R3MIX and remember.exe are one moment of a moving piece, so pick another frame if you'd rather</li>
   <li>In My Computer, switch to 1-Bit B, then 1-Bit W, click empty desktop and press Tab → one dotted rect around "My Computer"'s label, in ink; a mouse click shows none</li>
   <li>Reload, and while Welcome is still typing press Tab → focus skips Welcome's half-typed links; after Skip, Tab reaches Sk3tch, Techtonic and "click here"</li>
+  <li>Reload and watch Welcome type → main's new copy and pace, the blinking cursor on its holds; Techtonic opens the Techtonic window, as on <code>main</code></li>
 </ul>
 
 <h2>Outcome</h2>
 <div class="wide"><table>
   <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
-  <tr><td>—</td><td>Full check</td><td class="pass">pass</td><td><code>yarn test</code> on <code>9b802b1</code> → exit 0, 87 pass, 0 fail; <code>yarn build</code> of <code>9b802b1</code> → exit 0</td></tr>
+  <tr><td>—</td><td>Full check</td><td class="pass">pass</td><td><code>yarn test</code> on <code>76aceec</code> → exit 0, 90 pass, 0 fail; <code>yarn build</code> of <code>76aceec</code> → exit 0</td></tr>
   <tr><td>1</td><td>Catalog: 19 works, stills exist</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0; every still is its own <code>/images/thumbs/&lt;slug&gt;.jpg</code>, ≥600px on its long side</td></tr>
-  <tr><td>2</td><td>Work URL server HTML</td><td class="pass">pass</td><td>Marker loop over all 19 slugs (title as <code>&lt;title</code>) → no missing lines; every <code>og:image</code> and JSON-LD image is the work's own still, served 200; <code>/work/nope</code> → 404</td></tr>
-  <tr><td>3</td><td>Markdown negotiation</td><td class="pass">pass</td><td><code>Accept: text/markdown</code> on <code>/work/r3mix</code> → Markdown with the new still; routes and headers unchanged since review</td></tr>
-  <tr><td>4</td><td>Home HTML</td><td class="pass">pass</td><td><code>19</code>, <code>1</code>, <code>1</code></td></tr>
-  <tr><td>5</td><td>robots, sitemap, llms files</td><td class="pass">pass</td><td>sitemap 19 work locs, 55 images, 15 videos, well-formed; llms.txt 19; llms-full.txt 20 H1s</td></tr>
+  <tr><td>2</td><td>Work URL server HTML</td><td class="pass">pass</td><td>Follow-up 1 on <code>9b802b1</code>: marker loop over all 19 slugs (title as <code>&lt;title</code>) → no missing lines; every <code>og:image</code> and JSON-LD image is the work's own still, served 200. Follow-up 2: <code>/work/nope</code> → 404; B2 changes no work page</td></tr>
+  <tr><td>3</td><td>Markdown negotiation</td><td class="pass">pass</td><td>Production build of <code>76aceec</code>: <code>/</code> with <code>Accept: text/markdown</code> and <code>/index.md</code> → <code>text/markdown</code>, <code>Vary: Accept</code>, the new Welcome copy and 19 work links, Techtonic linking its work page; HTML sends <code>Vary: Accept</code> and the alternate link. Run with the new copy's line, since the check names the old one</td></tr>
+  <tr><td>4</td><td>Home HTML</td><td class="pass">pass</td><td><code>19</code>, <code>1</code> (the new copy's "I’m a creative technologist. I go by EV3 online."), <code>1</code></td></tr>
+  <tr><td>5</td><td>robots, sitemap, llms files</td><td class="pass">pass</td><td>Production build of <code>76aceec</code>: sitemap 19 work locs; llms.txt 19, its summary now the new copy's second line; llms-full.txt 20 H1s (55 images, 15 videos, well-formed in follow-up 1)</td></tr>
   <tr><td>6</td><td>Accessibility snapshot</td><td class="pass">pass, in part</td><td>Dev server on <code>9b802b1</code>: icons and folders named buttons, "All works" links, Welcome a dialog; folder/Start links and <code>/work/duet</code> not re-snapshotted (the merge changed only classes and wrappers there)</td></tr>
-  <tr><td>7</td><td>No visible change</td><td class="pass">pass, in part</td><td><code>main</code> 2efba8b vs branch, all 5 palettes × gallery, folder, Start cascade, 1440×900: 14 of 15 identical, the 15th 5 px inside a dithered thumb; keyboard focus shows one rect in every palette</td></tr>
+  <tr><td>7</td><td>No visible change</td><td class="pass">pass, in part</td><td><code>main</code> 2efba8b vs branch, all 5 palettes × gallery, folder, Start cascade, 1440×900: 14 of 15 identical, the 15th 5 px inside a dithered thumb; keyboard focus shows one rect in every palette. Follow-up 2: Welcome after Skip byte-identical to <code>main</code> <code>c29d653</code> in all four palettes, 750×545, no scroll bar; cursor shows while typing</td></tr>
 </table></div>
 
 <h2>Deviations from the spec</h2>
@@ -104,6 +105,12 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 </div>
 
 <div class="elevated">
+  <p><strong>Follow-up 2, B2: checks 3 and 4 look for <code>I explore art with code.</code>, which the new Welcome copy drops.</strong></p>
+  <p>Options: edit the acceptance text, or run the checks with the new copy's line.</p>
+  <p>Chose: the new copy's "I’m a creative technologist. I go by EV3 online.", the acceptance text left as is.</p>
+  <p>Reverse: none needed.</p>
+</div>
+<div class="elevated">
   <p><strong>Follow-up 1, T2: while Welcome types, its typed links and buttons sat in the Tab order inside the <code>aria-hidden</code> layer.</strong></p>
   <p>Options: keep them out of the Tab order until typing ends; drop <code>aria-hidden</code> while typing (screen readers would hear half-typed text); render the typed text without links until done (a mouse click mid-typing would stop opening Sk3tch).</p>
   <p>Chose: the first. No change for mouse, touch or screen readers; keyboard users wait about 10 s or press Skip.</p>
@@ -111,7 +118,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 </div>
 
 <h2>Decided for you</h2>
-<details><summary>46 decisions</summary>
+<details><summary>47 decisions</summary>
 <ul>
   <li>Slugs: kebab-case of each work's name (<code>3xgp</code>, <code>its-just-noise</code>, <code>remember-exe</code>, <code>s34s0ns</code>, <code>t3rra</code>…)</li>
   <li>About text transcribed verbatim from each window; Sk3tch's from its in-app line plus Welcome's London show sentence</li>
@@ -158,6 +165,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   <li>Work Markdown order: title, facts, summary, still, About, Pieces, Media, Links, canonical</li>
   <li>Sitemap images: each work's still plus its gallery images; videos with their own title and thumbnail</li>
   <li>Follow-up 1: the 12 new stills are each work's first piece, element screenshots of the maximized window at 1200px (R3MIX on the GPU, s34s0ns at its 618px source size); every still is <code>/images/thumbs/&lt;slug&gt;.jpg</code></li>
+  <li>Follow-up 2: llms.txt's summary reads "I’m a creative technologist. I go by EV3 online." plus the site description, as the old one used Welcome's first lines</li>
   <li>Follow-up 1: <code>twitter:card</code> stays <code>summary_large_image</code>; video sitemap entries keep each video's own small thumbnail</li>
 </ul>
 </details>
@@ -171,7 +179,9 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   <li>Lint: none in this repo (<code>next lint</code> prompts to configure ESLint).</li>
   <li>The dev console shows a hydration warning on the window title-bar icon's empty <code>filter</code> style; it comes from <code>Window.tsx</code> code that's the same on the merge-base, not from this branch.</li>
   <li>The before/after screenshot folders under the task folder's <code>screens/</code> stay uncommitted, as the plan says.</li>
-  <li>B2: the Welcome text update isn't on <code>main</code> yet, so it isn't ported or checked here; on this branch Welcome's copy lives in <code>data/welcome.ts</code>, so the merge will need it moved there.</li>
+  <li>Follow-up 2 didn't rerun check 2's 19-slug marker loop, check 6's accessibility snapshot or check 7's folder and Start screens: B2 changes only Welcome, the home Markdown and llms.txt.</li>
+  <li>Main's Welcome pacing test draws random waits, so it can come out differently from run to run; it passed in every run here.</li>
+  <li>The follow-up 2 reviewer ran <code>npx tsx</code> for its markup comparison, which downloaded <code>tsx</code> into the npm exec cache, outside the repo; nothing in the repo changed.</li>
   <li>The one-bit focus fixes (F5, F7) use <code>:has()</code>, checked only in Chrome; Safari 15.4+ and Firefox 121+ support it, but neither was run.</li>
   <li>Whether Safari or Firefox fetch the hidden details still (T3); Chrome didn't.</li>
   <li>Video sitemap entries still carry each video's 96px-or-smaller selector thumbnail as <code>thumbnail_loc</code>, below Google's 160×90 minimum.</li>
@@ -209,7 +219,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 <p class="muted">Done in follow-up 1: T1 share-preview stills (<code>6c621da</code>), T2 Welcome typing focus (<code>9463c80</code>).</p>
 
 <footer>
-  <p>Answer in the review session, one line: "T3 in", "all as recommended", or a bug you found. B2 (the Welcome text update) runs as follow-up 2 once that change is on <code>main</code>.</p>
+  <p>Answer in the follow-up session, one line: "T3 in", "all as recommended", or a bug you found.</p>
   <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-997-agent-friendly-site/.goodaf/2026-11-30-SCOTT-997-agent-friendly-site/review.md</code></p>
 </footer>
 
