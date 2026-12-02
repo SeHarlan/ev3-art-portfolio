@@ -37,6 +37,7 @@ Palettes live in `context/ThemeProvider.tsx` (`THEMES`, `PALETTES`, `DEFAULT_THE
 ## Progress
 
 - 2026-12-01 plan written
+- 2026-12-01 step 1: THEMES/PALETTES are 1-Bit B, 1-Bit W, Monochrome (gray), Classic; DEFAULT_THEME bw-dark; checks 1 pass (SSR `<html data-p95-theme="bw-dark">` with localStorage cleared; My Computer and View menu both list 1-Bit B, 1-Bit W, Monochrome, Classic)
 
 ## Decisions
 
