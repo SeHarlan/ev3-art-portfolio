@@ -8,8 +8,11 @@ export type Segment =
   | { type: "window", text: string, windowKey: string | (() => ArtPick) }
   | { type: "href", text: string, href: string }
 
-/** `tight` drops the paragraph's bottom margin; `bold` sets it in bold. */
-export type TextLine = { type: "p" | "li", segments: Segment[], tight?: boolean, bold?: boolean }
+/**
+ * `tight` drops the paragraph's bottom margin; `bold` sets it in bold; `hold` is how many milliseconds
+ * Welcome's typing holds on the line's end, cursor blinking, instead of its usual line pause.
+ */
+export type TextLine = { type: "p" | "li", segments: Segment[], tight?: boolean, bold?: boolean, hold?: number }
 
 export type Line =
   | TextLine

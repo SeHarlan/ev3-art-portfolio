@@ -1,22 +1,21 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
-// Sk3tch's palette keys: gray is Monochrome, win95 is Classic, bw-dark is
-// 1-Bit B and bw is 1-Bit W (both drawn by styles/globals.css, Sk3tch's chrome too).
-// standard is the original gray, kept for now to compare with Monochrome.
-export const THEMES = ["gray", "win95", "bw", "bw-dark", "standard"] as const
+// Sk3tch's palette keys: bw-dark is 1-Bit B, bw is 1-Bit W, gray is Monochrome
+// (Sk3tch's own gray) and win95 is Classic. styles/globals.css draws them all,
+// Sk3tch's chrome too.
+export const THEMES = ["bw-dark", "bw", "gray", "win95"] as const
 export type Theme = typeof THEMES[number]
 
 /** Each palette's label, in menu order, for My Computer and the View menu. */
 export const PALETTES: { value: Theme, label: string }[] = [
-  { value: "gray", label: "Monochrome" },
   { value: "bw-dark", label: "1-Bit B" },
   { value: "bw", label: "1-Bit W" },
+  { value: "gray", label: "Monochrome" },
   { value: "win95", label: "Classic" },
-  { value: "standard", label: "Standard" },
 ]
 
 export const THEME_STORAGE_KEY = "ev3-p95-theme"
-export const DEFAULT_THEME: Theme = "gray"
+export const DEFAULT_THEME: Theme = "bw-dark"
 export const THEME_ATTRIBUTE = "data-p95-theme"
 
 interface ThemeContextValue {

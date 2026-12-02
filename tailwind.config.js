@@ -37,11 +37,16 @@ module.exports = {
         exit: {
           "0%": { transform: "translate(0rem, 0rem) scale(1)", opacity: 1 },
           "100%": { transform: "translate(-7rem, 10rem) scale(0.75)", opacity: 0 },
+        },
+        blink: {
+          "0%, 100%": { opacity: 1 },
+          "50%": { opacity: 0 },
         }
       },
       animation: {
         enter: "enter 0.2s forwards",
-        exit: "exit 0.2s forwards"
+        exit: "exit 0.2s forwards",
+        blink: "blink 1s steps(1, end) infinite"
       }
     }
   },

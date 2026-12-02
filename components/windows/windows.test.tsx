@@ -19,7 +19,7 @@ import { PIECES } from "../../data/pieces";
 import { workPathOf } from "../../data/works";
 import FindWindow from "./Find";
 import FolderWindow from "./Folder";
-import HomeWindow from "./Home";
+import HomeWindow, { WAITS, renderWelcome } from "./Home";
 import SettingsWindow from "./Settings";
 import InTheBeginningWindow from "./InTheBeginning";
 import MaurerWindow from "./Maurer";
@@ -704,4 +704,48 @@ test("SCOTT-997 T2: while Welcome is still typing, what it has typed so far stay
   const controls = typedLayer.match(/<(a|button) [^>]*>/g) ?? [];
   assert.ok(controls.length > 0, typedLayer);
   for (const tag of controls) assert.match(tag, /tabindex="-1"/, tag);
+});
+
+test("Welcome types the new copy at a natural pace, with longer pauses at sentences, links, lines and the marked buffers", () => {
+  const welcome = (typed: number, cursor?: { blinking: boolean }) =>
+    html(<WindowsContext.Provider value={{} as never}>{renderWelcome(typed, cursor)}</WindowsContext.Provider>);
+  const plain = (markup: string) => markup.replace(/<[^>]+>/g, "");
+  const final = welcome(WAITS.length - 1);
+  for (const line of [
+    "Hello.",
+    "I’m a creative technologist. I go by EV3 online.",
+    "I like to experiment and explore artistic expression with code.",
+    "I like falling down random tech rabbit holes and digging around, breaking things and mashing things together.",
+    "Sometimes I’ll come back up with something worth sharing.",
+    "I have recently finished two large projects:",
+    "Sk3tch, an interactive glitch drawing program. Showcased as an interactive installation in London, 2026 for the “mallow x Caravana: A Group Show” exhibit.",
+    "Techtonic, a long-form generative collection. An exploration of pixels and natural movement. Digital systems with a life of their own, colliding and breaking apart, ebbing and flowing over time.",
+    "To explore my full portfolio double click on any of the folders, or click here for a random piece.",
+    "Click My Computer to sort the works into different groupings and change other elements of the site.",
+    "Sincerely,",
+    "EV3",
+  ]) assert.ok(plain(final).includes(line), `final text lacks: ${line}`);
+  assert.ok(final.includes('<button class="underline">Techtonic</button>'), "Techtonic doesn't open its window");
+  assert.ok(!final.includes("mallow.art/gumball"), "Techtonic still links the mint");
+  assert.ok(welcome(0, { blinking: true }).includes("animate-blink"));
+
+  // The text shown at each count typed, and the mean wait where it ends a given way.
+  const shown = WAITS.map((_, typed) => plain(welcome(typed)));
+  const mean = (ends: (text: string, typed: number) => boolean) => {
+    const waits = WAITS.filter((_, typed) => typed > 0 && ends(shown[typed], typed));
+    assert.ok(waits.length, "no such place");
+    return waits.reduce((sum, wait) => sum + wait, 0) / waits.length;
+  };
+  // Inside a line: the next character is on the same line.
+  const blocks = WAITS.map((_, typed) => (welcome(typed).match(/<(p|li|div)\b/g) ?? []).length);
+  const sameLine = (typed: number) => typed + 1 < WAITS.length && blocks[typed + 1] === blocks[typed];
+  const key = mean((text, typed) => /[a-z]$/.test(text) && sameLine(typed));
+  const sentence = mean((text, typed) => /[.:]$/.test(text) && sameLine(typed));
+  const link = mean((text) => /(Sk3tch|Techtonic|click here|My Computer)$/.test(text));
+  const lineBreak = mean((text, typed) => /[.:]$/.test(text) && !sameLine(typed) && !/(online|together|sharing)\.$/.test(text));
+  const hold = (end: string) => WAITS[shown.findIndex((text) => text.endsWith(end))];
+  assert.ok(key < 120, `typing too slow: ${key}`);
+  assert.ok(key + 200 < sentence && sentence < lineBreak, `key ${key}, sentence ${sentence}, line ${lineBreak}`);
+  assert.ok(link > key + 250, `no pause after links: ${link}`);
+  for (const end of ["EV3 online.", "mashing things together.", "something worth sharing."]) assert.ok(hold(end) > lineBreak * 1.5, `no buffer after ${end}`);
 });

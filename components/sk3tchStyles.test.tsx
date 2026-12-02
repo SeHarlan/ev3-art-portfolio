@@ -32,3 +32,25 @@ test("SCOTT-1055: no class the work selector renders is styled by Sk3tch's page-
   const shared = Array.from(rendered).filter((c) => sk3tchClasses.has(c));
   assert.deepEqual(shared, [], "classes Sk3tch's CSS also styles");
 });
+
+test("SCOTT-1070: Sk3tch's View-menu theme items are hidden inside the portfolio", () => {
+  // The bundle builds them as .p95-menu-item buttons with data-shell `theme-<key>`
+  // in the View menu, then a separator before Full View.
+  // Minified identifiers change on every rebuild, so match only the strings.
+  assert.match(
+    bundle,
+    /\(\w+, "warp"\)[^]*?"data-shell": `theme-\$\{[^]*?"data-shell": "full-view"/,
+    "theme items with data-shell theme-<key> sit between Warp and Full View",
+  );
+  assert.match(bundle, /"button", "p95-menu-item"/, "menu items keep class p95-menu-item");
+  assert.match(bundle, /"div", "p95-separator"\)/, "separators keep class p95-separator");
+
+  const css = readFileSync(join(process.cwd(), "styles/globals.css"), "utf8");
+  assert.ok(
+    css.includes(
+      "[data-sk3tch-host] .p95-menu-item[data-shell^='theme-'],\n" +
+        "[data-sk3tch-host] .p95-menu-item[data-shell^='theme-'] + .p95-separator {\n  display: none;",
+    ),
+    "globals.css hides the theme items and the separator after them",
+  );
+});

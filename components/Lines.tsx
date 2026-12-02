@@ -30,6 +30,14 @@ export const lineEnds = (lines: Line[]): number[] => {
   return lines.map(line => (sum += lineLength(line)))
 }
 
+// A block cursor in the text color, after Welcome's last typed character; it blinks while the typing holds.
+const Cursor: FC<{ blinking: boolean }> = ({ blinking }) => (
+  <span
+    aria-hidden
+    className={clsx("inline-block w-[0.5em] h-[1em] -mb-[0.15em] ml-px bg-current", blinking && "animate-blink")}
+  />
+)
+
 const renderSegment = (segment: Segment, shown: number, key: number, tabIndex?: number) => {
   const visible = segment.text.slice(0, shown)
   switch (segment.type) {
@@ -49,10 +57,12 @@ interface LinesProps {
   typed?: number;
   /** False for text that's only visually hidden: its links and buttons stay out of the Tab order. */
   tabbable?: boolean;
+  /** While typing, a cursor after the last line typed into, or alone before anything is typed. */
+  cursor?: { blinking: boolean };
 }
 
 /** Rich-text lines as markup, consecutive list items grouped into one list. */
-const Lines: FC<LinesProps> = ({ lines, paragraphClassName, listClassName, typed = Infinity, tabbable = true }) => {
+const Lines: FC<LinesProps> = ({ lines, paragraphClassName, listClassName, typed = Infinity, tabbable = true, cursor }) => {
   const tabIndex = tabbable ? undefined : -1
   const blocks: ReactNode[] = []
   let items: ReactNode[] = []
@@ -62,7 +72,16 @@ const Lines: FC<LinesProps> = ({ lines, paragraphClassName, listClassName, typed
     items = []
   }
 
+  // The last line typed into, which the cursor ends.
+  let cursorLine = -1
   let remaining = typed
+  lines.forEach((line, index) => {
+    if (remaining <= 0) return
+    cursorLine = index
+    remaining -= lineLength(line)
+  })
+
+  remaining = typed
   lines.forEach((line, index) => {
     if (remaining <= 0) return
 
@@ -86,6 +105,7 @@ const Lines: FC<LinesProps> = ({ lines, paragraphClassName, listClassName, typed
       segments.push(renderSegment(segment, shown, segmentIndex, tabIndex))
       remaining -= shown
     })
+    if (cursor && index === cursorLine) segments.push(<Cursor key="cursor" blinking={cursor.blinking} />)
 
     if (line.type === "li") items.push(<li key={index}>{segments}</li>)
     else {
@@ -95,6 +115,7 @@ const Lines: FC<LinesProps> = ({ lines, paragraphClassName, listClassName, typed
     }
   })
   flushList()
+  if (cursor && cursorLine < 0) blocks.push(<p key="cursor"><Cursor blinking={cursor.blinking} /></p>)
   return <>{blocks}</>
 }
 
