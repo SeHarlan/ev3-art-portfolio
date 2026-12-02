@@ -38,6 +38,8 @@ Palettes live in `context/ThemeProvider.tsx` (`THEMES`, `PALETTES`, `DEFAULT_THE
 
 - 2026-12-01 plan written
 - 2026-12-01 step 1: THEMES/PALETTES are 1-Bit B, 1-Bit W, Monochrome (gray), Classic; DEFAULT_THEME bw-dark; checks 1 pass (SSR `<html data-p95-theme="bw-dark">` with localStorage cleared; My Computer and View menu both list 1-Bit B, 1-Bit W, Monochrome, Classic)
+- 2026-12-01 step 2: gray block takes Standard's values on `:root` and `.p95-root`; old Monochrome block and every `standard` selector removed (1067 icon rules now `[data-p95-theme='gray']`); checks 2 pass (clicking each My Computer palette: Sk3tch `.p95-root` `data-p95-theme` equals `<html>`'s for bw-dark, bw, gray, win95, and 9 chrome tokens incl. `--p95-face` equal `:root`'s; Sk3tch caught up ~1s after each click because the browser pane was hidden, which throttles its frames)
+- 2026-12-01 step 3: `[data-sk3tch-host]` hides `.p95-menu-item[data-shell^='theme-']` and the separator after them; guard test in `components/sk3tchStyles.test.tsx`; checks 3 pass (`yarn test` exit 0, 67 pass incl. the new test; Sk3tch's View menu shows Zoom In, Zoom Out, Actual Size, sep, Glow, Warp, one sep, Full View). Steps 2 and 3 share one commit, since both edit `styles/globals.css`.
 
 ## Decisions
 

@@ -32,7 +32,7 @@
   }
 }
 /* Sk3tch's Win95 palettes (sk3tch paint.css). Classic (win95) is the base;
-   [data-p95-theme] on <html> swaps to gray (Monochrome). */
+   [data-p95-theme] on <html> swaps to the other palettes. */
 :root {
   /* fallback for the useVHOverride hook */
   --vh: 1vh; 
@@ -96,12 +96,10 @@
     0 0 / calc(2 * var(--u)) calc(2 * var(--u));
 }
 
-/* Grayscale: Win95 bevels, every hue mapped to a gray. Standard (temporary,
-   for comparison) is Sk3tch's own gray, so it also sets Sk3tch's tokens,
-   which otherwise fall back to Classic for a key Sk3tch doesn't know.
-   Monochrome (gray) adjusts a few below. */
-:root:is([data-p95-theme='gray'], [data-p95-theme='standard']),
-:root[data-p95-theme='standard'] .p95-root {
+/* Monochrome (gray): Win95 bevels, every hue mapped to a gray. These are
+   Sk3tch's own gray values, set on its chrome too so the two always agree. */
+:root[data-p95-theme='gray'],
+:root[data-p95-theme='gray'] .p95-root {
   --p95-face: #d8d8d8;
   --p95-light: #f2f2f2;
   /* 64 under the face, as Win95's #808080 is under its #c0c0c0. */
@@ -121,15 +119,6 @@
   --p95-icon-red: #404040;
   --p95-icon-maroon: #303030;
   --p95-paper: #f7f7f7;
-}
-/* Monochrome: a brighter face, a darker desktop and highlights, Sk3tch's
-   chrome too (over its bundled gray). */
-:root[data-p95-theme='gray'],
-:root[data-p95-theme='gray'] .p95-root {
-  --p95-face: #e0e0e0;
-  --p95-title-bg: #0e0e0e;
-  --p95-select-bg: #000000;
-  --p95-desktop: #3c3c3c;
 }
 
 /* One-bit: every chrome pixel is ink or paper. 1-Bit W is black ink on white
@@ -367,10 +356,10 @@ html, body {
 .ev3-icon-invert {
   filter: invert(1);
 }
-/* Icons follow the palette (SCOTT-1067): gray under Monochrome and Standard; under the
+/* Icons follow the palette (SCOTT-1067): gray under Monochrome; under the
    one-bit palettes pixel icons are thresholded to ink and paper (inverted in
    1-Bit B) and art is dithered. Filters from components/IconFilters.tsx. */
-:root:is([data-p95-theme='gray'], [data-p95-theme='standard']) :is(.ev3-icon-pixel, .ev3-icon-art) {
+:root[data-p95-theme='gray'] :is(.ev3-icon-pixel, .ev3-icon-art) {
   filter: grayscale(1);
 }
 :root[data-p95-theme='bw'] .ev3-icon-pixel {
@@ -388,7 +377,7 @@ html, body {
   image-rendering: pixelated;
 }
 /* Maurer's title-bar logo: inverted first, so it reads as title text (paper). */
-:root:is([data-p95-theme='gray'], [data-p95-theme='standard']) .ev3-icon-invert {
+:root[data-p95-theme='gray'] .ev3-icon-invert {
   filter: invert(1) grayscale(1);
 }
 :root[data-p95-theme='bw'] .ev3-icon-invert {
@@ -502,6 +491,15 @@ html, body {
    the size-adjusted UI face. */
 [data-sk3tch-host] .p95-root {
   --p95-font: 'W95FA UI';
+}
+
+/* Sk3tch follows the portfolio's palette, so its View menu's theme items are
+   hidden here, with the separator after them (one stays before Full View).
+   The standalone app keeps them. components/sk3tchStyles.test.tsx checks the
+   bundle still names them this way. */
+[data-sk3tch-host] .p95-menu-item[data-shell^='theme-'],
+[data-sk3tch-host] .p95-menu-item[data-shell^='theme-'] + .p95-separator {
+  display: none;
 }
 
 /* Sk3tch's chrome in the one-bit palettes. Its rules spell out bevels and
