@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review SCOTT-1067</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e6; --panel: #f6f6f8;
+  --accent: #2856d8; --bad: #b3261e; --bad-bg: #fdecea; --ok: #1e7b34; --ok-bg: #e7f4ea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --fg: #e8e8ea; --muted: #a0a0a8; --line: #2e2e33; --panel: #1f1f23;
+    --accent: #8aa8ff; --bad: #ff8a80; --bad-bg: #3a1d1b; --ok: #7fd18f; --ok-bg: #18301e; --warn: #f0c060; --warn-bg: #352b14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.status { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.status p { margin: 2px 0; }
+.verdict { font-weight: 600; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+.elevated { background: var(--warn-bg); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.elevated p { margin: 3px 0; }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.wide { overflow-x: auto; }
+ul { padding-left: 20px; }
+.muted { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SCOTT-1067 Icons follow the selected palette (Monochrome and 1-bit) via filters</h1>
+<div class="status">
+  <p class="verdict ok">Ready for your check</p>
+  <p>Built on <code>goodaf/SCOTT-1067-icon-palette-filters</code>, not merged · reviewed commit <code>38b2872</code>, final <code>38b2872</code> · ticket In Review</p>
+  <p>Review: general reviewer; no Codex pass: visual or device diff · 0 fix rounds</p>
+  <p>Running at <a href="http://localhost:3067">http://localhost:3067</a></p>
+</div>
+
+<h2>Asks</h2>
+<p>None.</p>
+
+<h2>Worth checking by hand</h2>
+<ul>
+  <li>Open http://localhost:3067 in Firefox and in Safari on a 2× screen; switch Monochrome, Standard, 1-Bit W, 1-Bit B and Classic; look at the desktop, the 2023 folder in Large Icons, DUET's and Maurer Expanse's title bars, and the taskbar → icons gray under Monochrome and Standard; ink and paper with dithered art under the 1-bit palettes (white outlines under 1-Bit B); Classic unchanged</li>
+  <li>In Safari under 1-Bit W, reload and watch the art thumbnails as they appear → a brief SVG-filter dither, or nothing odd, before the fine canvas dither; never color art or a blank box that stays</li>
+</ul>
+
+<h2>Outcome</h2>
+<div class="wide"><table>
+  <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
+  <tr><td>1</td><td>Monochrome and Standard gray; Classic identical to main</td><td class="pass">pass</td><td><code>capture.mjs</code> worktree (40 shots) and main (4 shots), exit 0; <code>pixelcount.mjs --gray</code> 16/16 exit 0; <code>pixelcount.mjs --against main</code> 4/4 exit 0</td></tr>
+  <tr><td>2</td><td>1-bit: only #000/#fff at DPR 1 and 2, art an 8×8 Bayer dither</td><td class="pass">pass</td><td><code>pixelcount.mjs</code> 16/16 exit 0, all <code>colors: #000000 #ffffff</code>; 76/76 art icons <code>ev3-icon-dithered</code>; <code>yarn test</code> exit 0</td></tr>
+  <tr><td>3</td><td>Firefox and Safari match Chrome</td><td>your check</td><td>Not run by agents; see Worth checking by hand</td></tr>
+  <tr><td>—</td><td>Full check</td><td class="pass">pass</td><td><code>yarn test</code> exit 0; <code>npx tsc --noEmit -p tsconfig.json</code> exit 0</td></tr>
+</table></div>
+
+<h2>Deviations from the spec</h2>
+<p>None.</p>
+
+<h2>Elevated decisions</h2>
+<div class="elevated">
+  <p><strong>Firefox and Safari can't be driven by the agents (browsers are read-only to computer use; Playwright's Firefox and WebKit builds would be a download).</strong></p>
+  <p>Options: install Playwright's Firefox/WebKit builds (needs your yes), drive Safari with AppleScript (needs a Safari setting change), or your own check.</p>
+  <p>Chose: your check in review, no download and no settings change.</p>
+  <p>Reverse: approve the Playwright browser install and add them to <code>capture.mjs</code>.</p>
+</div>
+<div class="elevated">
+  <p><strong>Maurer's <code>small-alt-logo.png</code> vanished under 1-Bit B when dithered as art.</strong></p>
+  <p>Options: keep it art with Maurer-only invert rules, or class it with the pixel icons.</p>
+  <p>Chose: pixel icon, one list entry; its title-bar copy inverts first, then thresholds, so it matches the title text.</p>
+  <p>Reverse: drop it from <code>PIXEL_ICONS</code> in <code>data/groups.ts</code> and restore the art-invert rules.</p>
+</div>
+<div class="elevated">
+  <p><strong>Your direction: Standard follows Monochrome's gray filter.</strong></p>
+  <p>Chose: Standard icons are gray; only Classic is unchanged.</p>
+  <p>Reverse: drop <code>[data-p95-theme='standard']</code> from the two <code>:is()</code> icon selectors in <code>styles/globals.css</code>.</p>
+</div>
+<div class="elevated">
+  <p><strong>Your direction: art under the 1-bit palettes is a canvas 8×8 Bayer dither at device pixels in every browser, not only Safari's fallback.</strong></p>
+  <p>Chose: <code>components/DitheredIcon.tsx</code>; the <code>#ev3-dither</code> SVG filter shows until the canvas is ready or if it fails. Departs from the original "filters only" rule.</p>
+  <p>Reverse: unwrap the three <code>DitheredIcon</code> uses and delete <code>components/DitheredIcon.tsx</code> and the <code>.ev3-icon-dithered</code> rule.</p>
+</div>
+
+<h2>Decided for you</h2>
+<details><summary>4 decisions</summary>
+<ul>
+  <li>Icon kind marked by a class from one helper (<code>iconKindClass</code>): not <code>src</code> selectors, since next/image rewrites PNG URLs</li>
+  <li>Pixel-icon threshold: 0.6 in sRGB, matching the chrome glyph tokens' dark/light split</li>
+  <li>1-Bit B pixel icons: a second threshold filter with an inverted table, not a chained <code>invert(1)</code></li>
+  <li>The <code>--p95-bitmap-filter</code> EV3-logo rule on <code>.classic-button</code>: kept; the new rules out-specify it</li>
+</ul>
+</details>
+
+<h2>Not verified or skipped</h2>
+<ul>
+  <li>Check 3, Firefox and Safari: not run by agents; it's your browser check (Elevated decision above)</li>
+  <li>Pixel checks ran in Chrome only, at DPR 1 and 2, at a 1280×800 viewport</li>
+  <li>No Codex pass: visual diff</li>
+</ul>
+
+<h2>Review</h2>
+<p>0 fixed · 0 tracked · 0 dropped · 0 asks</p>
+
+<h2>Tracked follow-ups</h2>
+<p>None.</p>
+
+<footer>
+  <p>Nothing needs an answer from you. Describe any bug you find in the review session.</p>
+  <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1067-icon-palette-filters/.goodaf/2026-12-01-SCOTT-1067-icon-palette-filters/review.md</code></p>
+</footer>
+
+</main>
+</body>
+</html>

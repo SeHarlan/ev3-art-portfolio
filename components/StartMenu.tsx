@@ -131,14 +131,14 @@ const StartMenu: FC = () => {
               active: open,
             })}
           >
-            <Image src="/images/static-icon.png" width={20} height={20} alt="" className="w-5 h-5" />
+            <Image src="/images/static-icon.png" width={20} height={20} alt="" className="w-5 h-5 ev3-icon-pixel" />
             <p className="-mb-0.5">Start</p>
           </Menu.Button>
 
           <Menu.Items className={clsx(PANEL, "bottom-[100%] left-0 flex")}>
-            <div className="bg-windowsDarkGray w-8 h-full min-h-[14rem] flex items-center justify-center">
+            <div className="ev3-start-banner bg-windowsDarkGray w-8 h-full min-h-[14rem] flex items-center justify-center">
               <p className="text-windowsHilight flex-shrink-0 w-[14rem] pl-3 -rotate-90">
-                EV3
+                <span>EV3</span>
               </p>
             </div>
             <StartMenuList startRef={startRef} />

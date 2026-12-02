@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { inflateSync } from "node:zlib";
 import { ICONS, WINDOWS } from "../context/WindowsProvider";
+import { ditherPixels } from "../data/dither";
 import { ART_KEYS, FOLDER_ICON } from "../data/groups";
 
 const file = (path: string) => readFileSync(join(process.cwd(), "public", path));
@@ -124,4 +125,41 @@ test("B1: the folder icon is the yellow/gray dithered design, with no solid yell
   const gray = svg.match(/fill="#c0c0c0"/g) ?? [];
   assert.ok(yellow.length > 100 && gray.length > 100, `${yellow.length} yellow and ${gray.length} gray cells`);
   assert.deepEqual(yellow.filter((w) => w > 1), [], "yellow runs wider than one cell");
+});
+
+// SCOTT-1067: the canvas dither for art icons under the one-bit palettes.
+const solid = (width: number, height: number, rgba: [number, number, number, number]) => {
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let i = 0; i < data.length; i += 4) data.set(rgba, i);
+  return data;
+};
+
+test("SCOTT-1067: a flat gray dithers to pure black and white, its luma in white, repeating every 8 px", () => {
+  const size = 24;
+  for (const g of [0, 1, 40, 64, 128, 192, 230, 254, 255]) {
+    const data = solid(size, size, [g, g, g, 255]);
+    ditherPixels(data, size, size);
+    let white = 0;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const o = (y * size + x) * 4;
+        const v = data[o];
+        assert.ok((v === 0 || v === 255) && data[o + 1] === v && data[o + 2] === v && data[o + 3] === 255, `gray ${g} at ${x},${y}`);
+        if (v === 255) white++;
+        if (x >= 8) assert.equal(v, data[o - 8 * 4], `gray ${g}: column ${x} differs from ${x - 8}`);
+        if (y >= 8) assert.equal(v, data[o - 8 * size * 4], `gray ${g}: row ${y} differs from ${y - 8}`);
+      }
+    }
+    const share = white / (size * size);
+    assert.ok(Math.abs(share - g / 255) <= 1 / 64, `gray ${g}: white share ${share}`);
+  }
+});
+
+test("SCOTT-1067: pixels under alpha 128 dither to transparent, the rest to opaque", () => {
+  const data = new Uint8ClampedArray([200, 200, 200, 127, 200, 200, 200, 128, 0, 0, 0, 0, 255, 255, 255, 255]);
+  ditherPixels(data, 4, 1);
+  assert.equal(data[3], 0, "alpha 127");
+  assert.deepEqual(Array.from(data.subarray(4, 8)), [255, 255, 255, 255], "alpha 128");
+  assert.equal(data[11], 0, "alpha 0");
+  assert.deepEqual(Array.from(data.subarray(12, 16)), [255, 255, 255, 255], "opaque white");
 });

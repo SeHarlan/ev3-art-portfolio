@@ -1,6 +1,8 @@
 import clsx from "clsx";
 import { FC, KeyboardEvent, MouseEvent, RefObject, useId, useRef, useState } from "react";
 import Button from "./Button";
+import { iconKindClass } from "../data/groups";
+import DitheredIcon from "./DitheredIcon";
 
 export interface Work {
   id: string;
@@ -30,7 +32,9 @@ const Item: FC<{ work: Work; isSelected: boolean }> = ({ work, isSelected }) => 
         icon area; the dither covers the image only. */}
     <div className="w-24 h-24 flex-none flex items-center justify-center">
       <div className="relative">
-        <img src={work.thumb} alt="" draggable={false} className="block max-w-[96px] max-h-[96px]" />
+        <DitheredIcon src={work.thumb} box={96} fill={false} className="block">
+          <img src={work.thumb} alt="" draggable={false} className={clsx("block max-w-[96px] max-h-[96px]", iconKindClass(work.thumb))} />
+        </DitheredIcon>
         {isSelected && <div className="ev3-icon-dither absolute inset-0" />}
       </div>
     </div>

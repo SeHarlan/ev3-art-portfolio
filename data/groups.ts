@@ -61,6 +61,13 @@ export const windowFromId = (id: string): string => WINDOWS[id as keyof typeof W
 /** A window's icon; group folders aren't in ICONS. */
 export const iconFor = (key: string): string => ICONS[key] ?? FOLDER_ICON
 
+/** An icon's kind, for the palette filters in globals.css: pixel icons (the
+    /svg/*-icon.svg set, the Start static and Maurer's ink logo) are thresholded,
+    so they follow ink and paper; art is dithered. */
+const PIXEL_ICONS = [ICONS[WINDOWS.HOME], ICONS[WINDOWS.MAURER]]
+export const iconKindClass = (src: string): string =>
+  /^\/svg\/.*-icon\.svg$/.test(src) || PIXEL_ICONS.includes(src) ? "ev3-icon-pixel" : "ev3-icon-art"
+
 export interface Group {
   name: string;
   /** Window names, in WINDOWS order. */

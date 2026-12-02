@@ -1,5 +1,6 @@
 import { useWindowsContext } from "../context/WindowsProvider";
-import { iconFor } from "../data/groups";
+import { iconFor, iconKindClass } from "../data/groups";
+import DitheredIcon from "./DitheredIcon";
 import clsx from "clsx";
 import Image from "next/image";
 import { FC, useEffect, useState } from "react";
@@ -40,6 +41,7 @@ const Footer: FC = () => {
           ? sorted.map(windowKey => {
           const orderIndex = orderList.findIndex(item => item === windowKey);
           const active = windowKey === activeWindow;
+          const icon = iconFor(windowKey);
 
           const handleClick = () => {
             const newOrder = [...orderList]
@@ -68,7 +70,9 @@ const Footer: FC = () => {
               onClick={handleClick}
               title={windowKey}
             >
-              <Image src={iconFor(windowKey)} width={20} height={20} alt="" className="w-5 h-5 shrink-0 object-contain" />
+              <DitheredIcon src={icon} box={20} className="w-5 h-5 shrink-0">
+                <Image src={icon} width={20} height={20} alt="" className={clsx("w-5 h-5 shrink-0 object-contain", iconKindClass(icon))} />
+              </DitheredIcon>
               <span className="truncate min-w-0 py-0.5">{windowKey}</span>
             </Button>
           )

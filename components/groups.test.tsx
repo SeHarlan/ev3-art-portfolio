@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { WINDOWS } from "../context/WindowsProvider";
-import { ART_KEYS, desktopKeys, groupsFor, hasTags, matchesSearch, randomArtPick, TOP_LEVEL } from "../data/groups";
+import { ICONS, WINDOWS } from "../context/WindowsProvider";
+import { ART_KEYS, desktopKeys, groupsFor, hasTags, iconKindClass, matchesSearch, randomArtPick, TOP_LEVEL } from "../data/groups";
 import { PIECES } from "../data/pieces";
 import { ZEUMS } from "../data/zeums";
 
@@ -99,4 +99,12 @@ test("SCOTT-1057: a random pick never returns exclude, and every other window st
     assert.ok(!seen.has(exclude), exclude);
     assert.equal(seen.size, ART_KEYS.length - 1, exclude);
   }
+});
+
+test("SCOTT-1067: pixel icons are the /svg/*-icon.svg ones, the static icon and Maurer's logo; every other icon is art", () => {
+  const pixel = new Set(["/images/static-icon.png", "/images/small-alt-logo.png", "/svg/sk3tch-icon.svg", "/svg/find-icon.svg", "/svg/my-computer-icon.svg"]);
+  for (const src of Object.values(ICONS)) {
+    assert.equal(iconKindClass(src), pixel.has(src) ? "ev3-icon-pixel" : "ev3-icon-art", src);
+  }
+  assert.equal(Object.values(ICONS).filter(src => !pixel.has(src)).length, 17, "art icons");
 });

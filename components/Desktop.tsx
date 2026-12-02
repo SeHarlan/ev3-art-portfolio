@@ -20,6 +20,7 @@ import { ZEUMS, ZeumsKey } from '@/data/zeums'
 import { groupsFor } from '@/data/groups'
 import FolderWindow from '@/components/windows/Folder'
 import FindWindow from '@/components/windows/Find'
+import IconFilters from '@/components/IconFilters'
 
 // remember.exe has its own window for its seeds; the other zeums entries share MediaWindow.
 const MEDIA_WINDOWS = (Object.keys(ZEUMS) as ZeumsKey[]).filter(key => key !== 'REMEMBER')
@@ -32,6 +33,7 @@ export default function Desktop({ children }: { children: ReactNode }) {
     <>
       {children}
       <main className='h-screen grid grid-rows-[1fr_auto]'>
+        <IconFilters />
         <div id="window-container" className='relative bg-windowsBG' >
           <Icons />
           {openMap[WINDOWS.HOME] ? <HomeWindow /> : null}

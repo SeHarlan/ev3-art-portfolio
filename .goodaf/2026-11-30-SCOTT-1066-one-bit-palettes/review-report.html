@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review SCOTT-1066</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e6; --panel: #f6f6f8;
+  --accent: #2856d8; --bad: #b3261e; --bad-bg: #fdecea; --ok: #1e7b34; --ok-bg: #e7f4ea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --fg: #e8e8ea; --muted: #a0a0a8; --line: #2e2e33; --panel: #1f1f23;
+    --accent: #8aa8ff; --bad: #ff8a80; --bad-bg: #3a1d1b; --ok: #7fd18f; --ok-bg: #18301e; --warn: #f0c060; --warn-bg: #352b14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.status { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.status p { margin: 2px 0; }
+.verdict { font-weight: 600; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.ask { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.ask.must { border-left-color: var(--bad); }
+.ask p { margin: 4px 0; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: var(--panel); color: var(--muted); margin-right: 6px; }
+.tag.must { background: var(--bad-bg); color: var(--bad); }
+.rec { font-weight: 600; }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+.elevated { background: var(--warn-bg); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.elevated p { margin: 3px 0; }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.wide { overflow-x: auto; }
+ul { padding-left: 20px; }
+.muted { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SCOTT-1066 Bring back true one-bit palettes: 1-Bit and 1-Bit Dark</h1>
+<div class="status">
+  <p class="verdict ok">Ready for your check</p>
+  <p>Built on <code>goodaf/SCOTT-1066-one-bit-palettes</code>, not merged · reviewed commit <code>59c7ed0</code>, final <code>3ba194e</code> · ticket In Review</p>
+  <p>Review: general reviewer; no Codex pass: visual or device diff · 1 fix round</p>
+  <p>Running at <a href="http://localhost:3066">http://localhost:3066</a></p>
+</div>
+
+<h2>Asks</h2>
+<p class="muted">The recommendation happens unless you say otherwise.</p>
+<p>None.</p>
+
+<h2>Worth checking by hand</h2>
+<ul>
+  <li>In 1-Bit or 1-Bit Dark, open the Start menu → the side banner is a checker with "EV3" on a paper box.</li>
+  <li>In 1-Bit, open Sk3tch and pick Round Brush → the brush-size preview is a crisp round disc, no gray edge.</li>
+</ul>
+
+<h2>Outcome</h2>
+<div class="wide"><table>
+  <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
+  <tr><td>1</td><td>Both palettes listed in My Computer and the View menu, apply, survive reload</td><td class="pass">pass</td><td>Playwright browser check against <code>localhost:3066</code> → exit 0; both labels in both places; <code>bw</code> / <code>bw-dark</code> after each reload; button face recolored</td></tr>
+  <tr><td>2</td><td>Only #000/#fff in chrome at 1x and 2x</td><td class="pass">pass</td><td><code>capture.mjs</code> + <code>pixelcount.mjs</code> on 12 shots (Welcome, host menu with a disabled item, Sk3tch Edit menu with 2 disabled items; both palettes; 1x and 2x) → each <code>colors: #000000 #ffffff</code>, exit 0; rerun after both fixes, same</td></tr>
+  <tr><td>—</td><td>Full check</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0; <code>npx tsc --noEmit -p tsconfig.json</code> → exit 0</td></tr>
+</table></div>
+
+<h2>Deviations from the spec</h2>
+<ul>
+  <li>Text over the checker sits on a solid paper box: desktop icon labels, the inactive title, toggled-button labels (pressed taskbar item, selected My Computer option) and the Start banner's "EV3". The spec only says gray fills become a checker; on the bare checker that text was hard to read.</li>
+  <li>The Instagram/X logos (inline SVG, in the tray and Welcome) are thresholded to pure black/white. The spec keeps logos in color; these are single-color vector glyphs Chrome anti-aliased to gray, not raster images.</li>
+  <li>Text-field placeholders use plain ink in one-bit, not the checker the disabled text uses.</li>
+  <li>My Computer's option rows now wrap, so four palette buttons fit its 300px window (affects every palette).</li>
+</ul>
+
+<h2>Elevated decisions</h2>
+<div class="elevated">
+  <p><strong>Toggled-button labels on the checker were hard to read.</strong></p>
+  <p>Options: leave the label on the bare checker; put it on a paper box like the inactive title and desktop labels.</p>
+  <p>Chose: paper box under labels of <code>.classic-button.active</code> / <code>[aria-pressed='true']</code>, for legibility.</p>
+  <p>Reverse: drop those selectors from the paper-box rule in <code>styles/globals.css</code>.</p>
+</div>
+<div class="elevated">
+  <p><strong>Start banner (review F2): it rendered solid ink; on the checker its rotated "EV3" label needed a paper box, which landed on half pixels.</strong></p>
+  <p>Options: a <code>::first-line</code> background (no padding); a selector on Tailwind classes; a class hook <code>ev3-start-banner</code> plus a <code>&lt;span&gt;</code>.</p>
+  <p>Chose: the class hook and span, matching <code>ev3-desktop-label</code> / <code>ev3-links</code>, with <code>filter: contrast(1000)</code> on the opaque banner to threshold its edges.</p>
+  <p>Reverse: drop the hook, the span and the two rules in <code>styles/globals.css</code>; the banner is then a plain checker with paper text.</p>
+</div>
+
+<h2>Decided for you</h2>
+<details><summary>14 decisions</summary>
+<ul>
+  <li>Theme keys and labels: <code>bw</code> "1-Bit", <code>bw-dark</code> "1-Bit Dark", matching the removed palette.</li>
+  <li>Sk3tch gets the host theme key unchanged; host CSS overrides its vars by the <code>&lt;html&gt;</code> attribute.</li>
+  <li>One 50% checker for every gray fill, site-wide.</li>
+  <li>Desktop icon labels get a solid paper background in one-bit (span hook <code>ev3-desktop-label</code>).</li>
+  <li>Inactive title text on a paper box (hook <code>ev3-title-inactive</code>).</li>
+  <li>Instagram/X logos thresholded with <code>filter: contrast(1000)</code> (hook <code>ev3-links</code>).</li>
+  <li><code>.underline</code> drawn as a 1px bottom border in one-bit, since the text decoration's end pixel anti-aliased.</li>
+  <li>My Computer option rows wrap.</li>
+  <li>Placeholders use plain ink in one-bit.</li>
+  <li>Check 2's screenshots come from <code>capture.mjs</code> (global Playwright, installed Chrome, Next dev badge hidden, Maximize set disabled for the host disabled item).</li>
+  <li>Sk3tch overrides in one nested block; full view keeps its black background and its frame keeps no bevel.</li>
+  <li>List bullets use the pixel font's <code>•</code> in one-bit, since Chrome anti-aliased the disc marker.</li>
+  <li>Both palettes selected with <code>:root[data-p95-theme^='bw']</code>.</li>
+  <li>Sk3tch's round-brush preview thresholded with <code>filter: contrast(1000)</code> (review F1).</li>
+</ul>
+</details>
+
+<h2>Not verified or skipped</h2>
+<ul>
+  <li>Paused Sk3tch: its swatch frames fade to gray in one-bit and check 2's mask hides them (tracked T1).</li>
+  <li>Sk3tch's progress bar (<code>.p95-progress-fill</code>, a repeating gradient in its record/export dialogs) isn't overridden and wasn't captured; it may anti-alias.</li>
+  <li>Picking a palette from Sk3tch's own View menu while the host is in one-bit: whether those items still do anything wasn't settled.</li>
+  <li>Check 2 forces the host menu's Maximize item disabled by script (it is disabled on small screens), rather than opening the site on a small screen.</li>
+  <li>B1 1-Bit Dark gray fills darkened to a staggered 25% dot pattern, disabled text kept on the 50% checker (<code>ecf55e3</code>): small change after review, not reviewed</li>
+  <li>B2 1-Bit gray fills lightened to a staggered 25% dot pattern, disabled text kept on the 50% checker (<code>88cf56c</code>): small change after review, not reviewed</li>
+  <li>B3 palettes renamed and reordered: Monochrome, 1-Bit B, 1-Bit W, Classic (<code>9f9ac5a</code>): small change after review, not reviewed</li>
+  <li>B4 Monochrome desktop darkened from #606060 to #484848 (<code>683f216</code>): small change after review, not reviewed; check 2 not rerun after B3 (label text only)</li>
+  <li>B5 Monochrome desktop to #444444 (<code>c0eb999</code>): small change after review, not reviewed</li>
+  <li>B6 Monochrome active title bar to #1a1a1a and selection to #0a0a0a (<code>a54e2f1</code>): small change after review, not reviewed</li>
+  <li>B7 Monochrome desktop to #3c3c3c (<code>632b44e</code>): small change after review, not reviewed</li>
+  <li>B8 Monochrome active title bar to #0e0e0e and selection to #000000 (<code>9e99e4e</code>): small change after review, not reviewed</li>
+  <li>B9 Monochrome window face to #e0e0e0 (<code>d6d9aad</code>): small change after review, not reviewed</li>
+  <li>B10 temporary Standard palette (the original gray, Sk3tch included) beside Monochrome (<code>9d8a2b8</code>): small change after review, not reviewed</li>
+  <li>B11 Sk3tch's chrome follows Monochrome's tweaks, over its bundled gray (<code>703e810</code>): small change after review, not reviewed</li>
+  <li>Lint: none in this repo (<code>next lint</code> prompts to set up ESLint).</li>
+  <li>A React hydration warning on the window title icon's inline <code>filter</code> style shows in dev; it comes from <code>components/Window.tsx:138</code>, which this branch doesn't change.</li>
+</ul>
+
+<h2>Review</h2>
+<p>2 fixed · 1 tracked · 0 dropped · 0 asks</p>
+<details><summary>Fixed</summary>
+<ul>
+  <li>F1 Sk3tch's Round Brush size preview drew gray anti-aliased edges in one-bit — <code>ac896cd</code></li>
+  <li>F2 The Start menu banner was solid ink instead of the checker — <code>3ba194e</code></li>
+</ul>
+</details>
+
+<h2>Tracked follow-ups</h2>
+<p class="muted">Not done unless you pull one in. They don't become tickets.</p>
+<h3>Sk3tch swatch frames / disabled fade</h3>
+<ul>
+  <li>T1 Paused Sk3tch fades its swatch frames to gray in one-bit, and check 2's mask hides them: override the fade and mask only swatch fills.</li>
+</ul>
+
+<footer>
+  <p>Answer in the review session, one line: "T1 in", or a bug you found.</p>
+  <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1066-one-bit-palettes/.goodaf/2026-11-30-SCOTT-1066-one-bit-palettes/review.md</code></p>
+</footer>
+
+</main>
+</body>
+</html>

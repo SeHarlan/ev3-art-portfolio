@@ -3,9 +3,10 @@ import clsx from "clsx";
 import Image from "next/image";
 import { FC, MouseEventHandler, ReactNode, useEffect, useRef, useState } from "react";
 import { WINDOWS, useWindowsContext } from "../context/WindowsProvider";
-import { iconFor } from "../data/groups";
+import { iconFor, iconKindClass } from "../data/groups";
 import { workByWindowKey } from "../data/works";
 import { aboutId, detailsId, titleId } from "./AboutPanel";
+import DitheredIcon from "./DitheredIcon";
 import Button from "./Button";
 import WorkDetails from "./WorkDetails";
 import DefaultMenu from "./DefaultMenu";
@@ -87,6 +88,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
   const invertIcon = [WINDOWS.MAURER].includes(windowKey)
   // The title bar's text, which also names the window's controls ("Close DUET").
   const name = title ?? windowKey
+  const icon = iconFor(windowKey)
 
   
   const offsetHeight = menuRef.current && dragRef.current && resizeRef.current
@@ -180,12 +182,14 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
       <div
         className={clsx(
           "p95-chrome h-[22px] pl-1 pr-0.5 gap-[5px] cursor-grab active:cursor-grabbing flex justify-between items-center flex-none",
-          isActive ? "bg-windowsHeader text-windowsTitleText" : "bg-windowsDarkGray text-windowsHilight"
+          isActive ? "bg-windowsHeader text-windowsTitleText" : "ev3-title-inactive bg-windowsDarkGray text-windowsHilight"
         )}
         ref={dragRef}
       >
         <div className="flex items-center gap-[5px] min-w-0">
-          <Image src={iconFor(windowKey)} width={16} height={16} alt="" className="w-4 h-4 object-contain flex-none" style={{filter: invertIcon ? "invert(1)" : ""}} />
+          <DitheredIcon src={icon} box={16} className="w-4 h-4 flex-none">
+            <Image src={icon} width={16} height={16} alt="" className={clsx("w-4 h-4 object-contain flex-none", iconKindClass(icon), invertIcon && "ev3-icon-invert")} />
+          </DitheredIcon>
           <p id={titleId(windowKey)} className="translate-y-px whitespace-nowrap min-w-0 overflow-x-clip">{name}</p>
         </div>
         <div className="flex items-center">

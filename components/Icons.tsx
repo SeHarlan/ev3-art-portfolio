@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { useWindowsContext } from "../context/WindowsProvider";
-import { desktopKeys, iconFor } from "../data/groups";
+import { desktopKeys, iconFor, iconKindClass } from "../data/groups";
 import clsx from "clsx";
 import { FC } from "react";
 
@@ -30,9 +30,9 @@ const Icons: FC = () => {
                 height={56}
                 src={iconFor(windowKey)}
                 alt=""
-                className="w-14 h-14 object-contain mb-1 flex-shrink-0"
+                className={clsx("w-14 h-14 object-contain mb-1 flex-shrink-0", iconKindClass(iconFor(windowKey)))}
               />
-              {windowKey}
+              <span className="ev3-desktop-label">{windowKey}</span>
             </button>
           );
         })}

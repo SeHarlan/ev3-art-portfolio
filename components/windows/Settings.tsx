@@ -15,7 +15,7 @@ const OptionRow = <T extends string>({ label, options, value, onChange }: {
 }) => (
   <>
     <p>{label}</p>
-    <div className="flex gap-1.5" role="group" aria-label={label}>
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
       {options.map(option => {
         const selected = value === option.value
         return (
