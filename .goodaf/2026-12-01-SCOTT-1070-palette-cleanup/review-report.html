@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review SCOTT-1070</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e6; --panel: #f6f6f8;
+  --accent: #2856d8; --bad: #b3261e; --bad-bg: #fdecea; --ok: #1e7b34; --ok-bg: #e7f4ea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --fg: #e8e8ea; --muted: #a0a0a8; --line: #2e2e33; --panel: #1f1f23;
+    --accent: #8aa8ff; --bad: #ff8a80; --bad-bg: #3a1d1b; --ok: #7fd18f; --ok-bg: #18301e; --warn: #f0c060; --warn-bg: #352b14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.status { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.status p { margin: 2px 0; }
+.verdict { font-weight: 600; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.wide { overflow-x: auto; }
+ul { padding-left: 20px; }
+.muted { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SCOTT-1070 Palette cleanup: 1-Bit B default, Standard becomes Monochrome, Sk3tch follows portfolio</h1>
+<div class="status">
+  <p class="verdict ok">Ready for your check</p>
+  <p>Built on <code>goodaf/SCOTT-1070-palette-cleanup</code>, not merged · reviewed commit <code>345a025</code>, final <code>345a025</code> · ticket In Review</p>
+  <p>Review: general reviewer; no Codex pass: visual or device diff · 0 fix rounds</p>
+  <p>Running at <a href="http://localhost:3070">http://localhost:3070</a></p>
+</div>
+
+<h2>Asks</h2>
+<p>None.</p>
+
+<h2>Worth checking by hand</h2>
+<ul>
+  <li>In the browser console, run <code>localStorage.setItem('ev3-p95-theme','standard')</code>, then reload → the page opens in 1-Bit B, not Standard or Classic</li>
+</ul>
+
+<h2>Outcome</h2>
+<div class="wide"><table>
+  <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
+  <tr><td>1</td><td>Four palettes in order; first-time default 1-Bit B, no flash</td><td class="pass">pass</td><td>Browser check → server HTML <code>&lt;html lang="en" data-p95-theme="bw-dark"&gt;</code>; after clearing <code>ev3-p95-theme</code> and reloading, still <code>bw-dark</code>; My Computer and the View menu both read 1-Bit B, 1-Bit W, Monochrome, Classic</td></tr>
+  <tr><td>2</td><td>Sk3tch chrome matches each of the four palettes</td><td class="pass">pass</td><td>Browser check with Sk3tch open → <code>.p95-root</code>'s <code>data-p95-theme</code> equals <code>&lt;html&gt;</code>'s for all four, and 9 chrome tokens (incl. <code>--p95-face</code>) equal <code>:root</code>'s each time</td></tr>
+  <tr><td>3</td><td>No theme items or doubled separator in Sk3tch's View menu</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0, 67 pass, 0 fail (incl. the new SCOTT-1070 test); browser check → Zoom In, Zoom Out, Actual Size, separator, Glow, Warp, one separator, Full View</td></tr>
+</table></div>
+
+<h2>Deviations from the spec</h2>
+<p>None.</p>
+
+<h2>Elevated decisions</h2>
+<p>None.</p>
+
+<h2>Decided for you</h2>
+<details><summary>6 decisions</summary>
+<ul>
+  <li>New Monochrome's key: <code>gray</code>, Sk3tch's own key for this gray, so its bundled tokens agree</li>
+  <li>Saved <code>standard</code> values: no migration; they fall back to the 1-Bit B default</li>
+  <li>Hide Sk3tch's theme items with CSS, not a bundle option; a test guards against bundle drift</li>
+  <li>Steps 2 and 3 committed together, since both edit <code>styles/globals.css</code></li>
+  <li>Separator hide matches any <code>[data-shell^='theme-'] + .p95-separator</code>, not just <code>theme-bw</code>, so it holds if Sk3tch reorders its themes</li>
+  <li>Dev port 3070 not recorded in <code>goodaf-port</code>: worktree isolation blocks writes to the shared <code>.git</code> folder</li>
+</ul>
+</details>
+
+<h2>Not verified or skipped</h2>
+<ul>
+  <li>"No flash" was checked by the server-rendered <code>&lt;html data-p95-theme="bw-dark"&gt;</code> and the inline script, not by capturing the first painted frame</li>
+  <li>Port 3070 isn't recorded in <code>goodaf-port</code> (write to the shared <code>.git</code> folder refused by worktree isolation), so a later session won't find it there</li>
+  <li>The standalone Sk3tch app wasn't opened; it's untouched because the hide rules are scoped to <code>[data-sk3tch-host]</code>, which only the portfolio sets</li>
+</ul>
+
+<h2>Review</h2>
+<p>0 fixed · 0 tracked · 0 dropped · 0 asks</p>
+
+<h2>Tracked follow-ups</h2>
+<p>None.</p>
+
+<footer>
+  <p>Nothing needs an answer from you. Describe any bug you find in the review session.</p>
+  <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1070-palette-cleanup/.goodaf/2026-12-01-SCOTT-1070-palette-cleanup/review.md</code></p>
+</footer>
+
+</main>
+</body>
+</html>
