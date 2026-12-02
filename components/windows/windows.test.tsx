@@ -32,6 +32,7 @@ import STEV3Window from "./STEV3";
 import Sk3tchWindow from "./Sk3tch";
 import SomeDaysWindow from "./SomeDays";
 import TechtonicWindow, { techtonicSrc } from "./Techtonic";
+import Desktop from "../Desktop";
 
 // next/image reads the app's image config from the build; give the test render the same config.
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -664,4 +665,12 @@ test("SCOTT-997: once Welcome has typed out, none of its links or buttons sit in
   // Its controls are each in the Tab order once, as on main.
   assert.equal((content.match(/>Sk3tch<\/button>/g) ?? []).length, 1, content);
   assert.ok(!/<(a|button) [^>]*tabindex="-1"/.test(content), content);
+});
+
+test("SCOTT-997 B1: the moved desktop keeps main's palette hooks: the icon filters, and each icon's label span and kind class", () => {
+  const markup = html(<Desktop>{null}</Desktop>);
+  for (const id of ["ev3-threshold", "ev3-threshold-invert", "ev3-dither"]) assert.ok(markup.includes(`<filter id="${id}"`), `filter ${id}`);
+  const icons = Array.from(markup.matchAll(/<button type="button"[^>]*>.*?<\/button>/g), (m) => m[0]).filter((b) => b.includes("ev3-desktop-label"));
+  assert.ok(icons.length > 5, `${icons.length} desktop icons with a label span`);
+  for (const icon of icons) assert.match(icon, /<img [^>]*class="[^"]*ev3-icon-(art|pixel)/, icon);
 });
