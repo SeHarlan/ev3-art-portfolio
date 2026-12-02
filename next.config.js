@@ -22,10 +22,12 @@ const nextConfig = {
       ],
     }
   },
-  // The home page also comes as Markdown: caches key on Accept. Work pages get theirs from
-  // middleware.ts, since on Vercel a prerendered page's own Vary replaces one set here.
+  // The HTML pages that also come as Markdown: caches key on Accept. On Vercel a prerendered
+  // /work/<slug> keeps Next's own Vary instead (middleware can't override it either), which is
+  // accepted: Vercel's CDN caches the two separately, since the Markdown request is rewritten to
+  // /api/agent first, and no shared cache sits between it and visitors over HTTPS.
   async headers() {
-    return [{ source: '/', headers: [{ key: 'Vary', value: 'Accept' }] }]
+    return ['/', '/work/:slug'].map(source => ({ source, headers: [{ key: 'Vary', value: 'Accept' }] }))
   },
   webpack: (config, { isServer }) => {
     if (!isServer) {
