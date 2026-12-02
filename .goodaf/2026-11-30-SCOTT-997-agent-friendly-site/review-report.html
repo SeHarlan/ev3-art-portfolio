@@ -51,8 +51,9 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 <h1>SCOTT-997 Make the portfolio scraper and agent friendly</h1>
 <div class="status">
   <p class="verdict ok">Ready for your check</p>
-  <p>Built on <code>goodaf/SCOTT-997-agent-friendly-site</code>, not merged · reviewed commit <code>ab49635</code>, final <code>8110cac</code> · ticket In Review</p>
-  <p>Review: general reviewer; no Codex pass: visual or device diff · 1 fix round</p>
+  <p>Built on <code>goodaf/SCOTT-997-agent-friendly-site</code>, not merged · reviewed commit <code>ab49635</code>, final <code>9b802b1</code> after follow-up 1 (base <code>876abf1</code>) · ticket In Review</p>
+  <p>Follow-up 1 did B1 (merged today's <code>main</code>), T1 (full-size stills) and T2 (Welcome typing focus). B2, the Welcome text update, waits for that change to land on <code>main</code>.</p>
+  <p>Review: general reviewer; no Codex pass: visual or device diff · 1 fix round in review, 2 in follow-up 1</p>
   <p>Running at <a href="http://localhost:3100">http://localhost:3100</a> (dev server)</p>
 </div>
 
@@ -62,27 +63,28 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 
 <h2>Worth checking by hand</h2>
 <ul>
-  <li>Cmd-click an entry in the 2024 folder, and one in the Start menu's 2024 cascade → the work opens at <code>/work/&lt;slug&gt;</code> in a new tab, and nothing opens on the desktop</li>
-  <li>Let Welcome finish typing, then press Tab a few times → focus reaches the Sk3tch, Techtonic, "click here" and "My Computer" controls in Welcome, as on main</li>
-  <li>On a phone, tap a folder, then tap a work entry and tap it again → it selects, then opens, as on main</li>
+  <li>Look over the 12 new stills in <code>public/images/thumbs/</code> (<code>3xgp</code>, <code>r3mix</code>, <code>on-being-human</code>, <code>ceasefire</code>, <code>remember-exe</code>, <code>s34s0ns</code>, <code>exaltation-of-isaac</code>, <code>progress</code>, <code>a-single-path</code>, <code>t3rra</code>, <code>a-flower-blooms-in-autumn</code>, <code>tune-out</code>) → each is its work's first piece; 3xGP, R3MIX and remember.exe are one moment of a moving piece, so pick another frame if you'd rather</li>
+  <li>In My Computer, switch to 1-Bit B, then 1-Bit W, click empty desktop and press Tab → one dotted rect around "My Computer"'s label, in ink; a mouse click shows none</li>
+  <li>Reload, and while Welcome is still typing press Tab → focus skips Welcome's half-typed links; after Skip, Tab reaches Sk3tch, Techtonic and "click here"</li>
 </ul>
 
 <h2>Outcome</h2>
 <div class="wide"><table>
   <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
-  <tr><td>—</td><td>Full check</td><td class="pass">pass</td><td><code>yarn test &amp;&amp; yarn build</code> on <code>8110cac</code> → exit 0, 81 tests pass, 0 fail; build exit 0</td></tr>
-  <tr><td>1</td><td>Catalog: 19 works, stills exist</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0, works.test passes</td></tr>
-  <tr><td>2</td><td>Work URL server HTML</td><td class="pass">pass</td><td>Marker loop over all 19 slugs → no missing lines (title checked as <code>&lt;title</code>, since Next renders <code>&lt;title data-next-head=""&gt;</code>); all six <code>grep -F</code>s match; <code>/work/nope</code> → 404</td></tr>
-  <tr><td>3</td><td>Markdown negotiation</td><td class="pass">pass</td><td>Accept header, <code>.md</code> and <code>/index.md</code> → 200, <code>text/markdown; charset=utf-8</code>, <code>Vary: Accept</code>, canonical <code>Link</code>; HTML sends <code>Vary: Accept</code> and the alternate link</td></tr>
+  <tr><td>—</td><td>Full check</td><td class="pass">pass</td><td><code>yarn test</code> on <code>9b802b1</code> → exit 0, 87 pass, 0 fail; <code>yarn build</code> of <code>9b802b1</code> → exit 0</td></tr>
+  <tr><td>1</td><td>Catalog: 19 works, stills exist</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0; every still is its own <code>/images/thumbs/&lt;slug&gt;.jpg</code>, ≥600px on its long side</td></tr>
+  <tr><td>2</td><td>Work URL server HTML</td><td class="pass">pass</td><td>Marker loop over all 19 slugs (title as <code>&lt;title</code>) → no missing lines; every <code>og:image</code> and JSON-LD image is the work's own still, served 200; <code>/work/nope</code> → 404</td></tr>
+  <tr><td>3</td><td>Markdown negotiation</td><td class="pass">pass</td><td><code>Accept: text/markdown</code> on <code>/work/r3mix</code> → Markdown with the new still; routes and headers unchanged since review</td></tr>
   <tr><td>4</td><td>Home HTML</td><td class="pass">pass</td><td><code>19</code>, <code>1</code>, <code>1</code></td></tr>
-  <tr><td>5</td><td>robots, sitemap, llms files</td><td class="pass">pass</td><td>robots.txt as decided; sitemap 19 work locs, 55 images, 15 videos, well-formed; llms.txt 19; llms-full.txt 20 H1s; content types as planned</td></tr>
-  <tr><td>6</td><td>Accessibility snapshot</td><td class="pass">pass</td><td>Playwright <code>ariaSnapshot</code>: icons and folders named buttons; folder and Start entries links to <code>/work/&lt;slug&gt;</code>; <code>/work/duet</code> one dialog "DUET", About text present while closed</td></tr>
-  <tr><td>7</td><td>No visible change</td><td class="pass">pass</td><td>Merge-base vs branch production builds, 1440×900: 22 of 30 shots identical; the rest differ only in Welcome's typing progress, DUET's random canvas and CEASEFIRE's video load</td></tr>
+  <tr><td>5</td><td>robots, sitemap, llms files</td><td class="pass">pass</td><td>sitemap 19 work locs, 55 images, 15 videos, well-formed; llms.txt 19; llms-full.txt 20 H1s</td></tr>
+  <tr><td>6</td><td>Accessibility snapshot</td><td class="pass">pass, in part</td><td>Dev server on <code>9b802b1</code>: icons and folders named buttons, "All works" links, Welcome a dialog; folder/Start links and <code>/work/duet</code> not re-snapshotted (the merge changed only classes and wrappers there)</td></tr>
+  <tr><td>7</td><td>No visible change</td><td class="pass">pass, in part</td><td><code>main</code> 2efba8b vs branch, all 5 palettes × gallery, folder, Start cascade, 1440×900: 14 of 15 identical, the 15th 5 px inside a dithered thumb; keyboard focus shows one rect in every palette</td></tr>
 </table></div>
 
 <h2>Deviations from the spec</h2>
 <ul>
-  <li>12 works (3xGP, R3MIX, on being human and the nine gallery works) use their small selector thumbnail as their still, for og:image, JSON-LD, sitemap and Markdown. The spec only named 7 works to capture, assuming the rest had usable stills. Tracked as T1.</li>
+  <li>Beyond the 7 stills the spec named, the other 12 works got captured 1200px stills too (T1, which you pulled in), so no work shares a selector thumbnail.</li>
+  <li>Keyboard users can't Tab into Welcome's links while it's still typing (about 10 s, or until Skip); on <code>main</code> they could reach the half-typed ones (T2, which you pulled in). Mouse and touch are unchanged.</li>
   <li>robots.txt doesn't list the allowed search and user agents by name: <code>User-agent: *</code> / <code>Allow: /</code> covers them, with the five training crawlers blocked by name.</li>
   <li>Beyond the accepted additions: desktop icons also open on Enter, Start menu group entries are focusable buttons, and window controls, p5 canvases and the Twitter link get accessible names. None is visible to mouse or touch users.</li>
 </ul>
@@ -101,8 +103,15 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   <p>Reverse: none needed.</p>
 </div>
 
+<div class="elevated">
+  <p><strong>Follow-up 1, T2: while Welcome types, its typed links and buttons sat in the Tab order inside the <code>aria-hidden</code> layer.</strong></p>
+  <p>Options: keep them out of the Tab order until typing ends; drop <code>aria-hidden</code> while typing (screen readers would hear half-typed text); render the typed text without links until done (a mouse click mid-typing would stop opening Sk3tch).</p>
+  <p>Chose: the first. No change for mouse, touch or screen readers; keyboard users wait about 10 s or press Skip.</p>
+  <p>Reverse: drop <code>tabbable={done}</code> in <code>components/windows/Home.tsx</code>.</p>
+</div>
+
 <h2>Decided for you</h2>
-<details><summary>44 decisions</summary>
+<details><summary>46 decisions</summary>
 <ul>
   <li>Slugs: kebab-case of each work's name (<code>3xgp</code>, <code>its-just-noise</code>, <code>remember-exe</code>, <code>s34s0ns</code>, <code>t3rra</code>…)</li>
   <li>About text transcribed verbatim from each window; Sk3tch's from its in-app line plus Welcome's London show sentence</li>
@@ -148,6 +157,8 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   <li>Markdown <code>window</code> segments link the work's page; non-work ones are plain text</li>
   <li>Work Markdown order: title, facts, summary, still, About, Pieces, Media, Links, canonical</li>
   <li>Sitemap images: each work's still plus its gallery images; videos with their own title and thumbnail</li>
+  <li>Follow-up 1: the 12 new stills are each work's first piece, element screenshots of the maximized window at 1200px (R3MIX on the GPU, s34s0ns at its 618px source size); every still is <code>/images/thumbs/&lt;slug&gt;.jpg</code></li>
+  <li>Follow-up 1: <code>twitter:card</code> stays <code>summary_large_image</code>; video sitemap entries keep each video's own small thumbnail</li>
 </ul>
 </details>
 
@@ -160,13 +171,19 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
   <li>Lint: none in this repo (<code>next lint</code> prompts to configure ESLint).</li>
   <li>The dev console shows a hydration warning on the window title-bar icon's empty <code>filter</code> style; it comes from <code>Window.tsx</code> code that's the same on the merge-base, not from this branch.</li>
   <li>The before/after screenshot folders under the task folder's <code>screens/</code> stay uncommitted, as the plan says.</li>
+  <li>B2: the Welcome text update isn't on <code>main</code> yet, so it isn't ported or checked here; on this branch Welcome's copy lives in <code>data/welcome.ts</code>, so the merge will need it moved there.</li>
+  <li>The one-bit focus fixes (F5, F7) use <code>:has()</code>, checked only in Chrome; Safari 15.4+ and Firefox 121+ support it, but neither was run.</li>
+  <li>Whether Safari or Firefox fetch the hidden details still (T3); Chrome didn't.</li>
+  <li>Video sitemap entries still carry each video's 96px-or-smaller selector thumbnail as <code>thumbnail_loc</code>, below Google's 160×90 minimum.</li>
 </ul>
 
 <h2>Review</h2>
-<p>1 fixed · 2 tracked · 0 dropped · 0 asks</p>
+<p>3 fixed · 5 tracked (2 done in follow-up 1) · 0 dropped · 0 asks</p>
 <details><summary>Fixed</summary>
 <ul>
   <li>F2 After Welcome finished typing, its links and buttons took Tab focus inside an <code>aria-hidden</code> layer — <code>8110cac</code></li>
+  <li>F5 Under 1-Bit B and 1-Bit W, a desktop icon's white focus rect vanished into the checker desktop — <code>84b0ae0</code></li>
+  <li>F7 F5's fix left the white rect in place too, so the one-bit palettes drew two rects — <code>9b802b1</code></li>
 </ul>
 </details>
 <details><summary>Dropped</summary>
@@ -177,17 +194,22 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 
 <h2>Tracked follow-ups</h2>
 <p class="muted">Not done unless you pull one in. They don't become tickets.</p>
-<h3>share-preview stills</h3>
+<h3>hidden details-still bandwidth</h3>
 <ul>
-  <li>T1 12 works send a 96px-or-smaller thumbnail as <code>og:image</code> with a large-image card (and in JSON-LD, sitemap, Markdown); capture or pick full-size stills, or use a <code>summary</code> card for small ones.</li>
+  <li>T3 Each work window's hidden details block holds its still as a lazy <code>&lt;img&gt;</code>, now 63 KB–1 MB for every work. Chrome didn't fetch it; Safari and Firefox weren't checked. Making it a link would rule the fetch out everywhere.</li>
 </ul>
-<h3>Welcome typing a11y</h3>
+<h3>one-bit focus rect styling</h3>
 <ul>
-  <li>T2 During Welcome's ~10 s typing, its typed controls take Tab focus inside the <code>aria-hidden</code> layer; fixing it means choosing whose behavior changes.</li>
+  <li>T4 Under 1-Bit B and 1-Bit W, the icon's ink focus rect touches the label's letter tops and descenders; padding the focused label would clear them.</li>
 </ul>
+<h3>one-bit palette at fractional DPR</h3>
+<ul>
+  <li>T5 At 1.25× and 1.5× display scales the one-bit focus rect anti-aliases to gray, as the palette's other 1px strokes already do there.</li>
+</ul>
+<p class="muted">Done in follow-up 1: T1 share-preview stills (<code>6c621da</code>), T2 Welcome typing focus (<code>9463c80</code>).</p>
 
 <footer>
-  <p>Answer in the review session, one line: "T1 in", "all as recommended", or a bug you found.</p>
+  <p>Answer in the review session, one line: "T3 in", "all as recommended", or a bug you found. B2 (the Welcome text update) runs as follow-up 2 once that change is on <code>main</code>.</p>
   <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-997-agent-friendly-site/.goodaf/2026-11-30-SCOTT-997-agent-friendly-site/review.md</code></p>
 </footer>
 
