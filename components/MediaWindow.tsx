@@ -50,6 +50,7 @@ export const WorkMedia: FC<WorkMediaProps> = ({ item, fullRes, ready, onReady, o
       src={fullRes ? item.src : item.display ?? item.src}
       poster={item.thumb}
       controls
+      loop
       playsInline
       preload="auto"
       // Ready once the browser expects to play to the end without stopping to buffer.

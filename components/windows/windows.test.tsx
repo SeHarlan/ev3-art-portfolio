@@ -76,6 +76,15 @@ test("B3: an open work's video shows the shared pulsing loading... until it can 
   assert.ok(/class="[^"]*animate-pulse[^"]*"[^>]*>loading\.\.\.</.test(markup), "a pulsing loading... is shown");
 });
 
+test("every video work loops by default: CEASEFIRE, A Flower Blooms in Autumn, Exaltation of Isaac", () => {
+  for (const key of ["CEASEFIRE", "FLOWER", "ISAAC"] as ZeumsKey[]) {
+    const markup = html(<MediaWindow windowKey={key} data={{ ...ZEUMS[key], items: [ZEUMS[key].items[0]] }} />);
+    const video = markup.match(/<video [^>]*>/)?.[0];
+    assert.ok(video, `${key} renders its video`);
+    assert.match(video!, / loop=""/, `${key}: ${video}`);
+  }
+});
+
 test("B4: every selector window's menu says Select Piece, never Choose <x>", () => {
   for (const name of selectorWindows) {
     const labels = menuLabels(windows[name]());
