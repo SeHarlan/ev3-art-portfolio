@@ -560,7 +560,7 @@ test("SCOTT-1065 F1: a piece of another ratio opened while maximized is fitted w
   }
 });
 
-test("Welcome types the new copy, retypes EV3's period, types then deletes the experiment line, and ends without it", () => {
+test("Welcome types the new copy at a natural pace, holds where marked, types then deletes the experiment line, and ends without it", () => {
   const welcome = (frame: { typed: number, ghost: number }, cursor?: { blinking: boolean }) =>
     html(<WindowsContext.Provider value={{} as never}>{renderWelcome(frame, cursor)}</WindowsContext.Provider>);
   const plain = (markup: string) => markup.replace(/<[^>]+>/g, "");
@@ -586,14 +586,17 @@ test("Welcome types the new copy, retypes EV3's period, types then deletes the e
   const ghost = "I like to experiment and explore artistic expression with code.";
   assert.ok(FRAMES.some((f) => plain(welcome(f)).includes(ghost)), "the experiment line never shows in full");
 
-  // "online." loses and regains its period three times, holding with the cursor blinking.
-  const onlineEnd = FRAMES.findIndex((f) => plain(welcome(f)).endsWith("EV3 online."));
-  const drops = FRAMES.filter((f, i) => i > 0 && f.typed < FRAMES[i - 1].typed);
-  assert.equal(drops.length, 3);
-  assert.ok(drops.every((f) => plain(welcome(f)).endsWith("EV3 online")), "a deletion isn't the period");
-  assert.ok(FRAMES[onlineEnd].wait >= 600 && welcome(FRAMES[onlineEnd], { blinking: true }).includes("animate-blink"));
-
-  // "together." holds before the next line.
-  const together = FRAMES.find((f) => plain(welcome(f)).endsWith("mashing things together."));
-  assert.ok(together && together.wait >= 600, "no hold on together.");
+  // Nothing kept is ever deleted, so "online." holds its period.
+  assert.ok(FRAMES.every((f, i) => i === 0 || f.typed >= FRAMES[i - 1].typed), "kept text was deleted");
+  const holdOn = (end: string) => FRAMES.find((f) => f.ghost === 0 && plain(welcome(f)).endsWith(end))?.wait ?? 0;
+  const ghostHold = FRAMES.find((f) => plain(welcome(f)).endsWith(ghost))?.wait ?? 0;
+  const lineBreak = holdOn("Hello.");
+  const sentence = holdOn("I’m a creative technologist.");
+  const link = holdOn("Sk3tch");
+  const midWord = holdOn("I’m a creative tech");
+  assert.ok(midWord < sentence && sentence < lineBreak, `sentence ${sentence}, line ${lineBreak}, mid-word ${midWord}`);
+  assert.ok(link > 400, `no pause after the Sk3tch link: ${link}`);
+  assert.ok(holdOn("EV3 online.") > lineBreak && ghostHold > lineBreak, "buffers aren't longer than a line break");
+  assert.ok(holdOn("mashing things together.") > holdOn("EV3 online."), "together. doesn't hold longest");
+  assert.ok(welcome(FRAMES[0], { blinking: true }).includes("animate-blink"));
 });
