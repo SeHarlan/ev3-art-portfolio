@@ -45,6 +45,7 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
 ## Bug notes
 
 - B1. 2026-12-01 "update this branch with all the latest changes from local main, make sure everything is still up to date with the content of the website"
+- B2. 2026-12-01 "the welcome text is being updated. so we'll need to check on it once its done before we wrap up this task"
 
 ## Follow-ups
 

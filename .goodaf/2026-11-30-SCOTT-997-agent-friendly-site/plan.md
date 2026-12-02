@@ -169,3 +169,12 @@ Run against a production build: `yarn build && yarn start -p <port>` in the work
 - Normal (simplify): skipped reviewer suggestions the plan already settles or that change markup: `Cache-Control` on agent files (decided: platform default), dropping the details `<img>` (decided above), one `Vary` source (the spec wants it on Markdown responses too), moving the Seed dropdown out of its button, a `fitted` flag from `useDragResize`, a window-key context for `P5Wrapper`, Sk3tch through a closed `AboutPanel`, and one image/video helper for sitemap and JSON-LD (they differ on purpose: the sitemap lists gallery images, JSON-LD lists them as `hasPart`). Reverse: none needed.
 
 ## Parked asks
+
+## Follow-up 1
+
+Base: 876abf1
+- B1: merge local `main` (SCOTT-1066 palettes, SCOTT-1067 icon filters) into the branch, porting its markup hooks into the files the branch moved or rewrote (`IconFilters` into `components/Desktop.tsx`; `iconKindClass`, `DitheredIcon` and `ev3-desktop-label` into the icon buttons, folder/Find links and Start entries), and check the catalog's content still matches main's windows
+- T1: 1200px stills for the 12 works whose still is a selector thumbnail (3xGP, R3MIX, on being human, CEASEFIRE, remember.exe, s34s0ns, Exaltation of Isaac, "Progress", a single path, T3RRA, a flower blooms in autumn, tune out), captured from the production build as step 11 did, into `public/images/thumbs/<slug>.jpg`; catalog stills point at them
+- T2: while Welcome is still typing, its typed links and buttons stay out of the Tab order (the typed layer is `aria-hidden`); once typed out or skipped they're tabbable as on main
+- B2 waits: the Welcome text update isn't on `main` yet; once it lands, port it into `data/welcome.ts` and recheck before wrap
+
