@@ -25,9 +25,9 @@ none
 ## Tracked follow-ups
 
 - T1. [share-preview stills] 12 works (3xGP, R3MIX, on being human and the nine gallery works) send a 96px-or-smaller selector thumbnail as `og:image` with `summary_large_image`, and in JSON-LD, the sitemap and Markdown; capture or pick full-size stills for them, or send `twitter:card` `summary` for small stills. From F1.
-  Answer: —
+  Answer: 2026-12-01 "both Ts in" → in
 - T2. [Welcome typing a11y] While Welcome is still typing (about 10 s per load or Reset, until Skip), its typed links and buttons can take Tab focus inside the `aria-hidden` layer; any fix changes behavior for one group (sighted keyboard users or screen-reader users), so it's a design call. From F3.
-  Answer: —
+  Answer: 2026-12-01 "both Ts in" → in
 
 ## Worth checking by hand
 
@@ -44,7 +44,7 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
 
 ## Bug notes
 
-none
+- B1. 2026-12-01 "update this branch with all the latest changes from local main, make sure everything is still up to date with the content of the website"
 
 ## Follow-ups
 
