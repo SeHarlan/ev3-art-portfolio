@@ -18,7 +18,7 @@ import { DEFAULT_GROUP_BY, groupsFor } from "../../data/groups";
 import { PIECES } from "../../data/pieces";
 import FindWindow from "./Find";
 import FolderWindow from "./Folder";
-import HomeWindow, { FRAMES, renderWelcome } from "./Home";
+import HomeWindow, { WAITS, renderWelcome } from "./Home";
 import SettingsWindow from "./Settings";
 import InTheBeginningWindow from "./InTheBeginning";
 import MaurerWindow from "./Maurer";
@@ -560,15 +560,15 @@ test("SCOTT-1065 F1: a piece of another ratio opened while maximized is fitted w
   }
 });
 
-test("Welcome types the new copy at a natural pace, holds where marked, types then deletes the experiment line, and ends without it", () => {
-  const welcome = (frame: { typed: number, ghost: number }, cursor?: { blinking: boolean }) =>
-    html(<WindowsContext.Provider value={{} as never}>{renderWelcome(frame, cursor)}</WindowsContext.Provider>);
+test("Welcome types the new copy at a natural pace, with longer pauses at sentences, links, lines and the marked buffers", () => {
+  const welcome = (typed: number, cursor?: { blinking: boolean }) =>
+    html(<WindowsContext.Provider value={{} as never}>{renderWelcome(typed, cursor)}</WindowsContext.Provider>);
   const plain = (markup: string) => markup.replace(/<[^>]+>/g, "");
-  const last = FRAMES[FRAMES.length - 1];
-  const final = welcome(last);
+  const final = welcome(WAITS.length - 1);
   for (const line of [
     "Hello.",
     "I’m a creative technologist. I go by EV3 online.",
+    "I like to experiment and explore artistic expression with code.",
     "I like falling down random tech rabbit holes and digging around, breaking things and mashing things together.",
     "Sometimes I’ll come back up with something worth sharing.",
     "I have recently finished two large projects:",
@@ -579,24 +579,27 @@ test("Welcome types the new copy at a natural pace, holds where marked, types th
     "Sincerely,",
     "EV3",
   ]) assert.ok(plain(final).includes(line), `final text lacks: ${line}`);
-  assert.ok(!plain(final).includes("artistic expression"), "the deleted line stays");
   assert.ok(final.includes('<button class="underline">Techtonic</button>'), "Techtonic doesn't open its window");
   assert.ok(!final.includes("mallow.art/gumball"), "Techtonic still links the mint");
+  assert.ok(welcome(0, { blinking: true }).includes("animate-blink"));
 
-  const ghost = "I like to experiment and explore artistic expression with code.";
-  assert.ok(FRAMES.some((f) => plain(welcome(f)).includes(ghost)), "the experiment line never shows in full");
-
-  // Nothing kept is ever deleted, so "online." holds its period.
-  assert.ok(FRAMES.every((f, i) => i === 0 || f.typed >= FRAMES[i - 1].typed), "kept text was deleted");
-  const holdOn = (end: string) => FRAMES.find((f) => f.ghost === 0 && plain(welcome(f)).endsWith(end))?.wait ?? 0;
-  const ghostHold = FRAMES.find((f) => plain(welcome(f)).endsWith(ghost))?.wait ?? 0;
-  const lineBreak = holdOn("Hello.");
-  const sentence = holdOn("I’m a creative technologist.");
-  const link = holdOn("Sk3tch");
-  const midWord = holdOn("I’m a creative tech");
-  assert.ok(midWord < sentence && sentence < lineBreak, `sentence ${sentence}, line ${lineBreak}, mid-word ${midWord}`);
-  assert.ok(link > 400, `no pause after the Sk3tch link: ${link}`);
-  assert.ok(holdOn("EV3 online.") > lineBreak && ghostHold > lineBreak, "buffers aren't longer than a line break");
-  assert.ok(holdOn("mashing things together.") > holdOn("EV3 online."), "together. doesn't hold longest");
-  assert.ok(welcome(FRAMES[0], { blinking: true }).includes("animate-blink"));
+  // The text shown at each count typed, and the mean wait where it ends a given way.
+  const shown = WAITS.map((_, typed) => plain(welcome(typed)));
+  const mean = (ends: (text: string, typed: number) => boolean) => {
+    const waits = WAITS.filter((_, typed) => typed > 0 && ends(shown[typed], typed));
+    assert.ok(waits.length, "no such place");
+    return waits.reduce((sum, wait) => sum + wait, 0) / waits.length;
+  };
+  // Inside a line: the next character is on the same line.
+  const blocks = WAITS.map((_, typed) => (welcome(typed).match(/<(p|li|div)\b/g) ?? []).length);
+  const sameLine = (typed: number) => typed + 1 < WAITS.length && blocks[typed + 1] === blocks[typed];
+  const key = mean((text, typed) => /[a-z]$/.test(text) && sameLine(typed));
+  const sentence = mean((text, typed) => /[.:]$/.test(text) && sameLine(typed));
+  const link = mean((text) => /(Sk3tch|Techtonic|click here|My Computer)$/.test(text));
+  const lineBreak = mean((text, typed) => /[.:]$/.test(text) && !sameLine(typed) && !/(online|together)\.$/.test(text));
+  const hold = (end: string) => WAITS[shown.findIndex((text) => text.endsWith(end))];
+  assert.ok(key < 120, `typing too slow: ${key}`);
+  assert.ok(key + 200 < sentence && sentence < lineBreak, `key ${key}, sentence ${sentence}, line ${lineBreak}`);
+  assert.ok(link > key + 250, `no pause after links: ${link}`);
+  assert.ok(lineBreak < hold("EV3 online.") && hold("EV3 online.") < hold("mashing things together."), "buffers aren't longest, together. longest of all");
 });
