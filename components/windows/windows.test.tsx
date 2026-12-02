@@ -758,3 +758,14 @@ test("Welcome types the new copy at a natural pace, with longer pauses at senten
   assert.ok(link > key + 250, `no pause after links: ${link}`);
   for (const end of ["EV3 online.", "mashing things together.", "something worth sharing."]) assert.ok(hold(end) > lineBreak * 1.5, `no buffer after ${end}`);
 });
+
+test("Folders open staggered: every folder in a grouping opens at its own top/left", () => {
+  for (const groupBy of ["year", "media", "experience"] as const) {
+    const spots = groupsFor(groupBy).map((group, index) => {
+      const m = html(<FolderWindow group={group} index={index} />).match(/top:(\d+)px;left:(\d+)px/);
+      assert.ok(m, `${groupBy} ${group.name} has a position`);
+      return `${m[1]},${m[2]}`;
+    });
+    assert.equal(new Set(spots).size, spots.length, `${groupBy}: ${spots.join(" ")}`);
+  }
+});

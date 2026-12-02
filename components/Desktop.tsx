@@ -51,8 +51,8 @@ export default function Desktop({ children }: { children: ReactNode }) {
           {MEDIA_WINDOWS.map(key => openMap[WINDOWS[key]]
             ? <MediaWindow key={key} windowKey={WINDOWS[key]} data={ZEUMS[key]} />
             : null)}
-          {groupsFor(groupBy).map(group => openMap[group.name]
-            ? <FolderWindow key={group.name} group={group} />
+          {groupsFor(groupBy).map((group, index) => openMap[group.name]
+            ? <FolderWindow key={group.name} group={group} index={index} />
             : null)}
           {openMap[WINDOWS.FIND] ? <FindWindow /> : null}
           {openMap[WINDOWS.SETTINGS] ? <SettingsWindow /> : null}
