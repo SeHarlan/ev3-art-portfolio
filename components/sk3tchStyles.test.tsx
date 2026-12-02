@@ -36,20 +36,21 @@ test("SCOTT-1055: no class the work selector renders is styled by Sk3tch's page-
 test("SCOTT-1070: Sk3tch's View-menu theme items are hidden inside the portfolio", () => {
   // The bundle builds them as .p95-menu-item buttons with data-shell `theme-<key>`
   // in the View menu, then a separator before Full View.
-  const start = bundle.indexOf('U(K, "warp")');
-  const end = bundle.indexOf('"data-shell": "full-view"');
-  assert.ok(start >= 0 && end > start, "found the View menu in public/sk3tch/app.js");
-  const viewMenu = bundle.slice(start, end);
-  assert.match(viewMenu, /"data-shell": `theme-\$\{/, "theme items keep data-shell theme-<key>");
-  assert.match(bundle, /S\("button", "p95-menu-item"/, "menu items keep class p95-menu-item");
-  assert.match(bundle, /S\("div", "p95-separator"\)/, "separators keep class p95-separator");
+  // Minified identifiers change on every rebuild, so match only the strings.
+  assert.match(
+    bundle,
+    /\(\w+, "warp"\)[^]*?"data-shell": `theme-\$\{[^]*?"data-shell": "full-view"/,
+    "theme items with data-shell theme-<key> sit between Warp and Full View",
+  );
+  assert.match(bundle, /"button", "p95-menu-item"/, "menu items keep class p95-menu-item");
+  assert.match(bundle, /"div", "p95-separator"\)/, "separators keep class p95-separator");
 
   const css = readFileSync(join(process.cwd(), "styles/globals.css"), "utf8");
-  const selectors = Array.from(css.matchAll(/([^{}]*)\{\s*display:\s*none;\s*\}/g))
-    .flatMap((m) => m[1].replace(/\/\*[\s\S]*?\*\//g, "").split(",").map((s) => s.trim()));
-  assert.ok(selectors.includes("[data-sk3tch-host] .p95-menu-item[data-shell^='theme-']"), "hides theme items");
   assert.ok(
-    selectors.includes("[data-sk3tch-host] .p95-menu-item[data-shell^='theme-'] + .p95-separator"),
-    "hides the separator after them",
+    css.includes(
+      "[data-sk3tch-host] .p95-menu-item[data-shell^='theme-'],\n" +
+        "[data-sk3tch-host] .p95-menu-item[data-shell^='theme-'] + .p95-separator {\n  display: none;",
+    ),
+    "globals.css hides the theme items and the separator after them",
   );
 });
