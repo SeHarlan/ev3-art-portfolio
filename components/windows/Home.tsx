@@ -219,7 +219,7 @@ const HomeWindow: FC = () => {
   ]
 
   const initSize = {
-    h: 460,
+    h: 545,
     w: 750,
   }
   const initPos = {
