@@ -674,3 +674,34 @@ test("SCOTT-997 B1: the moved desktop keeps main's palette hooks: the icon filte
   assert.ok(icons.length > 5, `${icons.length} desktop icons with a label span`);
   for (const icon of icons) assert.match(icon, /<img [^>]*class="[^"]*ev3-icon-(art|pixel)/, icon);
 });
+
+test("SCOTT-997 T2: while Welcome is still typing, what it has typed so far stays out of the Tab order inside its aria-hidden layer", () => {
+  // Render Welcome partway through typing: its first state (typed) ends just past the Sk3tch line.
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const react = require("react");
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { lineEnds } = require("../Lines");
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { contentList } = require("../../data/welcome");
+  const ends: number[] = lineEnds(contentList);
+  const partway = ends.find((end, i) => contentList[i] && JSON.stringify(contentList[i]).includes("Sk3tch"))!;
+  assert.ok(partway < ends[ends.length - 1], "Sk3tch's line ends before the text does");
+  const useState = react.useState;
+  let first = true;
+  react.useState = (init: unknown) => {
+    if (!first) return useState(init);
+    first = false;
+    return [partway, () => null];
+  };
+  let markup: string;
+  try {
+    markup = html(<HomeWindow />);
+  } finally {
+    react.useState = useState;
+  }
+  const typedLayer = markup.match(/<div aria-hidden="true">(.*)$/)?.[1] ?? "";
+  assert.ok(typedLayer.includes(">Sk3tch</button>"), typedLayer);
+  const controls = typedLayer.match(/<(a|button) [^>]*>/g) ?? [];
+  assert.ok(controls.length > 0, typedLayer);
+  for (const tag of controls) assert.match(tag, /tabindex="-1"/, tag);
+});

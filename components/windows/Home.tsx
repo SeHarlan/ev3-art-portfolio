@@ -56,6 +56,7 @@ const HomeWindow: FC = () => {
   }
 
   // Once typed out, the shown text is the whole text, its links and buttons in the Tab order.
+  // While typing, the typed layer is aria-hidden, so what it has typed so far stays out of the Tab order too.
   const done = typed >= totalLength
 
   return (
@@ -68,7 +69,7 @@ const HomeWindow: FC = () => {
           </div>
         )}
         <div aria-hidden={done ? undefined : true}>
-          <Lines lines={contentList} typed={typed} paragraphClassName="mb-3" listClassName="list-disc list-outside pl-5 mb-3" />
+          <Lines lines={contentList} typed={typed} tabbable={done} paragraphClassName="mb-3" listClassName="list-disc list-outside pl-5 mb-3" />
         </div>
       </div>
     </Window>
