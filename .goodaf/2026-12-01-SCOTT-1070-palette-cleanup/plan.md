@@ -40,11 +40,16 @@ Palettes live in `context/ThemeProvider.tsx` (`THEMES`, `PALETTES`, `DEFAULT_THE
 - 2026-12-01 step 1: THEMES/PALETTES are 1-Bit B, 1-Bit W, Monochrome (gray), Classic; DEFAULT_THEME bw-dark; checks 1 pass (SSR `<html data-p95-theme="bw-dark">` with localStorage cleared; My Computer and View menu both list 1-Bit B, 1-Bit W, Monochrome, Classic)
 - 2026-12-01 step 2: gray block takes Standard's values on `:root` and `.p95-root`; old Monochrome block and every `standard` selector removed (1067 icon rules now `[data-p95-theme='gray']`); checks 2 pass (clicking each My Computer palette: Sk3tch `.p95-root` `data-p95-theme` equals `<html>`'s for bw-dark, bw, gray, win95, and 9 chrome tokens incl. `--p95-face` equal `:root`'s; Sk3tch caught up ~1s after each click because the browser pane was hidden, which throttles its frames)
 - 2026-12-01 step 3: `[data-sk3tch-host]` hides `.p95-menu-item[data-shell^='theme-']` and the separator after them; guard test in `components/sk3tchStyles.test.tsx`; checks 3 pass (`yarn test` exit 0, 67 pass incl. the new test; Sk3tch's View menu shows Zoom In, Zoom Out, Actual Size, sep, Glow, Warp, one sep, Full View). Steps 2 and 3 share one commit, since both edit `styles/globals.css`.
+- 2026-12-01 simplify: 1 edit (guard test matches the bundle's strings, not its minified identifiers, and checks the CSS rule with one `includes`); skipped: dropping the `.p95-root` half of the gray block (it keeps Sk3tch matching if a rebuild changes its bundled gray); all checks pass (`yarn test` exit 0, 67 pass; browser checks 1–2 and check 3's menu check still hold because simplify changed only the test file)
 
 ## Decisions
 
 - Normal: new Monochrome's key: `gray`, Sk3tch's own key for this exact gray, so its bundled tokens agree. Reverse: rename the key back to `standard` in `THEMES`/`PALETTES` and the CSS.
 - Normal: saved `standard` values: no migration; `_document`'s script ignores unknown keys, so they fall back to the 1-Bit B default (a temporary palette, so few visitors are affected). Reverse: map `standard` to `gray` in `_document`'s inline script.
 - Normal: hide by CSS, not a bundle option, so the hide needs no Sk3tch-repo change; the test guards it against bundle drift. Reverse: delete the rules.
+
+- Normal: steps 2 and 3 committed together, since both edit `styles/globals.css`. Reverse: none needed; the Progress lines record each step's checks.
+- Normal: the separator hide matches `[data-shell^='theme-'] + .p95-separator`, not `[data-shell='theme-bw'] + …` as the plan said, so it holds if Sk3tch reorders its themes. Reverse: name `theme-bw` in the selector.
+- Normal: dev port 3070 not recorded in `goodaf-port`; the worktree isolation blocks writes to the shared `.git` dir, and the server was only for this session's checks. Reverse: write the port there from the root checkout.
 
 ## Parked asks
