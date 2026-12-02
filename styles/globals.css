@@ -222,6 +222,12 @@
   background: var(--p95-face);
   color: var(--p95-text);
 }
+/* A desktop icon's keyboard focus rect: the white one vanishes into the
+   checker, so it's drawn in ink inside the label's paper box. */
+:root[data-p95-theme^='bw'] :focus-visible > .ev3-desktop-label {
+  outline: var(--u) dotted var(--p95-text);
+  outline-offset: calc(-1 * var(--u));
+}
 /* The banner's label is rotated, so its paper box lands on half pixels:
    threshold the (opaque) banner, as with the tray logos. */
 :root[data-p95-theme^='bw'] .ev3-start-banner {
