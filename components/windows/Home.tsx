@@ -51,8 +51,8 @@ const contentList: Line[] = [
   { type: "p", segments: [text("Hello.")] },
   { type: "p", segments: [text("I’m a creative technologist. I go by EV3 online.")], hold: 1800 },
   { type: "p", segments: [text("I like to experiment and explore artistic expression with code.")], tight: true },
-  { type: "p", segments: [text("I like falling down random tech rabbit holes and digging around, breaking things and mashing things together.")], tight: true, hold: 3200 },
-  { type: "p", segments: [text("Sometimes I’ll come back up with something worth sharing.")] },
+  { type: "p", segments: [text("I like falling down random tech rabbit holes and digging around, breaking things and mashing things together.")], tight: true, hold: 1600 },
+  { type: "p", segments: [text("Sometimes I’ll come back up with something worth sharing.")], hold: 1800 },
   { type: "p", segments: [text("I have recently finished two large projects:")], tight: true },
   { type: "li", segments: [
     { type: "window", text: "Sk3tch", windowKey: WINDOWS.SK3TCH },

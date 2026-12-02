@@ -596,10 +596,10 @@ test("Welcome types the new copy at a natural pace, with longer pauses at senten
   const key = mean((text, typed) => /[a-z]$/.test(text) && sameLine(typed));
   const sentence = mean((text, typed) => /[.:]$/.test(text) && sameLine(typed));
   const link = mean((text) => /(Sk3tch|Techtonic|click here|My Computer)$/.test(text));
-  const lineBreak = mean((text, typed) => /[.:]$/.test(text) && !sameLine(typed) && !/(online|together)\.$/.test(text));
+  const lineBreak = mean((text, typed) => /[.:]$/.test(text) && !sameLine(typed) && !/(online|together|sharing)\.$/.test(text));
   const hold = (end: string) => WAITS[shown.findIndex((text) => text.endsWith(end))];
   assert.ok(key < 120, `typing too slow: ${key}`);
   assert.ok(key + 200 < sentence && sentence < lineBreak, `key ${key}, sentence ${sentence}, line ${lineBreak}`);
   assert.ok(link > key + 250, `no pause after links: ${link}`);
-  assert.ok(lineBreak < hold("EV3 online.") && hold("EV3 online.") < hold("mashing things together."), "buffers aren't longest, together. longest of all");
+  for (const end of ["EV3 online.", "mashing things together.", "something worth sharing."]) assert.ok(hold(end) > lineBreak * 1.5, `no buffer after ${end}`);
 });
