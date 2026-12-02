@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { lineText } from "../data/lines";
 import { absoluteUrl, workBySlug, WORKS } from "../data/works";
 import { agentFile, robotsTxt, sitemapXml } from "../lib/agentFiles";
+import { config as middlewareConfig, middleware } from "../middleware";
 import { homeMarkdown, llmsFullTxt, llmsTxt, workMarkdown } from "../lib/markdown";
 
 const h1s = (markdown: string) => markdown.split("\n").filter(line => line.startsWith("# "));
@@ -107,7 +108,6 @@ test("SCOTT-997: robots.txt blocks training crawlers, allows the rest, and names
     "User-agent: GPTBot", "Disallow: /", "",
     "User-agent: ClaudeBot", "Disallow: /", "",
     "User-agent: CCBot", "Disallow: /", "",
-    "User-agent: Google-Extended", "Disallow: /", "",
     "User-agent: Applebot-Extended", "Disallow: /", "",
     "User-agent: *", "Allow: /", "Content-Signal: search=yes, ai-input=yes, ai-train=no", "",
     "Sitemap: https://www.ev3.art/sitemap.xml", "",
@@ -141,4 +141,9 @@ test("SCOTT-997: agentFile serves each path with its content type, Markdown with
     contentType: "text/markdown; charset=utf-8", body: workMarkdown(workBySlug("duet")!), canonical: "https://www.ev3.art/work/duet",
   });
   for (const path of ["work/nope.md", "work/duet", "hello", "", "work/duet.md/x"]) assert.equal(agentFile(path), undefined, path);
+});
+
+test("work pages send Vary: Accept from middleware, which Vercel keeps on prerendered pages", () => {
+  assert.equal(middlewareConfig.matcher, "/work/:slug");
+  assert.equal(middleware().headers.get("vary"), "Accept");
 });

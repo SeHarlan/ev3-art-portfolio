@@ -4,7 +4,8 @@
 import { SITE_URL, WORKS, Work, absoluteUrl, workBySlug, workUrl } from "../data/works"
 import { homeMarkdown, llmsFullTxt, llmsTxt, workMarkdown } from "./markdown"
 
-const TRAINING_CRAWLERS = ["GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended"]
+// Google-Extended stays allowed: it is also the token for grounding answers in Gemini, not only training.
+const TRAINING_CRAWLERS = ["GPTBot", "ClaudeBot", "CCBot", "Applebot-Extended"]
 
 /** Training crawlers blocked; search, retrieval and user-fetch agents and every other bot allowed. */
 export const robotsTxt = (): string => [
