@@ -18,7 +18,7 @@ import { DEFAULT_GROUP_BY, groupsFor } from "../../data/groups";
 import { PIECES } from "../../data/pieces";
 import FindWindow from "./Find";
 import FolderWindow from "./Folder";
-import HomeWindow from "./Home";
+import HomeWindow, { FRAMES, renderWelcome } from "./Home";
 import SettingsWindow from "./Settings";
 import InTheBeginningWindow from "./InTheBeginning";
 import MaurerWindow from "./Maurer";
@@ -558,4 +558,42 @@ test("SCOTT-1065 F1: a piece of another ratio opened while maximized is fitted w
     delete g.document;
     delete g.window;
   }
+});
+
+test("Welcome types the new copy, retypes EV3's period, types then deletes the experiment line, and ends without it", () => {
+  const welcome = (frame: { typed: number, ghost: number }, cursor?: { blinking: boolean }) =>
+    html(<WindowsContext.Provider value={{} as never}>{renderWelcome(frame, cursor)}</WindowsContext.Provider>);
+  const plain = (markup: string) => markup.replace(/<[^>]+>/g, "");
+  const last = FRAMES[FRAMES.length - 1];
+  const final = welcome(last);
+  for (const line of [
+    "Hello.",
+    "I’m a creative technologist. I go by EV3 online.",
+    "I like falling down random tech rabbit holes and digging around, breaking things and mashing things together.",
+    "Sometimes I’ll come back up with something worth sharing.",
+    "I have recently finished two large projects:",
+    "Sk3tch, an interactive glitch drawing program. Showcased as an interactive installation in London, 2026 for the “mallow x Caravana: A Group Show” exhibit.",
+    "Techtonic, a long-form generative collection. An exploration of pixels and natural movement. Digital systems with a life of their own, colliding and breaking apart, ebbing and flowing over time.",
+    "To explore my full portfolio double click on any of the folders, or click here for a random piece.",
+    "Click My Computer to sort the works into different groupings and change other elements of the site.",
+    "Sincerely,",
+    "EV3",
+  ]) assert.ok(plain(final).includes(line), `final text lacks: ${line}`);
+  assert.ok(!plain(final).includes("artistic expression"), "the deleted line stays");
+  assert.ok(final.includes('<button class="underline">Techtonic</button>'), "Techtonic doesn't open its window");
+  assert.ok(!final.includes("mallow.art/gumball"), "Techtonic still links the mint");
+
+  const ghost = "I like to experiment and explore artistic expression with code.";
+  assert.ok(FRAMES.some((f) => plain(welcome(f)).includes(ghost)), "the experiment line never shows in full");
+
+  // "online." loses and regains its period three times, holding with the cursor blinking.
+  const onlineEnd = FRAMES.findIndex((f) => plain(welcome(f)).endsWith("EV3 online."));
+  const drops = FRAMES.filter((f, i) => i > 0 && f.typed < FRAMES[i - 1].typed);
+  assert.equal(drops.length, 3);
+  assert.ok(drops.every((f) => plain(welcome(f)).endsWith("EV3 online")), "a deletion isn't the period");
+  assert.ok(FRAMES[onlineEnd].wait >= 600 && welcome(FRAMES[onlineEnd], { blinking: true }).includes("animate-blink"));
+
+  // "together." holds before the next line.
+  const together = FRAMES.find((f) => plain(welcome(f)).endsWith("mashing things together."));
+  assert.ok(together && together.wait >= 600, "no hold on together.");
 });
