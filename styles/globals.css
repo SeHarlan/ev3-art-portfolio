@@ -222,8 +222,12 @@
   background: var(--p95-face);
   color: var(--p95-text);
 }
-/* A desktop icon's keyboard focus rect: the white one vanishes into the
-   checker, so it's drawn in ink inside the label's paper box. */
+/* A desktop icon's keyboard focus rect: the button's white one shows as a
+   gap in the checker, so it's dropped and drawn in ink inside the label's
+   paper box instead. */
+:root[data-p95-theme^='bw'] :focus-visible:has(> .ev3-desktop-label) {
+  outline: none;
+}
 :root[data-p95-theme^='bw'] :focus-visible > .ev3-desktop-label {
   outline: var(--u) dotted var(--p95-text);
   outline-offset: calc(-1 * var(--u));
