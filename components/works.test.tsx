@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { ART_KEYS } from "../data/groups";
@@ -59,4 +59,21 @@ test("SCOTT-997: a series' items are the pieces its selector offers; other works
 test("SCOTT-997: absoluteUrl puts root-relative paths on the canonical host and leaves absolute URLs", () => {
   assert.equal(absoluteUrl("/images/x.jpg"), "https://www.ev3.art/images/x.jpg");
   assert.equal(absoluteUrl("https://techtonic.ev3.art/"), "https://techtonic.ev3.art/");
+});
+
+const jpegSize = (buf: Buffer) => {
+  for (let i = 2; i < buf.length; ) {
+    const marker = buf[i + 1];
+    if (marker >= 0xc0 && marker <= 0xc2) return { width: buf.readUInt16BE(i + 7), height: buf.readUInt16BE(i + 5) };
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  throw new Error("no SOF marker");
+};
+
+test("SCOTT-997 T1: every work's still is its own full-size JPEG, never a selector thumbnail, so share previews aren't tiny", () => {
+  for (const work of WORKS) {
+    assert.equal(work.still, `/images/thumbs/${work.slug}.jpg`, work.slug);
+    const { width, height } = jpegSize(readFileSync(join(process.cwd(), "public", work.still)));
+    assert.ok(Math.max(width, height) >= 600, `${work.slug}: ${width}×${height}`);
+  }
 });

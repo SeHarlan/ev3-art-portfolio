@@ -52,6 +52,9 @@ export interface Work {
   links: ExternalLink[];
 }
 
+/** A work's still: a full-size frame of its first piece, captured into public/images/thumbs/. */
+const stillPath = (slug: string) => `/images/thumbs/${slug}.jpg`
+
 const zeumsItems = (items: ZeumsItem[]): WorkItem[] => items.map(item => ({
   id: item.id,
   title: item.title,
@@ -69,7 +72,7 @@ type Entry = Omit<Work, "title" | "series" | "items" | "links"> & Partial<Pick<W
 /** A zeums entry's catalog fields: its items, and a gallery is a series. */
 const zeums = (key: ZeumsKey, entry: Omit<Entry, "windowKey" | "still">): Work => {
   const items = zeumsItems(ZEUMS[key].items)
-  return work({ ...entry, windowKey: WINDOWS[key], still: items[0].thumb, items }, isGallery(ZEUMS[key]))
+  return work({ ...entry, windowKey: WINDOWS[key], still: stillPath(entry.slug), items }, isGallery(ZEUMS[key]))
 }
 
 const work = (entry: Entry, series = false): Work =>
@@ -100,7 +103,7 @@ export const WORKS: Work[] = [
       br,
       p("The pieces remain in constant flux, glitched in real-time with randomized and interacting parameters. No two viewings are ever exactly the same."),
     ],
-    still: GP_WORKS[0].thumb,
+    still: stillPath("3xgp"),
     items: codeItems(GP_WORKS),
   }),
   work({
@@ -187,7 +190,7 @@ export const WORKS: Work[] = [
       li("\"The Monitor\" by ", href("EmpressTrash", "https://x.com/EmpressTrash")),
       li("\"In Bloom\" by ", href("Strakts", "https://x.com/strakts")),
     ],
-    still: R3MIX_WORKS[0].thumb,
+    still: stillPath("r3mix"),
     items: codeItems(R3MIX_WORKS),
   }),
   work({
@@ -242,7 +245,7 @@ export const WORKS: Work[] = [
       br,
       ...OBH_WORKS.map(w => p(w.title)),
     ],
-    still: OBH_WORKS[0].thumb,
+    still: stillPath("on-being-human"),
     // Each piece is the baked page its ETH token's animation_url points to, vendored in public/obh/.
     items: OBH_WORKS.map(({ id, title, thumb }) => ({ id, title, kind: "html", url: `/obh/${id}.html`, thumb })),
     links: [{ label: "Purchase", url: OBH_PURCHASE_URL, kind: "offer" }],
