@@ -48,6 +48,7 @@ Two repos, sk3tch first.
 - 2026-12-05 plan written
 - 2026-12-05 sk3tch branch `goodaf/SCOTT-1074-sk3tch-canvas-shapes`: About picked over (`6bbc7fd9`, `1b0bf2ef`, `c217d0f8`), host-frame `fullArtArea` + `shapeRoot` option with tests (`04f79a1b`); sk3tch full check, `vendor:bake` and drift guard pass; checks 1
 - 2026-12-05 portfolio: `public/sk3tch/app.js` vendored from `04f79a1b` (body `cmp`-identical); `Sk3tch.tsx` passes shape/onShapeChange/shapeRoot, stores the shape, window follows it through a new `maximized` prop on `Window`/`useDragResize`, compact `below` per ratio; checks —
+- 2026-12-05 browser checks on :3074 (dpr 2): 1440×900 first open Full Screen (Native) maximized, canvas = workspace 1354×728, 2708×1456 px; Scaled flush; 3:4, 16:9, 9:16, 4:3 each confirmed, window unmaximized at the ratio, canvas = workspace within 0.5 px, CSS aspect = px aspect; pointer→sim within 1 px; Full Screen → 16:9 restores fitted; reload reopens 16:9; 1024×640 9:16 compact and flush; About after Help with text and `here` → https://sk3tch.ev3.art, `_blank`; theme sync, key gating, rAF 0 minimized, 4:3 compact flush at 518×446 — same on main (:3075); checks 2, 3, 4, 5
 
 ## Decisions
 
