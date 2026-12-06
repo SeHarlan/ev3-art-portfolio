@@ -1,6 +1,6 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import { Theme, useThemeContext } from "@/context/ThemeProvider"
-import Window, { MediaAspect } from "../Window"
+import Window, { BARE_FRAME, MediaAspect } from "../Window"
 import { FC, useEffect, useRef, useState } from "react"
 import { SK3TCH_SITE } from "@/data/windows"
 import { workByWindowKey } from "@/data/works"
@@ -21,6 +21,9 @@ interface PaintUiHandle {
   setKeysEnabled(enabled: boolean): void;
 }
 
+/** Sk3tch's canvas shapes (Edit's Resolution group). */
+type Shape = "fullScaled" | "fullNative" | "4:3" | "3:4" | "16:9" | "9:16"
+
 interface Sk3tchApp {
   createEngine(config: { canvas: HTMLCanvasElement }): Sk3tchEngine;
   mountPaintUi(engine: Sk3tchEngine, container: HTMLElement, opts: {
@@ -29,18 +32,51 @@ interface Sk3tchApp {
     theme: Theme;
     onTitle(title: string): void;
     about: { text: string; url: string };
+    shape: Shape;
+    onShapeChange(shape: Shape): void;
+    shapeRoot(): { width: number; height: number };
   }): PaintUiHandle;
 }
 
-// Sk3tch's 4:3 canvas, contain-fit in its workspace: Sk3tch adds its toolbox, scrollbars, menu,
-// color box and status bar (78 x 106) around it. Below a host of about 545 x 456 Sk3tch switches
-// to its compact layout, 10px taller (public/sk3tch/app.js `ms`).
 const SK3TCH = workByWindowKey(WINDOWS.SK3TCH)!
 
-const SK3TCH_ASPECT: MediaAspect = {
-  ratio: 4 / 3,
-  around: { w: 78, h: 106 },
-  compact: { below: { w: 545, h: 456 }, around: { w: 78, h: 116 } },
+// A Full Screen shape maximizes the window; a fixed one sizes it to its ratio.
+const FIXED_RATIOS: Partial<Record<Shape, number>> = { "4:3": 4 / 3, "3:4": 3 / 4, "16:9": 16 / 9, "9:16": 9 / 16 }
+const isFull = (shape: Shape) => shape === "fullScaled" || shape === "fullNative"
+
+// Each browser remembers the last shape picked; nothing stored, or an unknown value, is Full Screen (Native).
+const SHAPE_KEY = "sk3tch-canvas-shape"
+function storedShape(): Shape {
+  try {
+    const v = localStorage.getItem(SHAPE_KEY) as Shape | null
+    if (v && (isFull(v) || FIXED_RATIOS[v])) return v
+  } catch {}
+  return "fullNative"
+}
+function storeShape(shape: Shape) {
+  try {
+    localStorage.setItem(SHAPE_KEY, shape)
+  } catch {}
+}
+
+// Sk3tch's canvas, contain-fit in its workspace: Sk3tch adds its toolbox, scrollbars, menu, color
+// box and status bar (78 x 106) around it. Below its art minimum (350 down, 372 across, the
+// binding one held at the ratio) plus that, Sk3tch switches to its compact layout, 10px taller
+// (sk3tch's fit.ts host rule); at 4:3 that's 545 x 456.
+function sk3tchAspect(ratio: number): MediaAspect {
+  const artH = Math.max(350, 372 / ratio)
+  return {
+    ratio,
+    around: { w: 78, h: 106 },
+    compact: { below: { w: Math.ceil(artH * ratio + 78), h: Math.ceil(artH + 106) }, around: { w: 78, h: 116 } },
+  }
+}
+
+// The content box of the maximized window: the desktop less the bare frame.
+function maximizedBox(fallback: HTMLElement): { width: number; height: number } {
+  const desktop = document.getElementById("window-container")
+  if (!desktop) return { width: fallback.clientWidth, height: fallback.clientHeight }
+  return { width: desktop.offsetWidth - BARE_FRAME.w, height: desktop.offsetHeight - BARE_FRAME.h }
 }
 
 const Sk3tchWindow: FC = () => {
@@ -56,6 +92,17 @@ const Sk3tchWindow: FC = () => {
   const [error, setError] = useState<string | null>(null)
   // The mounted engine and shell; the effects below keep them in step.
   const [app, setApp] = useState<{ engine: Sk3tchEngine, ui: PaintUiHandle } | null>(null)
+
+  // The canvas shape drives the window: Full Screen maximizes it; a fixed shape restores it at
+  // its ratio. Full Screen keeps the last fixed ratio, the size the window restores to.
+  const [shape, setShape] = useState(storedShape)
+  const [ratio, setRatio] = useState(() => FIXED_RATIOS[shape] ?? 4 / 3)
+  const onShapeChange = (picked: Shape) => {
+    storeShape(picked)
+    setShape(picked)
+    const fixed = FIXED_RATIOS[picked]
+    if (fixed) setRatio(fixed)
+  }
 
   const boxRef = useRef<HTMLDivElement | null>(null)
 
@@ -86,6 +133,11 @@ const Sk3tchWindow: FC = () => {
           theme,
           onTitle: setTitle,
           about: { text: SK3TCH.description, url: SK3TCH_SITE },
+          // The window is already maximized for a Full Screen shape (a layout effect, before this
+          // async mount), but shapeRoot sizes it for the maximized box either way.
+          shape,
+          onShapeChange,
+          shapeRoot: () => maximizedBox(box),
         })
         setApp({ engine, ui })
       })
@@ -122,7 +174,7 @@ const Sk3tchWindow: FC = () => {
   }
 
   return (
-    <Window windowKey={WINDOWS.SK3TCH} title={title} bare aspect={SK3TCH_ASPECT} initPosition={initPos} aboutInDetails>
+    <Window windowKey={WINDOWS.SK3TCH} title={title} bare aspect={sk3tchAspect(ratio)} maximized={isFull(shape)} initPosition={initPos} aboutInDetails>
       <div ref={boxRef} data-sk3tch-host className="absolute inset-0">
         {error ? <p className="p95-chrome text-windowsText p-3">{error}</p> : null}
       </div>

@@ -63,7 +63,9 @@ export function fitAspect(aspect: Aspect, desktop: Size, position: Position): { 
 // useLayoutEffect warns on the server (the tests' static render); the fit only matters in the browser.
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
 
-export default function useDragResize(initPosition = defaultPosition, initSize = defaultSize, windowKey: string, aspect?: Aspect) {
+/** `maximized`, when given, maximizes or restores the window each time it changes (Sk3tch's
+ *  canvas shape); the title bar's button still toggles it in between. Phones stay maximized. */
+export default function useDragResize(initPosition = defaultPosition, initSize = defaultSize, windowKey: string, aspect?: Aspect, maximized?: boolean) {
   const [position, setPosition] = useState<Position>(initPosition);
   const [size, setSize] = useState(initSize)
   const [isDragging, setIsDragging] = useState(false)
@@ -102,6 +104,13 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
     if (!isMax.current) setPosition(fitted.position)
     setSize(fitted.size)
   }, [aspect?.ratio])
+
+  // After the fit above, so a restore lands on the size and position fitted to the new ratio.
+  useBrowserLayoutEffect(() => {
+    if (maximized === undefined) return
+    if (maximized) setMax()
+    else if (isMax.current && !isMdScreen) setRegular()
+  }, [maximized])
 
   //---------------DRAG LOGIC---------------
 

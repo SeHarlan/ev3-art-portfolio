@@ -31,7 +31,7 @@ export interface MediaAspect {
 
 // Px a window adds around its content box: a bare window its border and title bar; any other
 // also its menu row, inset bevel and status row.
-const BARE_FRAME: Size = { w: 8, h: 30 }
+export const BARE_FRAME: Size = { w: 8, h: 30 }
 const INSET_FRAME: Size = { w: 12, h: 76 }
 const plus = (a: Size, b?: Size): Size => (b ? { w: a.w + b.w, h: a.h + b.h } : a)
 
@@ -52,8 +52,10 @@ interface WindowProps {
   wrapperClassName?: string;
   /** A work window with no About panel of its own (Sk3tch): its catalog About goes in its hidden details. */
   aboutInDetails?: boolean;
+  /** Maximizes or restores the window each time it changes (Sk3tch's canvas shape). */
+  maximized?: boolean;
 }
-const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bare = false, initSize, aspect, inset = true, menu, wrapperClassName = "bg-windowsGray", aboutInDetails = false }) => {
+const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bare = false, initSize, aspect, inset = true, menu, wrapperClassName = "bg-windowsGray", aboutInDetails = false, maximized }) => {
   // A work window describes itself by its About and its hidden details (SCOTT-997).
   const work = workByWindowKey(windowKey)
   const frame = bare ? BARE_FRAME : INSET_FRAME
@@ -62,7 +64,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
     chrome: plus(frame, aspect.around),
     compact: aspect.compact && { below: plus(frame, aspect.compact.below), chrome: plus(frame, aspect.compact.around) },
   }
-  const { dragRef, position, isDragging, isResizing, resizeRef, containerRef, size, handleMaximize, isMax } = useDragResize(initPosition, initSize, windowKey, fit)
+  const { dragRef, position, isDragging, isResizing, resizeRef, containerRef, size, handleMaximize, isMax } = useDragResize(initPosition, initSize, windowKey, fit, maximized)
   const {orderState, minimizedState, openState, activeWindow, serverWindow} = useWindowsContext()
   const [orderList, setOrderList] = orderState
   const [minimizedMap, setMinimizedMap] = minimizedState

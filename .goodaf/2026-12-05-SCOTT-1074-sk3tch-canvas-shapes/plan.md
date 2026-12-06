@@ -46,6 +46,8 @@ Two repos, sk3tch first.
 ## Progress
 
 - 2026-12-05 plan written
+- 2026-12-05 sk3tch branch `goodaf/SCOTT-1074-sk3tch-canvas-shapes`: About picked over (`6bbc7fd9`, `1b0bf2ef`, `c217d0f8`), host-frame `fullArtArea` + `shapeRoot` option with tests (`04f79a1b`); sk3tch full check, `vendor:bake` and drift guard pass; checks 1
+- 2026-12-05 portfolio: `public/sk3tch/app.js` vendored from `04f79a1b` (body `cmp`-identical); `Sk3tch.tsx` passes shape/onShapeChange/shapeRoot, stores the shape, window follows it through a new `maximized` prop on `Window`/`useDragResize`, compact `below` per ratio; checks —
 
 ## Decisions
 
@@ -53,5 +55,8 @@ Two repos, sk3tch first.
 - Normal: the portfolio sizes Full Screen shapes for the maximized window through a new sk3tch host option rather than maximizing and re-applying afterwards, so the canvas clears once. Reverse: drop the option and add a re-apply on the handle.
 - Normal: fixed shapes on phones (`isMdScreen`) stay maximized and letterbox. Reverse: un-maximize there too.
 - Normal: un-maximizing by hand in a Full Screen mode keeps the shape and letterboxes, as resizing does in sk3tch. Reverse: switch the shape on un-maximize.
+- Normal: the About cherry-picks keep both dialogs: `DialogId` has `shape` and `about`, and `dialogs` stays a full `Record` (About always built, as SCOTT-1056's second commit does). The vendored sketch bundle's conflicts took HEAD during the picks and were re-baked once at the end. Reverse: redo the picks.
+- Normal: the host option is `shapeRoot(): { width, height }`, and `fullArtArea(width, height, frame = 'window')` takes the frame as a third argument. Reverse: rename.
+- Normal: in a Full Screen shape the window's aspect keeps the last fixed ratio (4:3 when none was picked), the size it restores to by hand. Reverse: keep a per-shape restore size.
 
 ## Parked asks
