@@ -58,8 +58,8 @@ interface WindowProps {
   wrapperClassName?: string;
   /** A work window with no About panel of its own (Sk3tch): its catalog About goes in its hidden details. */
   aboutInDetails?: boolean;
-  /** Maximizes or restores the window each time it changes (Sk3tch's canvas shape). */
-  maximized?: boolean;
+  /** Maximizes or restores the window each time a new one is passed (each pick of Sk3tch's canvas shape). */
+  maximized?: { on: boolean };
 }
 const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bare = false, initSize, aspect, inset = true, menu, wrapperClassName = "bg-windowsGray", aboutInDetails = false, maximized }) => {
   // A work window describes itself by its About and its hidden details (SCOTT-997).

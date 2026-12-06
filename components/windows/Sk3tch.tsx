@@ -89,12 +89,14 @@ const Sk3tchWindow: FC = () => {
   const [app, setApp] = useState<{ engine: Sk3tchEngine, ui: PaintUiHandle } | null>(null)
 
   // The canvas shape drives the window: Full Screen maximizes it; a fixed shape restores it at
-  // its ratio. Full Screen keeps the last fixed ratio, the size the window restores to.
-  const [shape, setShape] = useState(storedShape)
+  // its ratio. Full Screen keeps the last fixed ratio, the size the window restores to. A new
+  // `maximized` on each pick, so a pick in the same group still undoes the title bar's button.
+  const [shape] = useState(storedShape)
   const [ratio, setRatio] = useState(() => FIXED_RATIOS[shape] ?? 4 / 3)
+  const [maximized, setMaximized] = useState(() => ({ on: isFull(shape) }))
   const onShapeChange = (picked: Shape) => {
     storeShape(picked)
-    setShape(picked)
+    setMaximized({ on: isFull(picked) })
     const fixed = FIXED_RATIOS[picked]
     if (fixed) setRatio(fixed)
   }
@@ -172,7 +174,7 @@ const Sk3tchWindow: FC = () => {
   }
 
   return (
-    <Window windowKey={WINDOWS.SK3TCH} title={title} bare aspect={sk3tchAspect(ratio)} maximized={isFull(shape)} initPosition={initPos} aboutInDetails>
+    <Window windowKey={WINDOWS.SK3TCH} title={title} bare aspect={sk3tchAspect(ratio)} maximized={maximized} initPosition={initPos} aboutInDetails>
       <div ref={boxRef} data-sk3tch-host className="absolute inset-0">
         {error ? <p className="p95-chrome text-windowsText p-3">{error}</p> : null}
       </div>
