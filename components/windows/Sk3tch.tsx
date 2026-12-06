@@ -1,6 +1,6 @@
 import { WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import { Theme, useThemeContext } from "@/context/ThemeProvider"
-import Window, { BARE_FRAME, MediaAspect } from "../Window"
+import Window, { MediaAspect, maximizedBareContent } from "../Window"
 import { FC, useEffect, useRef, useState } from "react"
 import { SK3TCH_SITE } from "@/data/windows"
 import { workByWindowKey } from "@/data/works"
@@ -21,8 +21,10 @@ interface PaintUiHandle {
   setKeysEnabled(enabled: boolean): void;
 }
 
-/** Sk3tch's canvas shapes (Edit's Resolution group). */
-type Shape = "fullScaled" | "fullNative" | "4:3" | "3:4" | "16:9" | "9:16"
+/** Sk3tch's canvas shapes (Edit's Resolution group, sk3tch's SHAPE_MODES). */
+const SHAPES = ["fullScaled", "fullNative", "4:3", "3:4", "16:9", "9:16"] as const
+type Shape = typeof SHAPES[number]
+const isShape = (value: string | null): value is Shape => SHAPES.includes(value as Shape)
 
 interface Sk3tchApp {
   createEngine(config: { canvas: HTMLCanvasElement }): Sk3tchEngine;
@@ -48,8 +50,8 @@ const isFull = (shape: Shape) => shape === "fullScaled" || shape === "fullNative
 const SHAPE_KEY = "sk3tch-canvas-shape"
 function storedShape(): Shape {
   try {
-    const v = localStorage.getItem(SHAPE_KEY) as Shape | null
-    if (v && (isFull(v) || FIXED_RATIOS[v])) return v
+    const v = localStorage.getItem(SHAPE_KEY)
+    if (isShape(v)) return v
   } catch {}
   return "fullNative"
 }
@@ -70,13 +72,6 @@ function sk3tchAspect(ratio: number): MediaAspect {
     around: { w: 78, h: 106 },
     compact: { below: { w: Math.ceil(artH * ratio + 78), h: Math.ceil(artH + 106) }, around: { w: 78, h: 116 } },
   }
-}
-
-// The content box of the maximized window: the desktop less the bare frame.
-function maximizedBox(fallback: HTMLElement): { width: number; height: number } {
-  const desktop = document.getElementById("window-container")
-  if (!desktop) return { width: fallback.clientWidth, height: fallback.clientHeight }
-  return { width: desktop.offsetWidth - BARE_FRAME.w, height: desktop.offsetHeight - BARE_FRAME.h }
 }
 
 const Sk3tchWindow: FC = () => {
@@ -137,7 +132,10 @@ const Sk3tchWindow: FC = () => {
           // async mount), but shapeRoot sizes it for the maximized box either way.
           shape,
           onShapeChange,
-          shapeRoot: () => maximizedBox(box),
+          shapeRoot: () => {
+            const { w, h } = maximizedBareContent()
+            return { width: w, height: h }
+          },
         })
         setApp({ engine, ui })
       })

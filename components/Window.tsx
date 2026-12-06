@@ -31,9 +31,15 @@ export interface MediaAspect {
 
 // Px a window adds around its content box: a bare window its border and title bar; any other
 // also its menu row, inset bevel and status row.
-export const BARE_FRAME: Size = { w: 8, h: 30 }
+const BARE_FRAME: Size = { w: 8, h: 30 }
 const INSET_FRAME: Size = { w: 12, h: 76 }
 const plus = (a: Size, b?: Size): Size => (b ? { w: a.w + b.w, h: a.h + b.h } : a)
+
+/** A maximized bare window's content box: the desktop less the frame. */
+export function maximizedBareContent(): Size {
+  const desktop = document.getElementById("window-container")
+  return { w: (desktop?.offsetWidth ?? 0) - BARE_FRAME.w, h: (desktop?.offsetHeight ?? 0) - BARE_FRAME.h }
+}
 
 interface WindowProps {
   children: ReactNode;

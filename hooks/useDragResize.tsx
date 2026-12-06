@@ -108,7 +108,7 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
   // After the fit above, so a restore lands on the size and position fitted to the new ratio.
   useBrowserLayoutEffect(() => {
     if (maximized === undefined) return
-    if (maximized) setMax()
+    if (maximized && !isMax.current) setMax()
     else if (isMax.current && !isMdScreen) setRegular()
   }, [maximized])
 
