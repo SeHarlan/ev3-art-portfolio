@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review SCOTT-1074</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e6; --panel: #f6f6f8;
+  --accent: #2856d8; --bad: #b3261e; --bad-bg: #fdecea; --ok: #1e7b34; --ok-bg: #e7f4ea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --fg: #e8e8ea; --muted: #a0a0a8; --line: #2e2e33; --panel: #1f1f23;
+    --accent: #8aa8ff; --bad: #ff8a80; --bad-bg: #3a1d1b; --ok: #7fd18f; --ok-bg: #18301e; --warn: #f0c060; --warn-bg: #352b14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.status { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.status p { margin: 2px 0; }
+.verdict { font-weight: 600; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.ask { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.ask.must { border-left-color: var(--bad); }
+.ask p { margin: 4px 0; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: var(--panel); color: var(--muted); margin-right: 6px; }
+.tag.must { background: var(--bad-bg); color: var(--bad); }
+.rec { font-weight: 600; }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+.elevated { background: var(--warn-bg); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.elevated p { margin: 3px 0; }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.wide { overflow-x: auto; }
+ul { padding-left: 20px; }
+.muted { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SCOTT-1074 Sk3tch window: canvas shape modes (Full Screen, 4:3, 3:4, 16:9, 9:16)</h1>
+<div class="status">
+  <p class="verdict ok">Ready for your check</p>
+  <p>Built on <code>goodaf/SCOTT-1074-sk3tch-canvas-shapes</code> in both repos, not merged · portfolio reviewed commit <code>4dc2c99</code>, final <code>32f2c2e</code> · sk3tch <code>d3f0ef33</code> (no fixes) · ticket In Review</p>
+  <p>Review: general reviewer, Codex · 1 fix round</p>
+  <p>Running at <a href="http://localhost:3074/work/sk3tch">http://localhost:3074/work/sk3tch</a></p>
+</div>
+
+<h2>Asks</h2>
+<p class="muted">The recommendation happens unless you say otherwise.</p>
+<p>None.</p>
+
+<h2>Worth checking by hand</h2>
+<ul>
+  <li>Use the title bar's Maximize/Restore, then pick another shape in the same group (Full Screen (Native) → Restore → Full Screen (Scaled); or 16:9 → Maximize → 9:16) → the pick wins: Full Screen maximizes, a fixed shape restores at its ratio, no gray bars</li>
+  <li>Restore by the title bar in Full Screen (Native), then pick Full Screen (Native) again → nothing happens (sk3tch ignores a re-pick of the current shape); the window stays restored and letterboxed</li>
+</ul>
+
+<h2>Outcome</h2>
+<div class="wide"><table>
+  <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
+  <tr><td>1</td><td>Host-frame Full Screen area and the sizing option</td><td class="pass">pass</td><td><code>bun test …/paint/fit …/paint/mount.shape-items</code> → exit 0, 23 pass</td></tr>
+  <tr><td>2</td><td>Fixed shapes reshape the window, canvas flush, no stretch</td><td class="pass">pass</td><td>browser check, 1440×900 and 1024×640, after the fix → 3:4, 16:9, 9:16, 4:3 restored at the ratio, gray ≤ 0.3 px, CSS aspect = pixel aspect; 9:16 at 1024×640 compact and flush</td></tr>
+  <tr><td>3</td><td>Full Screen maximizes and fills; Native default; remembered</td><td class="pass">pass</td><td>browser check → first open Full Screen (Native), host 1432×834 = desktop − frame, canvas = workspace × dpr × canvasScale; Scaled flush; reload reopens the last pick</td></tr>
+  <tr><td>4</td><td>About still works</td><td class="pass">pass</td><td>browser check → About after Help, "View the full standalone app here.", <code>https://sk3tch.ev3.art/</code>, <code>_blank</code></td></tr>
+  <tr><td>5</td><td>Must stay the same</td><td class="pass">pass (partly)</td><td>browser check → rAF 0 minimized; compact at 4:3 identical to main to the pixel; theme sync and key gating not re-run (below)</td></tr>
+  <tr><td>—</td><td>Full check, portfolio</td><td class="pass">pass</td><td><code>yarn test</code> → 0, <code>npx tsc --noEmit</code> → 0, <code>yarn build</code> → 0</td></tr>
+  <tr><td>—</td><td>Full check, sk3tch</td><td class="pass">pass</td><td><code>bun test ./src ./packages ./scripts</code> → 0 (1507), <code>bunx tsc -b</code> → 0, server <code>bun test</code> → 0 (476), <code>bun run lint</code> → 0 (3 warnings), drift guard → 0; vendored body <code>cmp</code>-identical</td></tr>
+</table></div>
+
+<h2>Deviations from the spec</h2>
+<p>None.</p>
+
+<h2>Elevated decisions</h2>
+<div class="elevated">
+  <p><strong>Review F1: a shape pick within the same group after the title bar's Maximize/Restore didn't move the window, since the <code>maximized</code> boolean didn't change.</strong></p>
+  <p>Options: also depend on the aspect ratio (fails Full Screen → Full Screen); depend on the aspect object's identity (any re-render would undo a manual maximize); a separate pick-counter prop; a new <code>{ on: boolean }</code> object per pick on the existing prop.</p>
+  <p>Chose: the per-pick <code>{ on }</code> object on <code>Window</code>/<code>useDragResize</code>'s <code>maximized</code>, the smallest change that ties the effect to the pick; only Sk3tch passes it.</p>
+  <p>Reverse: go back to <code>maximized?: boolean</code> with <code>maximized={isFull(shape)}</code> and restore <code>setShape</code> (<code>32f2c2e</code>).</p>
+</div>
+
+<h2>Decided for you</h2>
+<details><summary>7 decisions</summary>
+<ul>
+  <li>Stored shape: localStorage key <code>sk3tch-canvas-shape</code>, read with try/catch; an unknown value falls back to Full Screen (Native)</li>
+  <li>Full Screen sizing: a new sk3tch host option sizes the canvas for the maximized window before it maximizes, so the canvas clears once</li>
+  <li>Phones: fixed shapes stay maximized and letterbox</li>
+  <li>Un-maximizing by hand in a Full Screen mode keeps the shape and letterboxes</li>
+  <li>About carry-over: both the <code>shape</code> and <code>about</code> dialogs kept; the vendored bake re-baked once after the picks</li>
+  <li>Host option name: <code>shapeRoot(): { width, height }</code>; <code>fullArtArea(width, height, frame = 'window')</code></li>
+  <li>In a Full Screen shape the window keeps the last fixed ratio (4:3 when none was picked) as its restore size</li>
+</ul>
+</details>
+
+<h2>Not verified or skipped</h2>
+<ul>
+  <li>Theme sync and key gating weren't re-run in review: the portfolio's own menu wasn't reachable from the headless check with Sk3tch maximized. The effects driving them are unchanged in <code>Sk3tch.tsx</code>; execute's browser check recorded both as same as main.</li>
+  <li>Re-picking the current shape after the title bar's Maximize/Restore does nothing: sk3tch returns early for an unchanged shape, so the window stays as the button left it. The spec doesn't say; left as is.</li>
+  <li>Free-resizing a 4:3 window by the grip leaves gray bars of up to about 11 px (e.g. at 497×422, compact). Identical on main to the pixel, so not from this change.</li>
+  <li>After the fix, <code>yarn build</code> ran on a copy of the worktree (the fixer's, to keep the running dev server's <code>.next</code> intact), not in the worktree itself.</li>
+  <li>Phones (<code>isMdScreen</code>) after the fix: only the fixer's check at 600×900 (a 16:9 pick keeps the window maximized).</li>
+</ul>
+
+<h2>Review</h2>
+<p>1 fixed · 1 tracked · 1 dropped · 0 asks</p>
+<details><summary>Fixed</summary>
+<ul>
+  <li>F1 A shape pick within the same group after the title bar's Maximize/Restore left the window wrong, with 32–60 px gray bars — <code>32f2c2e</code></li>
+</ul>
+</details>
+<details><summary>Dropped</summary>
+<ul>
+  <li>F3 The <code>shapeRoot</code> mount test computes its expected size with production's helpers — the test still fails on an ignored or stale <code>shapeRoot</code>, and the helpers have their own literal-value tests</li>
+</ul>
+</details>
+
+<h2>Tracked follow-ups</h2>
+<p class="muted">Not done unless you pull one in. They don't become tickets.</p>
+<h3>Inherited About test markup assertions</h3>
+<ul>
+  <li>T1 <code>mount.about.test.ts:75</code> (sk3tch) asserts the About link sits in a <code>&lt;p&gt;</code>, a markup check carried over unchanged from SCOTT-1056; rework it with About</li>
+</ul>
+
+<footer>
+  <p>Answer in the review session, one line: "T1 in", or a bug you found.</p>
+  <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1074-sk3tch-canvas-shapes/.goodaf/2026-12-05-SCOTT-1074-sk3tch-canvas-shapes/review.md</code></p>
+</footer>
+
+</main>
+</body>
+</html>
