@@ -60,6 +60,7 @@ The palette FX setting skips that pass. Both settings follow the `groupBy` patte
 ## Progress
 
 - 2026-12-08 plan written
+- 2026-12-08 live wallpaper built: Background and Palette FX settings, the Techtonic movement port (lib/wallpaper), the Wallpaper canvas in Desktop, crossOrigin on MediaWindow media; checks —
 
 ## Decisions
 

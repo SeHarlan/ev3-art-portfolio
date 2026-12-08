@@ -35,6 +35,8 @@ export const WorkMedia: FC<WorkMediaProps> = ({ item, fullRes, ready, onReady, o
     return fullRes ? (
       <img
         {...image}
+        // CORS, so the live wallpaper can read it (the media host allows any origin).
+        crossOrigin="anonymous"
         // A cached image can finish before React attaches onLoad (next/image handles this itself).
         ref={el => { if (el?.complete && el.naturalWidth) onReady() }}
         className={clsx("w-full h-full object-contain", hidden)}
@@ -49,6 +51,8 @@ export const WorkMedia: FC<WorkMediaProps> = ({ item, fullRes, ready, onReady, o
       ref={videoRef}
       src={fullRes ? item.src : item.display ?? item.src}
       poster={item.thumb}
+      // CORS, so the live wallpaper can read its frames (the media host allows any origin).
+      crossOrigin="anonymous"
       controls
       loop
       playsInline
