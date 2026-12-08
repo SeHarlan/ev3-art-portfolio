@@ -12,6 +12,7 @@ const FPS_SCALE = 60 / SIM_FPS
 /** CSS px per sim pixel: the feedback runs at half the desktop's CSS size, NEAREST-magnified. */
 const CSS_PX_PER_SIM_PX = 2
 const BASE_ASPECT = 4 / 3
+const START_SECONDS = 33
 
 // Techtonic's renderer constants for the organic fields.
 const ORGANIC_MOVE_TIME_PER_SEC = FPS_SCALE
@@ -119,7 +120,9 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
   let noise: Target | null = null
   let shape: Target | null = null
   let current = 0
-  let frame = 0
+  // Starts 33 s along, as a Techtonic piece opens at its snapshot: past the coverage
+  // oscillators' first seconds, which on many seeds sit in a near-still trough.
+  let frame = START_SECONDS * SIM_FPS
 
   const freeTargets = () => {
     for (const t of [...feedback, noise, shape]) {
@@ -294,8 +297,9 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     freeTargets()
     gl.deleteTexture(source)
     gl.deleteBuffer(quad)
+    // No loseContext: React's dev double-mount reuses the same canvas, and a lost context can't
+    // be had back synchronously. The context goes with the canvas on unmount.
     for (const p of [noiseProg, shapeProg, simProg, outProg]) gl.deleteProgram(p)
-    gl.getExtension("WEBGL_lose_context")?.loseContext()
   }
 
   return { resize, upload, step, render, clear, dispose }

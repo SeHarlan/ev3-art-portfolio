@@ -65,6 +65,8 @@ const LiveWallpaper = () => {
     const canvas = canvasRef.current
     if (!canvas) return
     const params = wallpaperParams(randomSeed())
+    // The visit's draw, for checking in the browser.
+    canvas.dataset.params = JSON.stringify(params)
     let engine: ReturnType<typeof createWallpaperEngine>
     try {
       engine = createWallpaperEngine(canvas, params)
@@ -109,6 +111,12 @@ const LiveWallpaper = () => {
     const observer = new ResizeObserver(sizeToDesktop)
     observer.observe(canvas)
 
+    // What the canvas shows, in data-source, for checking in the browser.
+    const label = (el: WallpaperSource, art: boolean) => {
+      const text = art ? `art ${(el as HTMLImageElement).getAttribute("src")}` : el.tagName.toLowerCase()
+      if (canvas.dataset.source !== text) canvas.dataset.source = text
+    }
+
     // Uploads this frame's source: the window's media when it reads, else its art.
     const uploadSource = (windowKey: string): boolean => {
       if (!media || sinceLook >= PICK_EVERY_FRAMES || !media.isConnected) {
@@ -119,10 +127,16 @@ const LiveWallpaper = () => {
       sinceLook++
       if (media && !unreadable.has(media)) {
         const result = gl.upload(media)
-        if (result === "ok") return true
+        if (result === "ok") {
+          label(media, false)
+          return true
+        }
         if (result === "unreadable") unreadable.add(media)
       }
-      return gl.upload(artFor(windowKey)) === "ok"
+      const img = artFor(windowKey)
+      if (gl.upload(img) !== "ok") return false
+      label(img, true)
+      return true
     }
 
     const tick = (now: number) => {

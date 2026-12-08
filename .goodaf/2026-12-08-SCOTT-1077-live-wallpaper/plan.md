@@ -61,6 +61,8 @@ The palette FX setting skips that pass. Both settings follow the `groupBy` patte
 
 - 2026-12-08 plan written
 - 2026-12-08 live wallpaper built: Background and Palette FX settings, the Techtonic movement port (lib/wallpaper), the Wallpaper canvas in Desktop, crossOrigin on MediaWindow media; checks —
+- 2026-12-08 fixes from the browser check: the sim clock starts at 33 s as Techtonic's does (the variance oscillators sit in a trough at 0, so movement looked near still), dispose keeps the GL context (React's dev double-mount reused the canvas and failed with "shader compile failed"), data-params and data-source on the canvas for checking; yarn test 92/92, tsc 0
+- 2026-12-08 keep-or-discard judged in Playwright Chromium 158 (ANGLE Metal, M1 Max), 1280x800: rows 1–8 keep. Row 1: all ten sources read back non-blank (Noise, DUET, Maurer, SomeDays video, ITB, R3MIX piece, GP, Sk3tch, a zeums img, a zeums video), blobs moved and healed. Row 2: Noise → My Computer filled within 500 ms. Row 3: Techtonic, Remember, Home and My Computer showed their art; every window closed showed rgb(0,128,128). Row 4: four palettes as specified, FX off in color. Row 5: three reloads, three seeds; Plain and FX Off came back. Row 6: Plain has no canvas, rAF/s 0 vs 127 live. Row 7: reduced motion, 0.000 changed over 2 s. Row 8: drag p95 live 8.6/8.7/8.5 ms vs plain 8.5/8.6/8.4 ms (Noise, Maurer, SomeDays)
 
 ## Decisions
 
@@ -69,5 +71,13 @@ The palette FX setting skips that pass. Both settings follow the `groupBy` patte
 - Normal: the source is the active window's largest visible `canvas`, `video` or `img`, found by area; text and iframe windows use the work thumb when there is one, else the window icon. Reverse: change the selection rule.
 - Normal: Sk3tch's window draws to its own canvas, so it counts as a canvas window, not a text window. Reverse: treat it as art-only.
 - Normal: the seed is random per load and not shown or settable. Reverse: expose it.
+- Elevated: the sim runs at half the desktop's CSS size (`CSS_PX_PER_SIM_PX = 2`, `lib/wallpaper/engine.ts`), so blob edges are 2 CSS px blocks; options were 1 (sharper, 4× the sim work) or 2. Chose 2 for frame time; drag p95 stayed within 1.01× of plain. Reverse: set the constant to 1.
+- Elevated: when the active window's media element changes without the window changing (a gallery thumb → the opened piece), the copy heals toward the new source through the reset regions instead of a full reset; the spec only says reset on a window change. Reverse: set `pendingReset = true` when `largestMedia` returns a different element.
+- Normal: the sim clock starts at 33 s (`START_SECONDS`), as Techtonic's does, so the variance oscillators aren't in their trough on load. Reverse: start at 0.
+- Normal: `dispose` doesn't call `loseContext`; React's dev double-mount reuses the canvas and a lost context can't be restored synchronously. Reverse: call it on unmount outside StrictMode.
+- Normal: the canvas carries `data-params` (the seeded draw) and `data-source` (what it copies) for checking in the browser. Reverse: drop the two assignments in `components/Wallpaper.tsx`.
+- Normal: Settings window `initSize` height 230 → 330 so the four rows fit. Reverse: set it back.
+- Normal: media under 64×64 CSS px isn't a source, and the source is re-picked every 15 sim frames. Reverse: `MIN_SOURCE_AREA`, `PICK_EVERY_FRAMES` in `components/Wallpaper.tsx`.
+- Normal: `crossOrigin="anonymous"` sits on MediaWindow's own `<img>` and `<video>`, not a hidden copy, so video stays in sync. Reverse: remove the attribute.
 
 ## Parked asks
