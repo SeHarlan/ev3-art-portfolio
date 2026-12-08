@@ -63,6 +63,7 @@ The palette FX setting skips that pass. Both settings follow the `groupBy` patte
 - 2026-12-08 live wallpaper built: Background and Palette FX settings, the Techtonic movement port (lib/wallpaper), the Wallpaper canvas in Desktop, crossOrigin on MediaWindow media; checks —
 - 2026-12-08 fixes from the browser check: the sim clock starts at 33 s as Techtonic's does (the variance oscillators sit in a trough at 0, so movement looked near still), dispose keeps the GL context (React's dev double-mount reused the canvas and failed with "shader compile failed"), data-params and data-source on the canvas for checking; yarn test 92/92, tsc 0
 - 2026-12-08 keep-or-discard judged in Playwright Chromium 158 (ANGLE Metal, M1 Max), 1280x800: rows 1–8 keep. Row 1: all ten sources read back non-blank (Noise, DUET, Maurer, SomeDays video, ITB, R3MIX piece, GP, Sk3tch, a zeums img, a zeums video), blobs moved and healed. Row 2: Noise → My Computer filled within 500 ms. Row 3: Techtonic, Remember, Home and My Computer showed their art; every window closed showed rgb(0,128,128). Row 4: four palettes as specified, FX off in color. Row 5: three reloads, three seeds; Plain and FX Off came back. Row 6: Plain has no canvas, rAF/s 0 vs 127 live. Row 7: reduced motion, 0.000 changed over 2 s. Row 8: drag p95 live 8.6/8.7/8.5 ms vs plain 8.5/8.6/8.4 ms (Noise, Maurer, SomeDays)
+- 2026-12-08 spike report written: verdict keep
 
 ## Decisions
 
