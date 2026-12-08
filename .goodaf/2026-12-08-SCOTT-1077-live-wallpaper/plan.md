@@ -1,0 +1,72 @@
+# Plan: SCOTT-1077 Spike: live window wallpaper with Techtonic movement
+
+Tier: Standard · spike
+Branch: goodaf/SCOTT-1077-live-wallpaper · Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1077-live-wallpaper
+Tags: visual: the wallpaper canvas and shaders, the two My Computer rows
+
+## Approach
+
+A new full-size WebGL2 `<canvas>` sits in `#window-container` (`components/Desktop.tsx`), behind `Icons` and every window, with `pointer-events: none`. The container's `bg-windowsBG` stays as the plain color underneath, so the wallpaper can draw nothing and the desktop looks exactly as it does today. The wallpaper reads `activeWindow` from `useWindowsContext` (`activeWindowOf`, `context/WindowsProvider.tsx`). It finds that window's element through its `role="dialog"` + `aria-labelledby={titleId(windowKey)}` (`components/Window.tsx`) and picks its largest visible `canvas`, `video` or `img` as the source. That source is uploaded as a texture every frame, the portal, and stretched to the full canvas without keeping aspect. Iframe-only and text windows fall back to their art: the window icon from `ICONS` (`data/windows.ts`), or the work's thumb via `workByWindowKey` (`data/works.ts`) when it has one. With no art, or no active window, nothing is drawn.
+
+The movement is ported from Techtonic engine 2.0, vanilla WebGL2, in `/Users/scottharlan/Scottys art/Techtonic/packages/techtonic/src/engine/`. Read these:
+- `shaders/main.frag` sections 2 and 4 (movement) and the reset decision.
+- `shaders/movementShape.frag` (the four-direction blob mask).
+- `shaders/blockNoise.frag`, R channel only (the reset noise).
+- `shaders/chunks/blockNoiseDomain.glsl`.
+- `renderer.ts`: `renderNoisePasses`, `drawSimPass`, `blockGridFor`, and the ping-pong FBO setup.
+- `variance.ts`, for threshold breathing.
+- `parameters.ts`: `xmur3`/`mulberry32`, plus the movement and reset parameter ranges.
+
+The port makes `initColor` a read of the source texture at the pixel's original position. Reset regions then heal back to the live window, and a full reset (when `activeWindow` changes) copies the source into the feedback. Everything that only builds `initColor` stays behind: section 5's paints, black holes, gems, palette static, hue and resolve, bloom, title mode and freeze. A fresh random seed on each page load picks the movement parameters from Techtonic's own ranges. The palette treatment is a final output pass in the shader:
+- `win95`: unchanged.
+- `gray`: luma with `LUMA_WEIGHTS` (`data/dither.ts`).
+- `bw` and `bw-dark`: the 8×8 Bayer dither to pure black and white at device pixels, matching `ditherPixels`, not inverted for `bw-dark`, as the art icons are.
+
+The palette FX setting skips that pass. Both settings follow the `groupBy` pattern in `WindowsProvider` (state, a localStorage key, an `isX` guard), and show as `OptionRow`s in `components/windows/Settings.tsx` below Group by.
+
+- Research: drawing a same-origin `canvas`/`video`/`img` into WebGL is prompt-free in every browser. A cross-origin `img`/`video` taints unless it is loaded with `crossOrigin="anonymous"` and the host sends CORS headers. The media blob host sends `access-control-allow-origin: *` (curl, 2026-12-08). Cross-origin iframe pixels are only reachable through `getDisplayMedia` tab capture, which prompts on every visit and works in desktop Chrome and Edge only (https://w3c.github.io/mediacapture-screen-share/, https://developer.chrome.com/docs/web-platform/element-capture, checked 2026-12-08); the user chose not to use it. Chrome 157's HTML-in-canvas excludes cross-origin iframe content.
+
+## Watch for
+
+- Source capture of WebGL p5 canvases (Maurer in shader mode; SomeDays and ITB draw through WEBGL graphics): without `preserveDrawingBuffer`, the drawing buffer can read back blank outside the frame that drew it. Check every p5 window in the browser. If one is blank, try uploading in the same rAF tick after p5 draws, before patching any sketch. This is the spike's discard criterion, so record what you find.
+- `components/MediaWindow.tsx`: its `<img>`/`<video>` load without `crossOrigin`, so uploading them throws a SecurityError. Give the uploaded source `crossOrigin="anonymous"`, on the element itself or as a hidden copy of the same `src`; the hidden copy would drift out of sync for video. Its `next/image` path and local `/images/thumbs` are same-origin.
+- Upload failures: one window that throws (tainted, not yet loaded, zero size) must not stop the loop. Fall back to the window's art.
+- Sim vs output resolution: the feedback stays NEAREST-filtered, as Techtonic's does, at a sim size that keeps frame time low. The palette pass runs at device pixels, so the Bayer dots are 1 device px, as `DitheredIcon` does.
+- Techtonic's GLSL uses `#include` (vite-plugin-glsl) and GLSL ES 3.00 (`pcg3d` needs `uvec3`). Inline the chunks into strings; nothing in this repo loads `.glsl` that way.
+- Hydration: the settings default on the server and load from localStorage in an effect, as `groupBy` does. Read `prefers-reduced-motion` on the client only.
+- Lifecycle: pause the loop while the tab is hidden, and release the GL context on unmount. When the window list changes, close or minimize, drop the stale source element.
+- `Settings.tsx`: the window's `initSize` height of 230 may clip two more rows. Grow it if it does.
+
+## Keep or discard (spike, in place of Acceptance checks)
+
+| Criterion (the ticket's line, in a few words) | How it's judged |
+|---|---|
+| Active p5 piece or media item, stretched, moving in Techtonic blobs, healing toward the live window | Browser check at 1280x800 in Chrome (Playwright Chromium), on this worktree's dev server. Open Noise, DUET, Maurer, SomeDays, ITB, a R3MIX and a STEV3 piece, Sk3tch, one zeums image and one zeums video, each in turn as the active window. Screenshot the desktop twice about 2 s apart. Keep: each shows the window's content stretched behind the icons, with blobs displaced between shots and regions matching the window's current frame |
+| Switching windows resets to the new window | Same session: activate one window, then another. Keep: within a second the whole background is the new window's content, with no leftover of the old one outside moving blobs |
+| Iframe and text windows show their art | Activate Techtonic, Remember, Home and My Computer. Keep: each shows its icon or thumb stretched and moving. With every window closed, the plain color |
+| Four palettes match the icons; palette FX off shows the copy's own colors | Switch Color palette through all four, then turn palette FX off. Keep: Classic in full color; Monochrome gray; both 1-Bit palettes pure black and white with an ordered dither at device px (zoomed screenshot); FX off is in color under every palette |
+| New seed on reload; settings persist | Reload three times and screenshot. Keep: blob size, speed or coverage visibly differ, and both settings come back as left |
+| Plain color brings back today's desktop | Background → plain color. Keep: a screenshot matches main's desktop at the same state, and no wallpaper canvas is drawing (no rAF loop running) |
+| Reduced motion shows the still copy | Emulate `prefers-reduced-motion: reduce`. Keep: two screenshots 2 s apart are identical and show the stretched, themed copy |
+| Desktop stays responsive | Drag a window for about 3 s over a running p5 piece, measuring rAF intervals, with the background live and then plain, on the same machine. Keep: the live p95 interval is within about 1.5× of plain and the art windows' own animation doesn't visibly drop. Report both numbers. Discard if it visibly stutters |
+
+## Hard rules
+
+- Full check: `yarn test`, `npx tsc --noEmit` and `yarn build`; lint: none in this repo (`next lint` starts interactive setup).
+- No new dependencies: plain WebGL2, as Techtonic is.
+- Don't touch the Techtonic repo. Read it only.
+- Never use `getDisplayMedia` or any capture prompt.
+
+## Progress
+
+- 2026-12-08 plan written
+
+## Decisions
+
+- Normal: storage keys `ev3-p95-wallpaper` (values `live` | `plain`, default `live`) and `ev3-p95-palette-fx` (`on` | `off`, default `on`), alongside `ev3-p95-theme` and `ev3-p95-group-by`. Reverse: rename the keys.
+- Normal: row labels "Background" (Live / Plain) and "Palette FX" (On / Off). Reverse: change the labels.
+- Normal: the source is the active window's largest visible `canvas`, `video` or `img`, found by area; text and iframe windows use the work thumb when there is one, else the window icon. Reverse: change the selection rule.
+- Normal: Sk3tch's window draws to its own canvas, so it counts as a canvas window, not a text window. Reverse: treat it as art-only.
+- Normal: the seed is random per load and not shown or settable. Reverse: expose it.
+
+## Parked asks
