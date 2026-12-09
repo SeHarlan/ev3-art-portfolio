@@ -1,0 +1,74 @@
+# Plan: SCOTT-1083 Spike: idle cursor pixel-melt overlay
+
+Tier: Standard · spike · visual
+Branch: goodaf/SCOTT-1083-idle-pixel-melt · Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1083-idle-pixel-melt
+Tags: visual: all
+
+## Approach
+
+A fixed, full-viewport WebGL2 canvas outside `<main>` in `components/Desktop.tsx`, with no pointer events, sits above everything, taskbar included. It cycles through four states: waiting for idle, capture, running, and dissolving. When the idle time runs out (the spec's 3.33 s), `@zumer/snapdom` captures `<main>` once at CSS-pixel size. The overlay and the tuning panel are excluded from the capture. The capture is uploaded as the source texture of a ping-pong feedback.
+
+The sim follows the live wallpaper engine (`lib/wallpaper/engine.ts`, `shaders.ts`): a block-noise field picks the moving regions, as in Techtonic, over a ping-pong pair at one sim pixel per CSS pixel. Reuse that module's compile, link and texture helpers and its PCG and noise GLSL by exporting them; don't copy them.
+
+What's new:
+
+- **Mask:** a radius around the last cursor position that grows with time, from a start radius up to a max. Only pixels inside it move.
+- **Direction:** always away from the cursor and never a straight ray. Three switchable methods, sharing one sim shader through a method uniform:
+  - **maze:** block-aligned cells, each stepping along whichever of its two outward-facing axes a hash picks, which makes rigid corridors.
+  - **flow:** a noise flow field. The angle is the outward angle plus a noise deflection kept under 90°, so pixels melt continuously.
+  - **techtonic:** Techtonic's four-direction movement mask, limited to each block's outward-facing directions.
+- **Alpha marks moved pixels.** Unmoved pixels stay transparent, so live content under the overlay keeps playing and only displaced pixels cover it.
+- **Dissolve:** after activity, moved pixels drop to transparent where a dithered threshold (Bayer from `data/dither.ts`, offset by block noise so they go in clumps) passes a level that rises over the dissolve time. Then the loop stops and the canvas clears.
+
+The setting copies the `wallpaper` pattern in `context/WindowsProvider.tsx` and adds an `OptionRow` in `components/windows/Settings.tsx`.
+
+The temporary tuning panel is a floating Win95-styled component, shown while the setting is On. It has sliders for every parameter, a method picker, a "Trigger now" button and "Copy values" (JSON to the clipboard).
+
+- Research: snapdom 3.10.0 (2026-12-06, about 1.26M weekly downloads, no OSV advisories) is the fastest maintained DOM rasterizer and documents feeding a WebGL texture. It copies `<canvas>` through `toDataURL`, so raw WebGL canvases need `preserveDrawingBuffer: true` or come out blank. Cross-origin iframes come out blank. https://github.com/zumerlab/snapdom/blob/main/README.md, https://github.com/zumerlab/snapdom/blob/main/BENCHMARKS.md, https://api.osv.dev/v1/query (checked 2026-12-09)
+- Research: `getDisplayMedia`, Element Capture and Region Capture all prompt every time and need a user gesture, so none can start from an idle timer. HTML-in-Canvas only paints descendants of its canvas. https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia, https://github.com/WICG/html-in-canvas (checked 2026-12-09)
+
+## Watch for
+
+- `lib/wallpaper/engine.ts`: add `preserveDrawingBuffer: true` to its context, or the live wallpaper comes out blank in the capture. Change nothing else in the wallpaper.
+- p5 pieces in this repo run p5 ^1.6: check in the browser that Noise, Maurer and DUET show in the capture, whether they're 2D or WebGL.
+- Iframes (Techtonic, OBH, Remember, MediaWindow embeds): replace each in the capture with the work's thumbnail where one exists, else the window gray (snapdom's placeholder/replace hook, or a clone filter).
+- Capture race: activity while snapdom runs cancels the run and discards the result. Never upload a capture taken after the cursor moved.
+- Self-capture: the overlay canvas and the panel must be excluded, or a second cycle captures the old effect.
+- SSR: import snapdom with a dynamic `import()` on the client only. It touches `document` and has no place in the server bundle.
+- No cursor position yet (no pointer event since load): don't start.
+- Hydration and storage: the setting defaults on the server and loads from localStorage in an effect, as `wallpaper` does.
+- React StrictMode double mount: don't call `loseContext` in dispose. That's the wallpaper's lesson in its Decisions.
+- `#window-container` vs viewport: capture `<main>` (it's `h-screen`), so capture coordinates match the viewport and the cursor.
+- SCOTT-1080 (parked, its own worktree) also edits `Settings.tsx` and `WindowsProvider.tsx`. Keep these edits to one row and one setting so a later merge stays small.
+- `.playwright-mcp/` stays uncommitted: never `git add -A` or `git add .`.
+
+## Keep or discard
+
+| Criterion (the ticket's line, in a few words) | How it's judged |
+|---|---|
+| After 3.33 s still, pixels near the cursor move outward in clumps and channels, the area widens, and movement dissolves them | Browser check, Chromium 1280x800, Noise and My Computer open, Background Live. Put the cursor mid-desktop and wait 4 s: the overlay's state attribute reads running, and two screenshots 2 s apart show displaced pixels with the moved area larger in the second. Then move the mouse: the state goes dissolving, then idle, with the canvas clear within the dissolve time. Repeat for each method. Keep: all three methods run and dissolve. How they look is Scott's. |
+| Panel changes the effect live, switches methods, Copy values pastes back | Browser check: move the radius-growth and block-size sliders and switch the method while running. The uniform values the canvas exposes change without restarting. Copy values gives JSON that parses and has every slider key. Keep: all three hold. |
+| Frame times with effect running close to effect off | Chromium 1280x800, Background Live, Noise open. Record rAF intervals over 5 s with the effect running (after Trigger now), then with the setting Off. Keep: the running median is within 2 ms of Off. Report p95 and the capture time too. The stall isn't a discard line. |
+| Discard if no method looks right, or the capture misses enough to read as broken | Scott's eye. The report lists what the capture missed (iframes, any canvas that came out blank). |
+
+Not verified: how each method looks and moves, left to Scott's check.
+
+## Hard rules
+
+- Full check: `yarn test`, `npx tsc --noEmit` and `yarn build`; lint: none in this repo (`next lint` starts interactive setup)
+- The one new dependency is `@zumer/snapdom` pinned to exactly `3.10.0` (`yarn add @zumer/snapdom@3.10.0 --exact`). Re-check the install rule at install time: npm downloads, the release date, OSV, and that the name matches the `zumerlab/snapdom` repo. Report the evidence.
+
+## Progress
+
+- 2026-12-09 plan written
+
+## Decisions
+
+- Normal: storage key `ev3-p95-idle-effect`, values `on` | `off`, default `on` during the spike, row label "Idle effect" (On / Off) under Background, because it follows `ev3-p95-wallpaper`. Reverse: rename the key or flip the default.
+- Normal: the panel's values persist in localStorage under `ev3-p95-idle-melt-tune`, so tuning survives reloads, with a "Reset" to the defaults. Reverse: drop the persistence.
+- Normal: starting values are a 3333 ms idle delay, a 40 CSS px start radius, 60 CSS px/s growth, a max radius of the viewport diagonal, and a 2.5 s dissolve. They're all panel sliders. Reverse: change the defaults.
+- Normal: activity is `pointermove`, `pointerdown`, `wheel`, `keydown` or `touchstart` on `window`. Devices matching `(hover: none)` and `prefers-reduced-motion: reduce` never start. The loop pauses while the tab is hidden. Reverse: edit the listener list.
+- Normal: the canvas exposes `data-state` and `data-uniforms` (the live parameter values) for checking in the browser. Reverse: drop the two assignments.
+- Elevated: unmoved pixels stay transparent, not a frozen copy, so animations under the overlay keep playing. The other option was showing the whole capture while running, which freezes anything animated inside the radius. Reverse: write alpha 1 everywhere inside the mask.
+
+## Parked asks
