@@ -40,6 +40,8 @@ Browser checks run on `yarn dev -p <port>` at a desktop viewport, on two windows
 - 2026-12-08 restore glyph, "Restore <name>" label and View item from `isMax`; every flip of `isMax` re-renders; checks —
 - 2026-12-08 grip is a second move handle; resize from eight border zones via `resizeFromEdge`, with its test; checks 3 (test half)
 - 2026-12-08 browser checks on Find (inset) and Sk3tch (bare) at 1024×768 and the mobile preset, R3MIX and Noise opening rects against main; checks 1, 2, 3, 4
+- 2026-12-08 simplify: 6 edits; all checks pass
+- 2026-12-08 full check: `yarn test` → 0; `yarn tsc --noEmit` → 0
 
 ## Decisions
 
