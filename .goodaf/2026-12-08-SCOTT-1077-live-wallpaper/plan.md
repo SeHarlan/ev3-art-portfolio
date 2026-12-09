@@ -80,5 +80,6 @@ A full-size WebGL2 `<canvas>` (`components/Wallpaper.tsx`) sits in `#window-cont
 - Normal: "original version" read as the icon file itself at its own resolution, with the palette pass still on (the palette treatment is always on since Palette FX was removed). Reverse: skip the output pass's palette modes.
 - Normal: with no window open, the plain color shows, as before. Reverse: keep the last icon in `components/Wallpaper.tsx`.
 - Elevated (user's ask, 2026-12-09, after their look at the running app): movement and reset back to Techtonic's own values: `MOVEMENT_CHANCE` and `RESET_EDGE_CHANCE` removed (were 0.5 and 1.5), `RESET_THRESHOLD` 0.6 → 0.4. This undoes the "less movement, more reset" decision above. Reverse: restore the constants from 5f8f6fd in `lib/wallpaper/engine.ts`.
+- Elevated (review fix F1): turning reduced motion on mid-visit is caught by comparing `reducedMotion.matches` with its last value in `tick`, not by the media query's `change` event, which never fired in the fixer's Chromium repro. Options: the `change` listener, or the per-frame check. Chose the per-frame check: it passed the repro and needs no listener cleanup. Reverse: drop `motionReduced` and its block in `tick` (04a06f9).
 
 ## Parked asks

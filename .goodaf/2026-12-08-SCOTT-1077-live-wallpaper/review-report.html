@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review SCOTT-1077</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e6; --panel: #f6f6f8;
+  --accent: #2856d8; --bad: #b3261e; --bad-bg: #fdecea; --ok: #1e7b34; --ok-bg: #e7f4ea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --fg: #e8e8ea; --muted: #a0a0a8; --line: #2e2e33; --panel: #1f1f23;
+    --accent: #8aa8ff; --bad: #ff8a80; --bad-bg: #3a1d1b; --ok: #7fd18f; --ok-bg: #18301e; --warn: #f0c060; --warn-bg: #352b14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.status { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.status p { margin: 2px 0; }
+.verdict { font-weight: 600; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.ask { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.ask.must { border-left-color: var(--bad); }
+.ask p { margin: 4px 0; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: var(--panel); color: var(--muted); margin-right: 6px; }
+.tag.must { background: var(--bad-bg); color: var(--bad); }
+.rec { font-weight: 600; }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+.elevated { background: var(--warn-bg); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.elevated p { margin: 3px 0; }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.wide { overflow-x: auto; }
+ul { padding-left: 20px; }
+.muted { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SCOTT-1077 Spike: live window wallpaper with Techtonic movement</h1>
+<div class="status">
+  <p class="verdict ok">Ready for your check</p>
+  <p>Built on <code>goodaf/SCOTT-1077-live-wallpaper</code>, not merged · reviewed commit <code>a9bccdf</code>, final <code>3cbf50b</code> · ticket In Review</p>
+  <p>Review: general reviewer, Codex · 1 fix round</p>
+  <p>Running at <a href="http://localhost:3079">http://localhost:3079</a></p>
+</div>
+
+<h2>Asks</h2>
+<p>None.</p>
+
+<h2>Worth checking by hand</h2>
+<ul>
+  <li>With Live moving, turn on Reduce motion in macOS System Settings → Accessibility → Display → the wallpaper snaps back to the still icon (fix F1, only checked headless).</li>
+  <li>On a 1-Bit palette, drag the browser between a retina and a non-retina screen → the dither stays crisp, 1-device-px dots, no gray edges (fix F2, only checked by emulating the ratio change).</li>
+  <li>On 1-Bit B (the default palette), compare the wallpaper icon with the desktop's My Computer icon → the desktop's pixel icons go through an invert filter on that palette and the wallpaper doesn't. The reviewer couldn't tell whether "as the icons do" means it should; say so if you want them to match.</li>
+  <li>Safari and Firefox (your own check, per the plan) → the same wallpaper and palettes as Chrome.</li>
+</ul>
+
+<h2>Outcome</h2>
+<div class="wide"><table>
+  <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
+  <tr><td>1</td><td>Top window's icon, moving and healing; resets on a new top window; no flash on close; new seed per reload; plain color with none open</td><td class="pass">pass</td><td><code>windows.test.js</code> → 0, 43/43. Browser: <code>data-source</code> followed Noise, Maurer, the 2024 folder and My Computer; minimizing kept it; Close on a lower window never changed it; 3 reloads, 3 seeds; all closed only <code>rgb(0, 128, 128)</code>. Movement in a 2 s window depends on the seed: the engine steps ~33×/s with no stray resets, visible change in 5–12 of 12 one-second windows.</td></tr>
+  <tr><td>2</td><td>Palette treatment at DPR 1 and 2; reduced motion still</td><td class="pass">pass</td><td>Classic in color; Monochrome no non-gray pixels; both 1-Bit palettes exactly black and white at DPR 1 and 2; even icon pixels, 1-device-px dither dots; reduced-motion shots 2 s apart identical.</td></tr>
+  <tr><td>3</td><td>Rows Group by, Color palette, Background; persists; Plain stops the loop</td><td class="pass">pass</td><td>Rows in that order, Live selected by default; Plain survives a reload with no wallpaper canvas; rAF 0/s on Plain vs 61/s on Live.</td></tr>
+  <tr><td>4</td><td>Keys and highlight skip minimized windows; taskbar minimize and restore</td><td class="pass">pass</td><td><code>activeWindowOf</code> tests pass; taskbar minimize moved the highlight and focus to the next window; each of four windows restored from the taskbar came to the top, active.</td></tr>
+  <tr><td>5</td><td>Drag p95 on Live within 1.2× of Plain</td><td class="pass">pass</td><td>3 s drag over running Maurer: Live p95 16.8/16.8 ms, Plain 16.7/16.7 ms (≤ 1.01×).</td></tr>
+  <tr><td>—</td><td>Full check</td><td class="pass">pass</td><td><code>yarn test</code> → 0 (95 pass), <code>npx tsc --noEmit</code> → 0, <code>yarn build</code> → 0</td></tr>
+</table></div>
+
+<h2>Deviations from the spec</h2>
+<ul>
+  <li>Taskbar minimize now keeps the window's place in the order instead of sending it to the bottom, so a minimized window stays the wallpaper's source (your ask). Minimize and restore still work for every window.</li>
+  <li>"On Plain, the desktop matches main's" was checked as no canvas over the same plain color, not pixel for pixel, at your word.</li>
+</ul>
+
+<h2>Elevated decisions</h2>
+<div class="elevated">
+  <p><strong>Live capture dropped; the source is always the window's icon (your ask)</strong></p>
+  <p>Options: a live copy of the window's canvas, video or image; the window's icon</p>
+  <p>Chose: the icon from <code>iconFor</code>, a folder's folder icon and a collection's own icon, after you saw both</p>
+  <p>Reverse: restore <code>components/Wallpaper.tsx</code> and <code>components/MediaWindow.tsx</code> from <code>7548b20</code></p>
+</div>
+<div class="elevated">
+  <p><strong>A minimized window stays the wallpaper's source (your ask)</strong></p>
+  <p>Options: follow <code>activeWindow</code> (skips minimized); follow the top open window, minimized included</p>
+  <p>Chose: the top open window for the wallpaper, while keys and the title highlight still skip minimized windows</p>
+  <p>Reverse: drive the wallpaper from <code>activeWindow</code> and restore the <code>unshift</code> in <code>components/Footer.tsx</code></p>
+</div>
+<div class="elevated">
+  <p><strong>"Crisp" as a whole-number scale, with the sim at full CSS size</strong></p>
+  <p>Options: sim at half size (most icons small at a whole-number scale); sim at full CSS size</p>
+  <p>Chose: full size, each icon pixel the same number of screen pixels; an icon larger than 80% of the desktop (Maurer's logo) shrinks by nearest neighbor</p>
+  <p>Reverse: <code>iconSize</code> in <code>components/Wallpaper.tsx</code>, <code>CSS_PX_PER_SIM_PX</code> in <code>lib/wallpaper/engine.ts</code></p>
+</div>
+<div class="elevated">
+  <p><strong>Icon size: 80% of the desktop</strong></p>
+  <p>Options: any margin</p>
+  <p>Chose: 80% (<code>ICON_SCALE</code>), the spec's figure</p>
+  <p>Reverse: change the constant</p>
+</div>
+<div class="elevated">
+  <p><strong>Movement and reset back to Techtonic's own values (your ask, after the running app)</strong></p>
+  <p>Options: the calmer tuning (half movement, bigger and faster resets); Techtonic's values</p>
+  <p>Chose: Techtonic's, which undoes the earlier "less movement, more reset" tuning</p>
+  <p>Reverse: restore the constants from <code>5f8f6fd</code> in <code>lib/wallpaper/engine.ts</code></p>
+</div>
+<div class="elevated">
+  <p><strong>Review fix F1: how reduced motion turned on mid-visit is caught</strong></p>
+  <p>Options: the media query's <code>change</code> listener; comparing <code>matches</code> with its last value each frame</p>
+  <p>Chose: the per-frame check; the listener never fired in the fixer's Chromium repro, and the check needs no cleanup</p>
+  <p>Reverse: drop <code>motionReduced</code> and its block in <code>tick</code> (<code>04a06f9</code>)</p>
+</div>
+<p class="muted">Earlier live-capture decisions in plan.md (half-size sim, media change healing, capture size, tiling, crossOrigin) no longer apply.</p>
+
+<h2>Decided for you</h2>
+<details><summary>10 decisions</summary>
+<ul>
+  <li>Storage key: <code>ev3-p95-wallpaper</code>, values <code>live</code> / <code>plain</code>, default <code>live</code></li>
+  <li>Row label: "Background" (Live / Plain)</li>
+  <li>Palette FX removed (your ask): the treatment always follows the palette</li>
+  <li>"Original version": the icon file itself, still with the palette treatment</li>
+  <li>No window open: the plain color shows</li>
+  <li>The movement seed is random per load, not shown or settable</li>
+  <li>The sim clock starts at 33 s, as Techtonic's does</li>
+  <li><code>dispose</code> keeps the GL context (React's dev double-mount reuses the canvas)</li>
+  <li>The canvas carries <code>data-params</code> and <code>data-source</code> for checking</li>
+  <li>My Computer's window is 280 px tall to fit the three rows</li>
+</ul>
+</details>
+
+<h2>Not verified or skipped</h2>
+<ul>
+  <li>Safari and Firefox: not run (your own check, per the plan). All browser checks ran in headless Chrome 158 at 1280x800.</li>
+  <li>The budget (check 5) was measured under headless Chrome's 60 fps cap: both modes sat at 16.7–16.8 ms, so headroom above 60 fps wasn't measured.</li>
+  <li>F1 and F2's fixes were checked by the fixer's headless repros only (emulated reduced motion, emulated pixel-ratio change); a real OS setting and a real move between screens weren't tried.</li>
+  <li>Whether the wallpaper should be inverted on 1-Bit B like the desktop's pixel icons: the reviewer couldn't tell from the spec (listed under Worth checking by hand).</li>
+  <li>Plain vs main pixel for pixel: dropped at your word.</li>
+  <li><code>yarn build</code> after the fixes ran in a copy of the worktree, so the running dev server's <code>.next</code> wasn't overwritten.</li>
+  <li>Lint: none in this repo (<code>next lint</code> starts interactive setup).</li>
+  <li><code>.playwright-mcp/</code> (browser-check screenshots and logs) stays untracked, as you asked; the review ran with it present.</li>
+</ul>
+
+<h2>Review</h2>
+<p>2 fixed · 1 tracked · 0 dropped · 0 asks</p>
+<details><summary>Fixed</summary>
+<ul>
+  <li>F1 Turning on reduced motion while Live ran froze a displaced frame instead of the still icon — <code>04a06f9</code></li>
+  <li>F2 Moving to a screen with another pixel ratio didn't resize the canvas buffer, so 1-Bit dots went soft — <code>3cbf50b</code></li>
+</ul>
+</details>
+
+<h2>Tracked follow-ups</h2>
+<p class="muted">Not done unless you pull one in. They don't become tickets.</p>
+<h3>Test coverage of close-button selector</h3>
+<ul>
+  <li>T1 The close-button order test fakes <code>closest</code> for any selector, so it wouldn't notice <code>data-window-close</code> removed or misspelled; rendering the real button would pin it.</li>
+</ul>
+
+<footer>
+  <p>Answer in the review session, one line: "T1 in", or a bug you found.</p>
+  <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1077-live-wallpaper/.goodaf/2026-12-08-SCOTT-1077-live-wallpaper/review.md</code></p>
+</footer>
+
+</main>
+</body>
+</html>
