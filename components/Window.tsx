@@ -249,7 +249,8 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
         </div>
       </div>
 
-      {!bare && <div className="p95-chrome flex flex-wrap pt-[3px] pb-0.5 text-windowsTextDisabled" ref={menuRef}>
+      {/* data-window-part: the idle melt's click push skips the menu row and content (SCOTT-1083). */}
+      {!bare && <div className="p95-chrome flex flex-wrap pt-[3px] pb-0.5 text-windowsTextDisabled" ref={menuRef} data-window-part="menu">
         {menu
           ? menu.map(item => {
             return (
@@ -267,7 +268,8 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
       <div
         className={clsx(bare ? "flex-1 min-h-0" : inset && "classic-inset",
           "bg-white relative"
-        )} 
+        )}
+      data-window-part="content"
       style={bare ? undefined : { height: `calc(100% - ${offsetHeight}px)` }}>
         <div className={clsx(
           // relative: absolutely placed content (a work, a selector, About) fills this box,

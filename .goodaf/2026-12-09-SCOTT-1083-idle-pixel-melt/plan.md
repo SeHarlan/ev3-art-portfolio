@@ -63,6 +63,7 @@ Not verified: how each method looks and moves, left to Scott's check.
 - 2026-12-09 plan written
 - 2026-12-09 snapdom 3.10.0 installed; Idle effect setting, overlay engine (three methods, dissolve), capture with iframe stand-ins, tuning panel; maze runs, widens and dissolves in the browser; checks —
 - 2026-12-09 browser checks: all three methods run, widen and dissolve; panel live and round trip; frame times on and off both median 16.7 ms; capture race discards; spike report written; checks — (spike)
+- 2026-12-09 follow-up: click and hold push (desktop and window chrome only; pixels sent out along the chosen method for a pixel's life, then dithered out; holding keeps sending from the cursor, dragging moves the focal point), recaptures at a set rate while pushing, an fps and capture readout in the panel, and the idle melt now wraps round the edges; "clicks and holds made outside the internal windows (so exclude individual window content and nav menu buttons but include the panelling and title bar and main window buttons) to trigger a single push out ... we can buffer the rate at which screenshots are taken, make it a changeable parameter ... give me a FR counter ... make the delayed activation single capture wrap around the edges"
 
 ## Decisions
 
@@ -78,5 +79,13 @@ Not verified: how each method looks and moves, left to Scott's check.
 - Normal: the panel's "Hold (ignore activity)" checkbox, and events inside the panel never count as activity, so sliders can move while the effect runs. Reverse: drop the checkbox and the panel check in `onActivity`.
 - Normal: the sim freezes while dissolving; only the output pass runs. Reverse: keep stepping in the dissolving branch of `tick`.
 - Normal: "Copy values" pastes back through a textarea and Apply, since reading the clipboard prompts. Reverse: drop the textarea.
+- Normal: the taskbar doesn't push; the desktop, its icons and a window's title bar, buttons, frame and status row do. Window.tsx marks the menu row and content with `data-window-part`. Reverse: drop the `#window-container` check in `pushesAt` to include the taskbar, or remove a marker.
+- Normal: a push waits for a capture unless the last one is fresher than the capture interval, so the first press after a quiet spell lags by one capture (50–450 ms here). Reverse: keep capturing at the capture rate while idle.
+- Normal: screenshots are taken at the capture rate only while a push runs, never overlapping; between pushes, nothing is captured. Reverse: run the recapture in `tick` outside the pushing branch.
+- Normal: push mode keeps each pixel's life in alpha, 8-bit, spending decays under one level stochastically per pixel, which also staggers the fizzle. Reverse: move the feedback to RGBA16F.
+- Normal: a push has its own speed (Push speed, default 4 px/step) and shares the method, block, coverage and noise sliders with the idle melt; the fizzle reuses the clump sliders. Reverse: drop `pushSpeed` and use `speed`.
+- Normal: a press while the idle melt runs dissolves it, then the push replaces it as soon as its capture is in. Reverse: let the dissolve finish before the push starts.
+- Normal: the push doesn't wrap at the edges, only the idle melt does, as asked. Reverse: pass `wrap: true` for push steps.
+- Normal: the readout turns underlined below 55 fps. Reverse: drop the class.
 
 ## Parked asks

@@ -15,6 +15,8 @@ const stillFor = (iframe: HTMLIFrameElement, dialog: Element | null): string | u
 
 const iframeStandIns: SnapdomPlugin = {
   name: "idle-melt-iframes",
+  // Same input, same stand-ins: lets snapdom reuse an unchanged capture.
+  pure: true,
   resolveNode(node) {
     if (node.tagName !== "IFRAME") return undefined
     const iframe = node as HTMLIFrameElement

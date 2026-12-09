@@ -1,7 +1,46 @@
 import clsx from "clsx"
-import { forwardRef, useState } from "react"
+import { forwardRef, MutableRefObject, useEffect, useState } from "react"
 import { DEFAULT_PARAMS, IdleMeltParams, METHODS, parseParams, SLIDERS } from "@/lib/idleMelt/params"
 import Button from "./Button"
+import type { IdleMeltStats } from "./IdleMelt"
+
+// How often the readout updates, ms.
+const READOUT_MS = 500
+
+interface Readout { fps: number; worstMs: number; captureMs: number; capturesPerSec: number }
+
+/** Frames a second and the slowest frame over each half second, with the overlay's capture timings. */
+const useReadout = (statsRef: MutableRefObject<IdleMeltStats>): Readout => {
+  const [readout, setReadout] = useState<Readout>({ fps: 0, worstMs: 0, captureMs: 0, capturesPerSec: 0 })
+  useEffect(() => {
+    let raf = 0
+    let windowStart = performance.now()
+    let last = windowStart
+    let frames = 0
+    let worst = 0
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick)
+      frames++
+      worst = Math.max(worst, now - last)
+      last = now
+      if (now - windowStart >= READOUT_MS) {
+        const stats = statsRef.current
+        setReadout({
+          fps: Math.round((frames * 1000) / (now - windowStart)),
+          worstMs: Math.round(worst),
+          captureMs: stats.captureMs,
+          capturesPerSec: stats.captureTimes.filter(t => now - t < 2000).length / 2,
+        })
+        windowStart = now
+        frames = 0
+        worst = 0
+      }
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [statsRef])
+  return readout
+}
 
 interface IdleMeltPanelProps {
   params: IdleMeltParams;
@@ -9,6 +48,7 @@ interface IdleMeltPanelProps {
   hold: boolean;
   onHoldChange: (hold: boolean) => void;
   onTrigger: () => void;
+  statsRef: MutableRefObject<IdleMeltStats>;
 }
 
 /**
@@ -16,10 +56,11 @@ interface IdleMeltPanelProps {
  * <main>, so the capture never sees it, and events inside it never count as activity. Deleted
  * if the spike is promoted.
  */
-const IdleMeltPanel = forwardRef<HTMLDivElement, IdleMeltPanelProps>(({ params, onChange, hold, onHoldChange, onTrigger }, ref) => {
+const IdleMeltPanel = forwardRef<HTMLDivElement, IdleMeltPanelProps>(({ params, onChange, hold, onHoldChange, onTrigger, statsRef }, ref) => {
   const [open, setOpen] = useState(true)
   const [pasted, setPasted] = useState("")
   const [status, setStatus] = useState("")
+  const readout = useReadout(statsRef)
 
   const copy = async () => {
     try {
@@ -49,8 +90,12 @@ const IdleMeltPanel = forwardRef<HTMLDivElement, IdleMeltPanelProps>(({ params, 
           <span>{open ? "–" : "+"}</span>
         </Button>
       </div>
+      <div className="px-2 pt-1 tabular-nums" data-idle-melt-readout>
+        <p className={clsx(readout.fps < 55 && "underline")}>{readout.fps} fps · worst {readout.worstMs} ms</p>
+        <p>capture {readout.captureMs} ms · {readout.capturesPerSec}/s</p>
+      </div>
       {open && (
-        <div className="p-2 flex flex-col gap-1.5 max-h-[70vh] overflow-y-auto">
+        <div className="p-2 flex flex-col gap-1.5 max-h-[64vh] overflow-y-auto">
           <div className="flex gap-1" role="group" aria-label="Method">
             {METHODS.map(method => (
               <Button
@@ -65,6 +110,7 @@ const IdleMeltPanel = forwardRef<HTMLDivElement, IdleMeltPanelProps>(({ params, 
           </div>
           {SLIDERS.map(s => (
             <label key={s.key} className="grid grid-cols-[1fr_auto] gap-x-2 items-center">
+              {s.group && <span className="col-span-2 font-bold pt-1">{s.group}</span>}
               <span>{s.label}</span>
               <span className="tabular-nums">{params[s.key]}</span>
               <input

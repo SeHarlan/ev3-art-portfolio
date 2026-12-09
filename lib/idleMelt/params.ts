@@ -35,6 +35,16 @@ export interface IdleMeltParams {
   clump: number;
   /** Dissolve: CSS px of a clump. */
   clumpSize: number;
+  /** Push: CSS px around the cursor a click sends out. */
+  pushRadius: number;
+  /** Push: ms a sent-out pixel lives; with the speed, it sets the size of a held circle. */
+  pushLife: number;
+  /** Push: CSS px a pushed pixel steps per sim step. */
+  pushSpeed: number;
+  /** Push: the share of its life over which a pixel dithers out, 0–1. */
+  fizzle: number;
+  /** Push: screenshots a second while a push runs; a capture never overlaps the last. */
+  captureHz: number;
 }
 
 export const DEFAULT_PARAMS: IdleMeltParams = {
@@ -53,28 +63,38 @@ export const DEFAULT_PARAMS: IdleMeltParams = {
   dissolveMs: 2500,
   clump: 0.6,
   clumpSize: 12,
+  pushRadius: 30,
+  pushLife: 1200,
+  pushSpeed: 4,
+  fizzle: 0.35,
+  captureHz: 4,
 }
 
 export type NumericKey = Exclude<keyof IdleMeltParams, "method">
 
-/** One panel slider. */
-export interface SliderSpec { key: NumericKey; label: string; min: number; max: number; step: number }
+/** One panel slider; `group` starts a new heading in the panel. */
+export interface SliderSpec { key: NumericKey; label: string; min: number; max: number; step: number; group?: string }
 
 export const SLIDERS: SliderSpec[] = [
-  { key: "idleDelay", label: "Idle delay ms", min: 500, max: 10000, step: 1 },
+  { key: "idleDelay", group: "Idle", label: "Idle delay ms", min: 500, max: 10000, step: 1 },
   { key: "startRadius", label: "Start radius px", min: 0, max: 400, step: 1 },
   { key: "growth", label: "Growth px/s", min: 0, max: 600, step: 1 },
   { key: "maxRadiusPct", label: "Max radius %", min: 5, max: 100, step: 1 },
-  { key: "speed", label: "Speed px/step", min: 0.1, max: 8, step: 0.1 },
+  { key: "speed", group: "Movement", label: "Speed px/step", min: 0.1, max: 8, step: 0.1 },
   { key: "simFps", label: "Sim fps", min: 5, max: 60, step: 1 },
   { key: "blockSize", label: "Block px", min: 1, max: 64, step: 1 },
   { key: "coverage", label: "Coverage", min: 0, max: 1, step: 0.01 },
   { key: "noiseScale", label: "Noise scale", min: 0.01, max: 1, step: 0.01 },
   { key: "noiseSpeed", label: "Noise speed", min: 0, max: 3, step: 0.01 },
   { key: "deflect", label: "Flow deflect °", min: 0, max: 89, step: 1 },
-  { key: "dissolveMs", label: "Dissolve ms", min: 100, max: 8000, step: 10 },
+  { key: "dissolveMs", group: "Drop-out", label: "Dissolve ms", min: 100, max: 8000, step: 10 },
   { key: "clump", label: "Clump", min: 0, max: 1, step: 0.01 },
   { key: "clumpSize", label: "Clump px", min: 1, max: 64, step: 1 },
+  { key: "pushRadius", group: "Push", label: "Push radius px", min: 2, max: 200, step: 1 },
+  { key: "pushLife", label: "Push life ms", min: 100, max: 10000, step: 10 },
+  { key: "pushSpeed", label: "Push speed px/step", min: 0.1, max: 12, step: 0.1 },
+  { key: "fizzle", label: "Fizzle", min: 0, max: 1, step: 0.01 },
+  { key: "captureHz", label: "Captures /s", min: 0.5, max: 30, step: 0.5 },
 ]
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))

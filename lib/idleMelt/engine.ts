@@ -1,5 +1,6 @@
 // The idle melt's WebGL2 engine (SCOTT-1083 spike): a capture of the desktop into a ping-pong
-// feedback that moves pixels away from the cursor, then an output pass that dissolves them.
+// feedback that moves pixels away from a focal point, idle or pushed by a click, then an output
+// pass that drops them out.
 import { THRESHOLDS } from "@/data/dither"
 import { link, target, Target, texture } from "@/lib/wallpaper/engine"
 import { IdleMeltParams, METHODS } from "./params"
@@ -7,26 +8,40 @@ import { OUTPUT_FRAG, RESET_FRAG, SIM_FRAG } from "./shaders"
 
 const BAYER_THRESHOLDS = new Float32Array(THRESHOLDS)
 
+/** 0 the idle melt, 1 a push from a click or hold. */
+export type Mode = 0 | 1
+
 /** Per-step state the component owns; the rest comes from the params. */
 export interface StepState {
-  /** The cursor, CSS px from the top-left. */
+  mode: Mode;
+  /** The focal point, CSS px from the top-left. */
   cursor: { x: number; y: number };
-  /** CSS px around the cursor that move. */
+  /** Idle: CSS px around the cursor that move. */
   radius: number;
+  /** Idle: distance and sampling wrap around the edges. */
+  wrap: boolean;
+  /** Push: this step sends out the pixels within the push radius. */
+  emit: boolean;
+  /** Push: life lost a step, 0–1. */
+  decay: number;
+  /** CSS px a moving pixel steps per step. */
+  speed: number;
   /** Seconds the effect has run. */
   time: number;
-  /** Steps taken since the capture. */
+  /** Steps taken since the reset. */
   frame: number;
 }
 
 export interface IdleMeltEngine {
   /** Sizes the canvas to the viewport and the sim to its CSS size, one sim pixel per CSS pixel. */
   resize: (cssWidth: number, cssHeight: number, dpr: number) => void;
-  /** Uploads a capture and fills the feedback with it, nothing moved; a new noise seed each time. */
-  load: (capture: TexImageSource) => void;
+  /** Uploads a capture: the source for resets, and in push mode for dead pixels and sending out. */
+  setCapture: (capture: TexImageSource) => void;
+  /** Fills the feedback with the capture, nothing moved, under a new noise seed. */
+  reset: () => void;
   step: (params: IdleMeltParams, state: StepState) => void;
-  /** Draws the feedback; `level` 0–1 is how far the dissolve has gone. */
-  render: (params: IdleMeltParams, level: number) => void;
+  /** Draws the feedback; idle `level` 0–1 is how far the dissolve has gone. */
+  render: (params: IdleMeltParams, mode: Mode, level: number) => void;
   clear: () => void;
   dispose: () => void;
 }
@@ -88,13 +103,17 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     }
   }
 
-  const load = (capture: TexImageSource) => {
+  // Unit 1 holds the capture throughout; each pass binds only unit 0.
+  const setCapture = (capture: TexImageSource) => {
     gl.activeTexture(gl.TEXTURE1)
     gl.bindTexture(gl.TEXTURE_2D, captureTex)
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, capture)
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+  }
 
+  const reset = () => {
+    if (!feedback.length) return
     current = 0
     gl.bindFramebuffer(gl.FRAMEBUFFER, feedback[current].fbo)
     gl.viewport(0, 0, simW, simH)
@@ -117,14 +136,20 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.useProgram(simProg)
     const u = simU
     gl.uniform1i(u("u_prev"), 0)
+    gl.uniform1i(u("u_capture"), 1)
+    gl.uniform1i(u("u_mode"), state.mode)
+    gl.uniform1i(u("u_wrap"), state.wrap ? 1 : 0)
     gl.uniform2f(u("u_resolution"), simW, simH)
     // GL's y runs up from the bottom.
     gl.uniform2f(u("u_cursor"), state.cursor.x, simH - state.cursor.y)
     gl.uniform1f(u("u_radius"), state.radius)
+    gl.uniform1i(u("u_emit"), state.emit ? 1 : 0)
+    gl.uniform1f(u("u_emitRadius"), params.pushRadius)
+    gl.uniform1f(u("u_decay"), state.decay)
     gl.uniform1i(u("u_method"), METHODS.indexOf(params.method))
     gl.uniform1f(u("u_frame"), state.frame)
     gl.uniform1f(u("u_time"), state.time)
-    gl.uniform1f(u("u_speed"), params.speed)
+    gl.uniform1f(u("u_speed"), state.speed)
     gl.uniform1f(u("u_blockSize"), params.blockSize)
     gl.uniform1f(u("u_coverage"), params.coverage)
     gl.uniform1f(u("u_noiseScale"), params.noiseScale)
@@ -136,14 +161,16 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     current = next
   }
 
-  const render = (params: IdleMeltParams, level: number) => {
+  const render = (params: IdleMeltParams, mode: Mode, level: number) => {
     if (!feedback.length) return
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.useProgram(outProg)
     gl.uniform1i(outU("u_sim"), 0)
     gl.uniform2f(outU("u_simResolution"), simW, simH)
+    gl.uniform1i(outU("u_mode"), mode)
     gl.uniform1f(outU("u_level"), level)
+    gl.uniform1f(outU("u_fizzle"), params.fizzle)
     gl.uniform1fv(outU("u_bayer"), BAYER_THRESHOLDS)
     gl.uniform1f(outU("u_clump"), params.clump)
     gl.uniform1f(outU("u_clumpSize"), params.clumpSize)
@@ -166,5 +193,5 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     for (const p of [resetProg, simProg, outProg]) gl.deleteProgram(p)
   }
 
-  return { resize, load, step, render, clear, dispose }
+  return { resize, setCapture, reset, step, render, clear, dispose }
 }
