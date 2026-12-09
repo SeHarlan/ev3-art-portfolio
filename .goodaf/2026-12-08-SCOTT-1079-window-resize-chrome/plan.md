@@ -39,11 +39,16 @@ Browser checks run on `yarn dev -p <port>` at a desktop viewport, on two windows
 - 2026-12-08 plan written
 - 2026-12-08 restore glyph, "Restore <name>" label and View item from `isMax`; every flip of `isMax` re-renders; checks —
 - 2026-12-08 grip is a second move handle; resize from eight border zones via `resizeFromEdge`, with its test; checks 3 (test half)
+- 2026-12-08 browser checks on Find (inset) and Sk3tch (bare) at 1024×768 and the mobile preset, R3MIX and Noise opening rects against main; checks 1, 2, 3, 4
 
 ## Decisions
 
 - Normal: resize zone size: the border's own width on edges, corners no larger than leaves the close button and grip fully clickable, the spec says only "invisible strips". Reverse: change the zone sizes in `Window`.
 - Normal: zones are not rendered while maximized or on phones, so no resize cursor shows where resizing can't happen. Reverse: render them always and ignore the mousedown.
 - Normal: the DefaultMenu item reads "Restore" from the same state as the button. Reverse: drop the prop.
+- Normal: a corner zone is the last 16px of each of the two border strips that meet there (an L, 4px thick), so no zone leaves the border. Reverse: change `CORNER` in `components/Window.tsx`.
+- Normal: the resize cursor is held for the whole drag by a `body.ev3-resizing` rule in `styles/globals.css` with the cursor in `--ev3-resize-cursor`, set and cleared by the hook. Reverse: drop the rule and the two body lines in `onResizeMouseDown`/`onResizeMouseUp`.
+- Normal: a resize zone's mousedown calls `preventDefault`, so dragging across the page selects no text. Reverse: remove the call.
+- Normal: `isMax` stays a ref for handlers, with a state set beside it so every flip re-renders (before, a window at the desktop's origin didn't re-render on maximize). Reverse: remove `setMaxRendered`.
 
 ## Parked asks
