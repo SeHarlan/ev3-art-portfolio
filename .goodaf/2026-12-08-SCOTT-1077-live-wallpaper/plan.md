@@ -48,6 +48,7 @@ A full-size WebGL2 `<canvas>` (`components/Wallpaper.tsx`) sits in `#window-cont
 - 2026-12-09 live capture removed at the user's ask: the wallpaper is always the top open window's icon (`iconFor`: a folder's folder icon, a collection's own icon, minimized windows included), centered at the largest whole-number scale that fits 80% of the desktop, nearest-neighbor, on the sim pixel grid; sim now at full CSS size; MediaWindow's crossOrigin reverted to main. Browser: Noise, Maurer, Techtonic, Home, My Computer, Find and the 2024 folder each showed their icon, kept after minimizing; My Computer's 32 px icon ran in 19 px steps on a 762 px desktop; tsc 0
 - 2026-12-09 a close click no longer brings its window to the front first (the wallpaper flashed the closing window's icon): `changeOrder` in `components/Window.tsx` skips pointerdown and focus on the close button. Browser: a 200 ms click on Close Welcome behind Find left Welcome's z-index at 5 until it closed; a 200 ms click on Maximize Welcome still raised it 5 → 6; yarn test pass, tsc 0
 - 2026-12-08 promoted: Standard · spike → Standard; checks 1–5 added
+- 2026-12-09 live-capture leftovers dropped (upload's `unreadable` path, spike and live-copy comments); `iconSize` exported on natural sizes; tests for `iconSize` and the close-button `changeOrder` in `components/windows/windows.test.tsx`; windows.test.js 42/42 (Welcome typing-pace test flaked once in the full file, then passed 6/6 alone and 3/3 full: random waits, untouched); checks — (1 needs its browser half)
 
 ## Decisions
 

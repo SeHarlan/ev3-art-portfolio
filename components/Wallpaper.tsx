@@ -14,16 +14,14 @@ const OUTPUT_MODES: Record<Theme, OutputMode> = { "win95": 0, "gray": 1, "bw": 2
  * The icon's size on the desktop, CSS px: the largest whole multiple of its own pixels that fits,
  * so every icon pixel is the same number of screen pixels; an icon larger than the space shrinks to fit.
  */
-const iconSize = (img: HTMLImageElement, deskW: number, deskH: number): [number, number] => {
-  const w = img.naturalWidth
-  const h = img.naturalHeight
+export const iconSize = (w: number, h: number, deskW: number, deskH: number): [number, number] => {
   const fit = Math.min((deskW * ICON_SCALE) / w, (deskH * ICON_SCALE) / h)
   const scale = fit >= 1 ? Math.floor(fit) : fit
   return [w * scale, h * scale]
 }
 
 /**
- * The live desktop background (SCOTT-1077 spike): the top window's icon (a folder's folder icon,
+ * The live desktop background (SCOTT-1077): the top window's icon (a folder's folder icon,
  * a collection's own), centered at whole-pixel scale and moved by Techtonic's blobs, healing back
  * toward the icon. The top window counts even when minimized, so minimizing keeps its background.
  * Behind the icons and windows; draws nothing with no window open, so the plain color shows.
@@ -100,8 +98,8 @@ const LiveWallpaper = () => {
     const showIcon = (windowKey: string): boolean => {
       const img = iconImage(windowKey)
       if (img === uploaded) return true
-      if (gl.upload(img) !== "ok") return false
-      const [width, height] = iconSize(img, deskW, deskH)
+      if (!gl.upload(img)) return false
+      const [width, height] = iconSize(img.naturalWidth, img.naturalHeight, deskW, deskH)
       gl.place({ width, height })
       uploaded = img
       canvas.dataset.source = img.getAttribute("src") ?? ""

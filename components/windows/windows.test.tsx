@@ -11,6 +11,8 @@ import { WINDOWS } from "../../data/windows";
 import { DEFAULT_WALLPAPER, WindowsContext, activeWindowOf } from "../../context/WindowsProvider";
 import MediaWindow, { WorkMedia } from "../MediaWindow";
 import Window from "../Window";
+import Button from "../Button";
+import { iconSize } from "../Wallpaper";
 import useDragResize, { Aspect, Position, Size, fitAspect } from "../../hooks/useDragResize";
 import usePieceFocus from "../../hooks/usePieceFocus";
 import DUETWindow from "./DUET";
@@ -301,6 +303,57 @@ test("SCOTT-1055 F4: focus inside the window already on top changes no order sta
   html(<WindowsContext.Provider value={context}><Probe /></WindowsContext.Provider>);
   container!.props.onFocusCapture();
   assert.deepEqual(orders, []);
+});
+
+test("SCOTT-1077: a pointerdown or focus on a window's close button doesn't bring the window to the top first", () => {
+  const orders: string[][] = [];
+  const context = {
+    orderState: [[WINDOWS.MAURER, WINDOWS.FIND], (order: string[]) => { orders.push(order) }] as [string[], () => null],
+    minimizedState: [{}, () => null] as [Record<string, boolean>, () => null],
+    openState: [{ [WINDOWS.FIND]: true, [WINDOWS.MAURER]: true }, () => null] as [Record<string, boolean>, () => null],
+    handleOpen: () => null,
+    activeWindow: WINDOWS.FIND,
+    groupBy: DEFAULT_GROUP_BY,
+    setGroupBy: () => null,
+    wallpaper: DEFAULT_WALLPAPER,
+    setWallpaper: () => null,
+    ready: true,
+  };
+  let container: ReactElement | undefined;
+  const Probe = () => {
+    container = Window({ windowKey: WINDOWS.MAURER, children: null }) as ReactElement;
+    return null;
+  };
+  html(<WindowsContext.Provider value={context}><Probe /></WindowsContext.Provider>);
+  // The close button is the title bar's one Button holding a ref: point it at a stand-in node.
+  const buttons: ReactElement[] = [];
+  const walk = (node: unknown) => {
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (!node || typeof node !== "object" || !("props" in node)) return;
+    const el = node as ReactElement & { ref?: { current: unknown } };
+    if (el.type === Button && el.ref) buttons.push(el);
+    walk(el.props.children);
+  };
+  walk(container);
+  assert.equal(buttons.length, 1);
+  const inClose = {};
+  (buttons[0] as unknown as { ref: { current: unknown } }).ref.current = { contains: (n: unknown) => n === inClose };
+
+  container!.props.onPointerDownCapture({ target: inClose });
+  container!.props.onFocusCapture({ target: inClose });
+  assert.deepEqual(orders, []);
+  // Anywhere else in the window still brings it to the top.
+  container!.props.onPointerDownCapture({ target: {} });
+  assert.deepEqual(orders, [[WINDOWS.FIND, WINDOWS.MAURER]]);
+});
+
+test("SCOTT-1077: the wallpaper icon is the largest whole-number scale of its pixels that fits 80% of the desktop, and shrinks when larger", () => {
+  // 32 px on 762x700: 80% is 609.6x560, so 17x (19x would fit the width alone).
+  assert.deepEqual(iconSize(32, 32, 762, 700), [32 * 17, 32 * 17]);
+  // A wide icon is held by the narrower fit: 1024/48 = 21.3, 640/32 = 20.
+  assert.deepEqual(iconSize(48, 32, 1280, 800), [48 * 20, 32 * 20]);
+  // Larger than 80%: shrinks to fit, not floored to 0.
+  assert.deepEqual(iconSize(1000, 1000, 1280, 800), [640, 640]);
 });
 
 test("SCOTT-1055 F5: a piece that loads in a background window doesn't take focus, so it can't pull its window back on top", () => {

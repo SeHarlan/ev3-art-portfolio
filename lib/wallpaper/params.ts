@@ -1,4 +1,4 @@
-// The live wallpaper's movement parameters (SCOTT-1077 spike), drawn per visit from Techtonic
+// The live wallpaper's movement parameters (SCOTT-1077), drawn per visit from Techtonic
 // engine 2.0's own ranges (Techtonic/packages/techtonic/src/engine/parameters.ts). Only the
 // movement and reset subset is kept: everything that builds Techtonic's own colors is left out.
 

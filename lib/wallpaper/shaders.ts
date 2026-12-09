@@ -1,7 +1,7 @@
-// GLSL for the live wallpaper (SCOTT-1077 spike), ported from Techtonic engine 2.0
+// GLSL for the live wallpaper (SCOTT-1077), ported from Techtonic engine 2.0
 // (Techtonic/packages/techtonic/src/engine/shaders). Its #include chunks are inlined here.
 // Kept: the block-noise reset field, the four-direction movement mask, the stepped movement
-// and the reset decision. initColor is the live source at the pixel's own position.
+// and the reset decision. initColor is the icon at the pixel's own position.
 
 export const QUAD_VERT = `#version 300 es
 in vec2 a_position;
@@ -116,7 +116,7 @@ void main() {
   fragColor = vec4(leftNoise, rightNoise, upNoise, downNoise);
 }`
 
-/** main.frag sections 2 and 4 and the reset decision, with initColor read from the live source. */
+/** main.frag sections 2 and 4 and the reset decision, with initColor read from the icon. */
 export const SIM_FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D u_texture;

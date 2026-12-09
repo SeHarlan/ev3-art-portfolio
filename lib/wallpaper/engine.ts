@@ -1,6 +1,6 @@
-// The live wallpaper's WebGL2 engine (SCOTT-1077 spike): Techtonic engine 2.0's movement
+// The live wallpaper's WebGL2 engine (SCOTT-1077): Techtonic engine 2.0's movement
 // (renderer.ts renderNoisePasses / drawSimPass) over a ping-pong feedback whose resets read
-// the source image, then an output pass with the palette treatment.
+// the window's icon, then an output pass with the palette treatment.
 import { bayer } from "@/data/dither"
 import { BLOCK_NOISE_FRAG, MOVEMENT_SHAPE_FRAG, OUTPUT_FRAG, QUAD_VERT, SIM_FRAG } from "./shaders"
 import { varianceAt, WallpaperParams } from "./params"
@@ -39,17 +39,14 @@ const BAYER_THRESHOLDS = new Float32Array(bayer(8).flat().map(v => (v + 0.5) / 6
 /** The output pass: 0 as is, 1 gray, 2 1-bit Bayer dither. */
 export type OutputMode = 0 | 1 | 2
 
-/** `wait`: not loaded or zero size yet; `unreadable`: the read threw (a tainted source). */
-export type UploadResult = "ok" | "wait" | "unreadable"
-
 /** The source's size on the desktop, CSS px, centered on the pixel grid; outside it the plain color shows. */
 export interface SourceLayout { width: number; height: number }
 
 export interface WallpaperEngine {
   /** Sizes the output to the desktop; the feedback restarts from the source on the next step. */
   resize: (cssWidth: number, cssHeight: number, dpr: number) => void;
-  /** Uploads the source image, nearest-neighbor filtered. */
-  upload: (source: HTMLImageElement) => UploadResult;
+  /** Uploads the icon, nearest-neighbor filtered; false while it hasn't loaded. */
+  upload: (source: HTMLImageElement) => boolean;
   /** Where the source sits on the desktop, from the next step on. */
   place: (layout: SourceLayout) => void;
   /** One sim step; with `fullReset`, the whole feedback becomes the source. */
@@ -213,20 +210,14 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     uploadStatics()
   }
 
-  const upload = (el: HTMLImageElement): UploadResult => {
-    if (!el.complete || !el.naturalWidth || !el.naturalHeight) return "wait"
+  const upload = (el: HTMLImageElement): boolean => {
+    if (!el.complete || !el.naturalWidth || !el.naturalHeight) return false
     gl.activeTexture(gl.TEXTURE3)
     gl.bindTexture(gl.TEXTURE_2D, source)
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
-    try {
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, el)
-      return "ok"
-    } catch (e) {
-      // A cross-origin source without CORS taints and throws a SecurityError.
-      return "unreadable"
-    } finally {
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
-    }
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, el)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    return true
   }
 
   const place = (next: SourceLayout) => { layout = next }

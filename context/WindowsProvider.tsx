@@ -40,7 +40,7 @@ interface InitContext {
   activeWindow?: string;
   groupBy: GroupBy;
   setGroupBy: (groupBy: GroupBy) => void;
-  /** The desktop background: the live copy of the top window, or the plain color. */
+  /** The desktop background: the top window's icon moved by Techtonic's blobs, or the plain color. */
   wallpaper: Wallpaper;
   setWallpaper: (wallpaper: Wallpaper) => void;
   /** False until the saved grouping is read, so nothing renders in the wrong grouping. */
