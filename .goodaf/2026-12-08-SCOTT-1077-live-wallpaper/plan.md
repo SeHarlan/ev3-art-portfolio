@@ -49,6 +49,7 @@ A full-size WebGL2 `<canvas>` (`components/Wallpaper.tsx`) sits in `#window-cont
 - 2026-12-09 a close click no longer brings its window to the front first (the wallpaper flashed the closing window's icon): `changeOrder` in `components/Window.tsx` skips pointerdown and focus on the close button. Browser: a 200 ms click on Close Welcome behind Find left Welcome's z-index at 5 until it closed; a 200 ms click on Maximize Welcome still raised it 5 → 6; yarn test pass, tsc 0
 - 2026-12-08 promoted: Standard · spike → Standard; checks 1–5 added
 - 2026-12-09 live-capture leftovers dropped (upload's `unreadable` path, spike and live-copy comments); `iconSize` exported on natural sizes; tests for `iconSize` and the close-button `changeOrder` in `components/windows/windows.test.tsx`; windows.test.js 42/42 (Welcome typing-pace test flaked once in the full file, then passed 6/6 alone and 3/3 full: random waits, untouched); checks — (1 needs its browser half)
+- 2026-12-09 movement and reset back to Techtonic's (user's ask): no movement or heal multipliers, reset threshold 0.4; tsc 0; checks —
 
 ## Decisions
 
@@ -75,5 +76,6 @@ A full-size WebGL2 `<canvas>` (`components/Wallpaper.tsx`) sits in `#window-cont
 - Elevated: "crisp pixels" as a whole-number scale (each icon pixel the same number of screen pixels) and the sim at full CSS size (`CSS_PX_PER_SIM_PX` 2 → 1), since at half size a whole-number scale would have left most icons small. An icon larger than 80% of the desktop (Maurer's 1000 px logo) shrinks by nearest neighbor instead. Reverse: `iconSize` in `components/Wallpaper.tsx`, the constant in `lib/wallpaper/engine.ts`.
 - Normal: "original version" read as the icon file itself at its own resolution, with the palette pass still on (the palette treatment is always on since Palette FX was removed). Reverse: skip the output pass's palette modes.
 - Normal: with no window open, the plain color shows, as before. Reverse: keep the last icon in `components/Wallpaper.tsx`.
+- Elevated (user's ask, 2026-12-09, after their look at the running app): movement and reset back to Techtonic's own values: `MOVEMENT_CHANCE` and `RESET_EDGE_CHANCE` removed (were 0.5 and 1.5), `RESET_THRESHOLD` 0.6 → 0.4. This undoes the "less movement, more reset" decision above. Reverse: restore the constants from 5f8f6fd in `lib/wallpaper/engine.ts`.
 
 ## Parked asks

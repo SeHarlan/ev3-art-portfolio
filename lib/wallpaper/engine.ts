@@ -21,12 +21,7 @@ const RESET_NOISE_TIME_MULT = 3.0
 const MOVEMENT_NOISE_TIME_MULT = 0.008
 const MOVEMENT_NOISE_DISABLED_TIME_MULT_FACTOR = 2
 const STRUCTURAL_NOISE_DISABLED_TIME_MULT_FACTOR = 3.0
-// Techtonic's is 0.4: more of the desktop is in reset regions, so more of it heals to the source.
-const RESET_THRESHOLD = 0.6
-// Scales every movement threshold, so blobs move less often (Techtonic's is 1).
-const MOVEMENT_CHANCE = 0.5
-// Scales the seed's per-pixel heal chance in reset regions, so they heal faster (Techtonic's is 1).
-const RESET_EDGE_CHANCE = 1.5
+const RESET_THRESHOLD = 0.4
 const EXTRA_SHAPE_THRESHOLD = 0.0567
 const EXTRA_STUTTER_THRESHOLD = 0.2
 const FALL_WATERFALL_MULT = 1
@@ -172,7 +167,7 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     gl.uniform3f(u("u_seedOffset"), ...params.shaderOffset)
     gl.uniform1f(u("u_blockTimeMult"), BLOCK_TIME_MULT)
     gl.uniform1f(u("u_moveSpeed"), params.moveSpeed * FPS_SCALE)
-    gl.uniform1f(u("u_resetEdgeThreshold"), 1 - Math.pow(1 - Math.min(1, params.resetEdgeThreshold * RESET_EDGE_CHANCE), FPS_SCALE))
+    gl.uniform1f(u("u_resetEdgeThreshold"), 1 - Math.pow(1 - params.resetEdgeThreshold, FPS_SCALE))
     gl.uniform2f(u("u_extraMoveStutterScale"), ...params.extraMoveStutterScale)
     gl.uniform1f(u("u_extraMoveStutterThreshold"), EXTRA_STUTTER_THRESHOLD)
     gl.uniform2f(u("u_extraFallStutterScale"), ...params.extraFallStutterScale)
@@ -181,10 +176,10 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     gl.uniform1i(u("u_defaultWaterfallMode"), params.defaultWaterfallMode ? 1 : 0)
     gl.uniform2f(u("u_blocking"), grid.x, grid.y)
     gl.uniform1i(u("u_fxWithBlocking"), params.fxWithBlocking ? 1 : 0)
-    gl.uniform1f(u("u_shouldMoveThreshold"), params.shouldMoveThreshold * MOVEMENT_CHANCE)
-    gl.uniform1f(u("u_shouldFallThreshold"), params.shouldFallThreshold * MOVEMENT_CHANCE)
-    gl.uniform1f(u("u_extraMoveShapeThreshold"), EXTRA_SHAPE_THRESHOLD * MOVEMENT_CHANCE)
-    gl.uniform1f(u("u_extraFallShapeThreshold"), EXTRA_SHAPE_THRESHOLD * MOVEMENT_CHANCE)
+    gl.uniform1f(u("u_shouldMoveThreshold"), params.shouldMoveThreshold)
+    gl.uniform1f(u("u_shouldFallThreshold"), params.shouldFallThreshold)
+    gl.uniform1f(u("u_extraMoveShapeThreshold"), EXTRA_SHAPE_THRESHOLD)
+    gl.uniform1f(u("u_extraFallShapeThreshold"), EXTRA_SHAPE_THRESHOLD)
     gl.uniform1f(u("u_resetThreshold"), RESET_THRESHOLD)
 
     gl.useProgram(outProg)
