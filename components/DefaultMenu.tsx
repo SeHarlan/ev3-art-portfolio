@@ -51,7 +51,7 @@ const afterMenuCloses = (fn: () => void) =>
   requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(fn)))
 
 /** The View, Edit and Help menus of a window that passes no menu of its own (Folder, Find, My Computer). */
-const DefaultMenu: FC<{ onMaximize: () => void, canMaximize: boolean }> = ({ onMaximize, canMaximize }) => {
+const DefaultMenu: FC<{ onMaximize: () => void, canMaximize: boolean, isMax: boolean }> = ({ onMaximize, canMaximize, isMax }) => {
   const { groupBy, setGroupBy, handleOpen, openState, minimizedState } = useWindowsContext()
   const [openMap, setOpenMap] = openState
   const [, setMinimizedMap] = minimizedState
@@ -85,7 +85,7 @@ const DefaultMenu: FC<{ onMaximize: () => void, canMaximize: boolean }> = ({ onM
           </Item>
         ))}
         <Divider />
-        <Item onClick={onMaximize} disabled={!canMaximize}>Maximize</Item>
+        <Item onClick={onMaximize} disabled={!canMaximize}>{isMax ? "Restore" : "Maximize"}</Item>
         <Item onClick={minimizeAll}>Minimize all</Item>
         <Item onClick={closeAll}>Close all</Item>
       </Title>

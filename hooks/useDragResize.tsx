@@ -85,6 +85,9 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
   const initPositionRef = useRef<Position>(initPosition);
   const mousedownPosition = useRef<Position>(initPosition)
   const isMax = useRef(false)
+  // Handlers read the ref; this re-renders the window when it flips, also when the position
+  // doesn't change with it (a window already at the desktop's origin).
+  const [, setMaxRendered] = useState(false)
 
   useEffect(() => {
     if (isMdScreen) setMax()
@@ -217,6 +220,7 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
   }, [])
   const setMax = () => {
     isMax.current = true
+    setMaxRendered(true)
     setPosition({
       x: 0,
       y: 0
@@ -224,6 +228,7 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
   }
   const setRegular = () => {
     isMax.current = false
+    setMaxRendered(false)
     setPosition({
       x: initPositionRef.current.x,
       y: initPositionRef.current.y

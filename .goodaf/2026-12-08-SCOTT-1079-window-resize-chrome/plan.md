@@ -37,6 +37,7 @@ Browser checks run on `yarn dev -p <port>` at a desktop viewport, on two windows
 ## Progress
 
 - 2026-12-08 plan written
+- 2026-12-08 restore glyph, "Restore <name>" label and View item from `isMax`; every flip of `isMax` re-renders; checks —
 
 ## Decisions
 

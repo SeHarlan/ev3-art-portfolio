@@ -210,9 +210,9 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
           <Button className="w-[18px] h-4 flex justify-center items-center"
             onClick={handleMaximize}
             disabled={isMdScreen}
-            aria-label={`Maximize ${name}`}
+            aria-label={`${isMax ? "Restore" : "Maximize"} ${name}`}
           >
-            <PixelGlyph name="maximize" />
+            <PixelGlyph name={isMax ? "restore" : "maximize"} />
           </Button>
           
           <Button className="w-[18px] h-4 flex justify-center items-center ml-0.5"
@@ -235,7 +235,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
               </button>
             )
           })
-        : <DefaultMenu onMaximize={handleMaximize} canMaximize={!isMdScreen} />
+        : <DefaultMenu onMaximize={handleMaximize} canMaximize={!isMdScreen} isMax={isMax} />
         }
       </div>}
 
