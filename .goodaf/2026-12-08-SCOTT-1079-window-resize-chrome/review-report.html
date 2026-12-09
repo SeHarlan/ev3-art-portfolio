@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review SCOTT-1079</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e6; --panel: #f6f6f8;
+  --accent: #2856d8; --bad: #b3261e; --bad-bg: #fdecea; --ok: #1e7b34; --ok-bg: #e7f4ea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --fg: #e8e8ea; --muted: #a0a0a8; --line: #2e2e33; --panel: #1f1f23;
+    --accent: #8aa8ff; --bad: #ff8a80; --bad-bg: #3a1d1b; --ok: #7fd18f; --ok-bg: #18301e; --warn: #f0c060; --warn-bg: #352b14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.status { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.status p { margin: 2px 0; }
+.verdict { font-weight: 600; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.ask { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.ask.must { border-left-color: var(--bad); }
+.ask p { margin: 4px 0; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: var(--panel); color: var(--muted); margin-right: 6px; }
+.tag.must { background: var(--bad-bg); color: var(--bad); }
+.rec { font-weight: 600; }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+.elevated { background: var(--warn-bg); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.elevated p { margin: 3px 0; }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.wide { overflow-x: auto; }
+ul { padding-left: 20px; }
+.muted { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SCOTT-1079 Window chrome: restore icon, grip moves, resize from edges and corners</h1>
+<div class="status">
+  <p class="verdict ok">Ready for your check</p>
+  <p>Built on <code>goodaf/SCOTT-1079-window-resize-chrome</code>, not merged · reviewed commit <code>9cf6b47</code>, final <code>9cf6b47</code> · ticket In Review</p>
+  <p>Review: general reviewer, Codex · 0 fix rounds</p>
+  <p>Running at <a href="http://localhost:3179">http://localhost:3179</a></p>
+</div>
+
+<h2>Asks</h2>
+<p>None.</p>
+
+<h2>Worth checking by hand</h2>
+<ul>
+  <li>Resize a window from an edge with a real mouse → the zone is the border's own 4px; see whether it's easy enough to catch (corners are 16px along each side).</li>
+  <li>Maximize a window and look at the button → the restore glyph reads as two small overlapping windows at the title bar's pixel size.</li>
+  <li>Open any window at phone width → its (disabled) button shows the restore glyph, since a phone's window is always maximized.</li>
+</ul>
+
+<h2>Outcome</h2>
+<div class="wide"><table>
+  <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
+  <tr><td>1</td><td>Maximized button shows the restore glyph and "Restore &lt;name&gt;"; restoring brings back maximize</td><td class="pass">pass</td><td>Browser check at 1024×768 → Find's button goes "Maximize Find" → "Restore Find" (two-window glyph) → "Maximize Find"; the View item reads Maximize → Restore → Maximize; Sk3tch opens in Full Screen showing Restore, and flips to Maximize and back</td></tr>
+  <tr><td>2</td><td>Dragging the grip moves the window, size unchanged</td><td class="pass">pass</td><td>Browser check, grip dragged by (60, 40) → Find and Sk3tch move by (60, 40), width and height unchanged; grip cursor <code>grab</code></td></tr>
+  <tr><td>3</td><td>Each of 4 edges and 4 corners resizes from that side, matching cursor</td><td class="pass">pass</td><td><code>rm -rf node_modules/.cache/test-build &amp;&amp; node_modules/.bin/tsc -p tsconfig.test.json &amp;&amp; node node_modules/.cache/test-build/components/windows/windows.test.js</code> → exit 0, 41 pass, 0 fail. Browser check → on Find and Sk3tch every zone has its direction's cursor, a 30px drag moves only the dragged side(s), and the cursor holds for the whole drag</td></tr>
+  <tr><td>4</td><td>Must stay the same</td><td class="pass">pass</td><td>Browser check → title bar moves the window; edges stop at 200×200 and at the desktop's edges with the opposite side fixed; maximized and phone windows don't move or resize; R3MIX (130,0,668,732) and Noise (0,20,1024,645) open at the same rects as main</td></tr>
+  <tr><td>—</td><td>Full check</td><td class="pass">pass</td><td><code>yarn test</code> → exit 0, every suite 0 fail; <code>yarn tsc --noEmit</code> → exit 0; lint: none in this repo</td></tr>
+</table></div>
+
+<h2>Deviations from the spec</h2>
+<p>None.</p>
+
+<h2>Elevated decisions</h2>
+<p>None.</p>
+
+<h2>Decided for you</h2>
+<details><summary>7 decisions</summary>
+<ul>
+  <li>Resize zone size: the border's own width (4px) on edges, corners no larger than leaves the close button and grip fully clickable. Reverse: change the zone sizes in <code>components/Window.tsx</code>.</li>
+  <li>Zones are not rendered while maximized or on phones, so no resize cursor shows where resizing can't happen. Reverse: render them always and ignore the mousedown.</li>
+  <li>The View menu item reads "Restore" from the same state as the button. Reverse: drop the prop.</li>
+  <li>A corner zone is the last 16px of each of the two border strips that meet there (an L, 4px thick), so no zone leaves the border. Reverse: change <code>CORNER</code> in <code>components/Window.tsx</code>.</li>
+  <li>The resize cursor is held for the whole drag by a <code>body.ev3-resizing</code> rule in <code>styles/globals.css</code>, set and cleared by the hook. Reverse: drop the rule and the two body lines in the hook.</li>
+  <li>A resize zone's mousedown calls <code>preventDefault</code>, so dragging across the page selects no text. Reverse: remove the call.</li>
+  <li><code>isMax</code> stays a ref for handlers, with a state set beside it so every flip re-renders (before, a window at the desktop's origin didn't re-render on maximize). Reverse: remove <code>setMaxRendered</code>.</li>
+</ul>
+</details>
+
+<h2>Not verified or skipped</h2>
+<ul>
+  <li>The browser checks used scripted mouse events for all but one drag (Sk3tch's right edge, with the real pointer). Hover cursors were read as computed styles, not looked at.</li>
+  <li>How the restore glyph looks is your call: its pixel rows were read (two overlapping window outlines), not judged by eye.</li>
+  <li>Picking Full Screen again from Sk3tch's own menu wasn't driven; Sk3tch opening in Full Screen (the same code path) shows Restore.</li>
+  <li>The plan's check 3 command calls a bare <code>tsc</code>, which in the review shell is a global TypeScript 5.9.3 and fails on <code>components/icons.test.tsx</code> (not in this diff). It was run with the repo's own TypeScript 5.0.4 (<code>node_modules/.bin/tsc</code>), as <code>yarn test</code> does.</li>
+  <li>The comparison with main used the dev server already running at the root checkout (<code>localhost:3080</code>, main at <code>c61fbfd</code>), with R3MIX and Noise opened by their <code>/work/…</code> URLs on both.</li>
+  <li>Codex ran read-only, so it couldn't recompile the tests; it ran the compiled suite and a typecheck.</li>
+  <li>Lint: none in this repo (<code>next lint</code> prompts for ESLint setup).</li>
+</ul>
+
+<h2>Review</h2>
+<p>0 fixed · 0 tracked · 0 dropped · 0 asks</p>
+<p class="muted">Both reviewers reported no findings.</p>
+
+<h2>Tracked follow-ups</h2>
+<p>None.</p>
+
+<footer>
+  <p>Nothing needs an answer from you. Describe any bug you find in the review session.</p>
+  <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1079-window-resize-chrome/.goodaf/2026-12-08-SCOTT-1079-window-resize-chrome/review.md</code></p>
+</footer>
+
+</main>
+</body>
+</html>
