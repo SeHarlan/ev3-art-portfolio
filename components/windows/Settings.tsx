@@ -1,4 +1,4 @@
-import { WALLPAPER_OPTIONS, WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
+import { IDLE_EFFECT_OPTIONS, WALLPAPER_OPTIONS, WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import { GROUP_BY_OPTIONS } from "@/data/groups"
 import { PALETTES, useThemeContext } from "@/context/ThemeProvider"
 import Window from "../Window"
@@ -35,10 +35,10 @@ const OptionRow = <T extends string>({ label, options, value, onChange }: {
 
 const SettingsWindow: FC = () => {
   const { theme, setTheme } = useThemeContext()
-  const { groupBy, setGroupBy, wallpaper, setWallpaper } = useWindowsContext()
+  const { groupBy, setGroupBy, wallpaper, setWallpaper, idleEffect, setIdleEffect } = useWindowsContext()
 
   const initSize = {
-    h: 280,
+    h: 330,
     w: 300,
   }
   const initPos = {
@@ -52,6 +52,7 @@ const SettingsWindow: FC = () => {
         <OptionRow label="Group by" options={GROUP_BY_OPTIONS} value={groupBy} onChange={setGroupBy} />
         <OptionRow label="Color palette" options={PALETTES} value={theme} onChange={setTheme} />
         <OptionRow label="Background" options={WALLPAPER_OPTIONS} value={wallpaper} onChange={setWallpaper} />
+        <OptionRow label="Idle effect" options={IDLE_EFFECT_OPTIONS} value={idleEffect} onChange={setIdleEffect} />
       </div>
     </Window>
   )

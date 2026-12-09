@@ -13,8 +13,8 @@ void main() {
   gl_Position = vec4(a_position, 0.0, 1.0);
 }`
 
-// The PCG hash both noise and the sim's random() build on.
-const PCG3D = `
+// The PCG hash both noise and the sim's random() build on; the idle melt (SCOTT-1083) shares it.
+export const PCG3D = `
 uvec3 pcg3d(uvec3 v) {
   v = v * 1664525u + 1013904223u;
   v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
@@ -24,17 +24,12 @@ uvec3 pcg3d(uvec3 v) {
 }
 `
 
-// chunks/blockNoiseDomain.glsl, with the uniforms it reads.
-const BLOCK_NOISE_DOMAIN = `
+/**
+ * Seeded value noise on the PCG hash, with the seed uniform it reads; the idle melt
+ * (SCOTT-1083) shares it.
+ */
+export const NOISE3D = `
 uniform vec3 u_seedOffset;
-uniform vec2 u_blocking;
-uniform vec2 u_blackNoiseScale;
-uniform float u_structuralMoveTime;
-uniform float u_domainWarpAmount;
-uniform int u_patternMode;
-uniform float u_patternStrength;
-uniform float u_patternFreq;
-uniform vec2 u_canvasResolution;
 ${PCG3D}
 float random3D(vec3 st) {
   uvec3 h = pcg3d(floatBitsToUint(st + u_seedOffset));
@@ -56,6 +51,19 @@ float noise3D(vec3 st) {
   vec3 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(a, b, u.x), mix(c, d, u.x), u.y), mix(mix(e, fc, u.x), mix(g, h, u.x), u.y), u.z);
 }
+`
+
+// chunks/blockNoiseDomain.glsl, with the uniforms it reads.
+const BLOCK_NOISE_DOMAIN = `
+uniform vec2 u_blocking;
+uniform vec2 u_blackNoiseScale;
+uniform float u_structuralMoveTime;
+uniform float u_domainWarpAmount;
+uniform int u_patternMode;
+uniform float u_patternStrength;
+uniform float u_patternFreq;
+uniform vec2 u_canvasResolution;
+${NOISE3D}
 
 float structuralNoise(vec2 st, float t) {
   return noise3D(vec3(st, t));

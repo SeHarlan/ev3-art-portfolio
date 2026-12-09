@@ -20,6 +20,16 @@ export const WALLPAPER_OPTIONS: { value: Wallpaper, label: string }[] = [
 ]
 const isWallpaper = (value: string | null): value is Wallpaper => WALLPAPERS.includes(value as Wallpaper)
 
+/** The idle pixel-melt overlay (SCOTT-1083 spike), on or off. */
+export const IDLE_EFFECTS = ["on", "off"] as const
+export type IdleEffect = typeof IDLE_EFFECTS[number]
+export const DEFAULT_IDLE_EFFECT: IdleEffect = "on"
+export const IDLE_EFFECT_OPTIONS: { value: IdleEffect, label: string }[] = [
+  { value: "on", label: "On" },
+  { value: "off", label: "Off" },
+]
+const isIdleEffect = (value: string | null): value is IdleEffect => IDLE_EFFECTS.includes(value as IdleEffect)
+
 interface InitContext {
   orderState: [
     string[],
@@ -43,6 +53,9 @@ interface InitContext {
   /** The desktop background: the top window's icon moved by Techtonic's blobs, or the plain color. */
   wallpaper: Wallpaper;
   setWallpaper: (wallpaper: Wallpaper) => void;
+  /** Whether the idle pixel melt runs. */
+  idleEffect: IdleEffect;
+  setIdleEffect: (idleEffect: IdleEffect) => void;
   /** False until the saved grouping is read, so nothing renders in the wrong grouping. */
   ready: boolean;
   /** The window a work page opened in its server HTML, until the page hydrates; then none. */
@@ -59,11 +72,14 @@ export const initContext: InitContext = {
   setGroupBy: () => null,
   wallpaper: DEFAULT_WALLPAPER,
   setWallpaper: () => null,
+  idleEffect: DEFAULT_IDLE_EFFECT,
+  setIdleEffect: () => null,
   ready: false
 }
 
 const GROUP_BY_STORAGE_KEY = "ev3-p95-group-by"
 const WALLPAPER_STORAGE_KEY = "ev3-p95-wallpaper"
+const IDLE_EFFECT_STORAGE_KEY = "ev3-p95-idle-effect"
 
 export const WindowsContext = createContext(initContext)
 
@@ -164,6 +180,7 @@ export default function WindowsProvider({ children, initialWindow }: WindowsProv
   const [groupBy, setGroupByState] = useState<GroupBy>(DEFAULT_GROUP_BY)
   const [ready, setReady] = useState(false)
   const [wallpaper, setWallpaperState] = useState<Wallpaper>(DEFAULT_WALLPAPER)
+  const [idleEffect, setIdleEffectState] = useState<IdleEffect>(DEFAULT_IDLE_EFFECT)
 
   useEffect(() => {
     try {
@@ -171,6 +188,8 @@ export default function WindowsProvider({ children, initialWindow }: WindowsProv
       if (isGroupBy(saved)) setGroupByState(saved)
       const savedWallpaper = localStorage.getItem(WALLPAPER_STORAGE_KEY)
       if (isWallpaper(savedWallpaper)) setWallpaperState(savedWallpaper)
+      const savedIdleEffect = localStorage.getItem(IDLE_EFFECT_STORAGE_KEY)
+      if (isIdleEffect(savedIdleEffect)) setIdleEffectState(savedIdleEffect)
     } catch (e) {}
     setReady(true)
   }, [])
@@ -180,6 +199,13 @@ export default function WindowsProvider({ children, initialWindow }: WindowsProv
       localStorage.setItem(WALLPAPER_STORAGE_KEY, next)
     } catch (e) {}
     setWallpaperState(next)
+  }
+
+  const setIdleEffect = (next: IdleEffect) => {
+    try {
+      localStorage.setItem(IDLE_EFFECT_STORAGE_KEY, next)
+    } catch (e) {}
+    setIdleEffectState(next)
   }
 
   // Saves the choice and closes the old grouping's folder windows that the new one doesn't have.
@@ -210,6 +236,8 @@ export default function WindowsProvider({ children, initialWindow }: WindowsProv
         setGroupBy,
         wallpaper,
         setWallpaper,
+        idleEffect,
+        setIdleEffect,
         ready,
         serverWindow: hydrated ? undefined : initialWindow
       }}

@@ -61,6 +61,7 @@ Not verified: how each method looks and moves, left to Scott's check.
 ## Progress
 
 - 2026-12-09 plan written
+- 2026-12-09 snapdom 3.10.0 installed; Idle effect setting, overlay engine (three methods, dissolve), capture with iframe stand-ins, tuning panel; maze runs, widens and dissolves in the browser; checks —
 
 ## Decisions
 
@@ -70,5 +71,11 @@ Not verified: how each method looks and moves, left to Scott's check.
 - Normal: activity is `pointermove`, `pointerdown`, `wheel`, `keydown` or `touchstart` on `window`. Devices matching `(hover: none)` and `prefers-reduced-motion: reduce` never start. The loop pauses while the tab is hidden. Reverse: edit the listener list.
 - Normal: the canvas exposes `data-state` and `data-uniforms` (the live parameter values) for checking in the browser. Reverse: drop the two assignments.
 - Elevated: unmoved pixels stay transparent, not a frozen copy, so animations under the overlay keep playing. The other option was showing the whole capture while running, which freezes anything animated inside the radius. Reverse: write alpha 1 everywhere inside the mask.
+
+- Normal: My Computer's height goes 280 → 330 px for the fourth row. Reverse: set `h` back in `components/windows/Settings.tsx`.
+- Normal: the sim computes its noise inline per pixel, no block pre-pass as the wallpaper has; pixels outside the radius return early. Reverse: add a grid-size field pass.
+- Normal: the panel's "Hold (ignore activity)" checkbox, and events inside the panel never count as activity, so sliders can move while the effect runs. Reverse: drop the checkbox and the panel check in `onActivity`.
+- Normal: the sim freezes while dissolving; only the output pass runs. Reverse: keep stepping in the dissolving branch of `tick`.
+- Normal: "Copy values" pastes back through a textarea and Apply, since reading the clipboard prompts. Reverse: drop the textarea.
 
 ## Parked asks

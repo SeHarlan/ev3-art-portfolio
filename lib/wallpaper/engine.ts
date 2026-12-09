@@ -49,7 +49,8 @@ export interface WallpaperEngine {
   dispose: () => void;
 }
 
-const compile = (gl: WebGL2RenderingContext, type: number, source: string): WebGLShader => {
+/** Compiles one shader stage; throws with the info log on failure. Shared with the idle melt (SCOTT-1083). */
+export const compile = (gl: WebGL2RenderingContext, type: number, source: string): WebGLShader => {
   const shader = gl.createShader(type)!
   gl.shaderSource(shader, source)
   gl.compileShader(shader)
@@ -57,7 +58,8 @@ const compile = (gl: WebGL2RenderingContext, type: number, source: string): WebG
   return shader
 }
 
-const link = (gl: WebGL2RenderingContext, frag: string): WebGLProgram => {
+/** Links `frag` with the full-screen quad's vertex shader; throws with the info log on failure. */
+export const link = (gl: WebGL2RenderingContext, frag: string): WebGLProgram => {
   const program = gl.createProgram()!
   gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, QUAD_VERT))
   gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, frag))
@@ -67,7 +69,8 @@ const link = (gl: WebGL2RenderingContext, frag: string): WebGLProgram => {
   return program
 }
 
-const texture = (gl: WebGL2RenderingContext, w: number, h: number): WebGLTexture => {
+/** An empty RGBA8 texture, nearest-neighbor, clamped to its edges. */
+export const texture = (gl: WebGL2RenderingContext, w: number, h: number): WebGLTexture => {
   const tex = gl.createTexture()!
   gl.bindTexture(gl.TEXTURE_2D, tex)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
@@ -78,9 +81,10 @@ const texture = (gl: WebGL2RenderingContext, w: number, h: number): WebGLTexture
   return tex
 }
 
-interface Target { tex: WebGLTexture; fbo: WebGLFramebuffer }
+export interface Target { tex: WebGLTexture; fbo: WebGLFramebuffer }
 
-const target = (gl: WebGL2RenderingContext, w: number, h: number): Target => {
+/** A texture and the framebuffer that draws into it. */
+export const target = (gl: WebGL2RenderingContext, w: number, h: number): Target => {
   const tex = texture(gl, w, h)
   const fbo = gl.createFramebuffer()!
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
@@ -90,7 +94,12 @@ const target = (gl: WebGL2RenderingContext, w: number, h: number): Target => {
 
 /** The engine on `canvas`, or none when WebGL2 isn't there. */
 export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: WallpaperParams): WallpaperEngine | null => {
-  const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false })
+  const gl = canvas.getContext("webgl2", {
+    alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false,
+    // The idle melt's capture (SCOTT-1083) reads the canvas back with toDataURL; without this it
+    // reads blank between draws.
+    preserveDrawingBuffer: true,
+  })
   if (!gl) return null
 
   const noiseProg = link(gl, BLOCK_NOISE_FRAG)
