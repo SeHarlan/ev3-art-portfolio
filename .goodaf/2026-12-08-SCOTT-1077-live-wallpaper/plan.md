@@ -1,61 +1,41 @@
 # Plan: SCOTT-1077 Spike: live window wallpaper with Techtonic movement
 
-Tier: Standard · spike
+Tier: Standard
 Branch: goodaf/SCOTT-1077-live-wallpaper · Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1077-live-wallpaper
-Tags: visual: the wallpaper canvas and shaders, the two My Computer rows
+Tags: visual: the wallpaper canvas and shaders (`components/Wallpaper.tsx`, `lib/wallpaper/`), the Background row
 
 ## Approach
 
-A new full-size WebGL2 `<canvas>` sits in `#window-container` (`components/Desktop.tsx`), behind `Icons` and every window, with `pointer-events: none`. The container's `bg-windowsBG` stays as the plain color underneath, so the wallpaper can draw nothing and the desktop looks exactly as it does today. The wallpaper reads `activeWindow` from `useWindowsContext` (`activeWindowOf`, `context/WindowsProvider.tsx`). It finds that window's element through its `role="dialog"` + `aria-labelledby={titleId(windowKey)}` (`components/Window.tsx`) and picks its largest visible `canvas`, `video` or `img` as the source. That source is uploaded as a texture every frame, the portal, and stretched to the full canvas without keeping aspect. Iframe-only and text windows fall back to their art: the window icon from `ICONS` (`data/windows.ts`), or the work's thumb via `workByWindowKey` (`data/works.ts`) when it has one. With no art, or no active window, nothing is drawn.
-
-The movement is ported from Techtonic engine 2.0, vanilla WebGL2, in `/Users/scottharlan/Scottys art/Techtonic/packages/techtonic/src/engine/`. Read these:
-- `shaders/main.frag` sections 2 and 4 (movement) and the reset decision.
-- `shaders/movementShape.frag` (the four-direction blob mask).
-- `shaders/blockNoise.frag`, R channel only (the reset noise).
-- `shaders/chunks/blockNoiseDomain.glsl`.
-- `renderer.ts`: `renderNoisePasses`, `drawSimPass`, `blockGridFor`, and the ping-pong FBO setup.
-- `variance.ts`, for threshold breathing.
-- `parameters.ts`: `xmur3`/`mulberry32`, plus the movement and reset parameter ranges.
-
-The port makes `initColor` a read of the source texture at the pixel's original position. Reset regions then heal back to the live window, and a full reset (when `activeWindow` changes) copies the source into the feedback. Everything that only builds `initColor` stays behind: section 5's paints, black holes, gems, palette static, hue and resolve, bloom, title mode and freeze. A fresh random seed on each page load picks the movement parameters from Techtonic's own ranges. The palette treatment is a final output pass in the shader:
-- `win95`: unchanged.
-- `gray`: luma with `LUMA_WEIGHTS` (`data/dither.ts`).
-- `bw` and `bw-dark`: the 8×8 Bayer dither to pure black and white at device pixels, matching `ditherPixels`, not inverted for `bw-dark`, as the art icons are.
-
-The palette FX setting skips that pass. Both settings follow the `groupBy` pattern in `WindowsProvider` (state, a localStorage key, an `isX` guard), and show as `OptionRow`s in `components/windows/Settings.tsx` below Group by.
-
-- Research: drawing a same-origin `canvas`/`video`/`img` into WebGL is prompt-free in every browser. A cross-origin `img`/`video` taints unless it is loaded with `crossOrigin="anonymous"` and the host sends CORS headers. The media blob host sends `access-control-allow-origin: *` (curl, 2026-12-08). Cross-origin iframe pixels are only reachable through `getDisplayMedia` tab capture, which prompts on every visit and works in desktop Chrome and Edge only (https://w3c.github.io/mediacapture-screen-share/, https://developer.chrome.com/docs/web-platform/element-capture, checked 2026-12-08); the user chose not to use it. Chrome 157's HTML-in-canvas excludes cross-origin iframe content.
+A full-size WebGL2 `<canvas>` (`components/Wallpaper.tsx`) sits in `#window-container` (`components/Desktop.tsx`), behind `Icons` and every window, over the container's plain `bg-windowsBG`, so drawing nothing shows today's desktop. Its source is the top open window's icon, minimized included: the last open key in `orderList`, through `iconFor` (`data/groups.ts`), centered by `iconSize`. This is deliberately not `activeWindowOf`, which skips minimized windows for keys and the title highlight. The movement is Techtonic engine 2.0's, ported to `lib/wallpaper/` (engine, shaders, params) from `/Users/scottharlan/Scottys art/Techtonic/packages/techtonic/src/engine/` (`shaders/main.frag` sections 2 and 4, `movementShape.frag`, `blockNoise.frag`, `renderer.ts`, `variance.ts`, `parameters.ts`). Its `initColor` reads the icon texture, so reset regions heal back to the icon, and a new top window is a full reset. The palette treatment is the shader's output pass: `win95` unchanged, `gray` with `LUMA_WEIGHTS` (`data/dither.ts`), `bw` and `bw-dark` the 8×8 Bayer dither at device pixels matching `ditherPixels`. The Background setting follows the `groupBy` pattern in `WindowsProvider` and is an `OptionRow` in `components/windows/Settings.tsx`. The spike built all of this; the acceptance checks below are what's left.
 
 ## Watch for
 
-- Source capture of WebGL p5 canvases (Maurer in shader mode; SomeDays and ITB draw through WEBGL graphics): without `preserveDrawingBuffer`, the drawing buffer can read back blank outside the frame that drew it. Check every p5 window in the browser. If one is blank, try uploading in the same rAF tick after p5 draws, before patching any sketch. This is the spike's discard criterion, so record what you find.
-- `components/MediaWindow.tsx`: its `<img>`/`<video>` load without `crossOrigin`, so uploading them throws a SecurityError. Give the uploaded source `crossOrigin="anonymous"`, on the element itself or as a hidden copy of the same `src`; the hidden copy would drift out of sync for video. Its `next/image` path and local `/images/thumbs` are same-origin.
-- Upload failures: one window that throws (tainted, not yet loaded, zero size) must not stop the loop. Fall back to the window's art.
-- Sim vs output resolution: the feedback stays NEAREST-filtered, as Techtonic's does, at a sim size that keeps frame time low. The palette pass runs at device pixels, so the Bayer dots are 1 device px, as `DitheredIcon` does.
-- Techtonic's GLSL uses `#include` (vite-plugin-glsl) and GLSL ES 3.00 (`pcg3d` needs `uvec3`). Inline the chunks into strings; nothing in this repo loads `.glsl` that way.
-- Hydration: the settings default on the server and load from localStorage in an effect, as `groupBy` does. Read `prefers-reduced-motion` on the client only.
-- Lifecycle: pause the loop while the tab is hidden, and release the GL context on unmount. When the window list changes, close or minimize, drop the stale source element.
-- `Settings.tsx`: the window's `initSize` height of 230 may clip two more rows. Grow it if it does.
+- Sim vs output resolution: the sim runs at full CSS size (`CSS_PX_PER_SIM_PX` 1, NEAREST), the palette pass at device pixels. The spike only ran at DPR 1. At DPR 2, check that icon pixels stay even and 1-Bit dots are 1 device px.
+- The gray and 1-Bit passes were never checked on icons once the source became the icon (the report's Not verified).
+- Plain was never compared with main pixel for pixel. Run main's dev server on its own port for check 4.
+- Hydration: the setting defaults on the server and loads from localStorage in an effect, as `groupBy` does. Read `prefers-reduced-motion` on the client only.
+- Lifecycle: the loop pauses while the tab is hidden; `dispose` keeps the GL context (Decisions). A lost WebGL context leaves the canvas blank over the plain color, which is fine, but it mustn't throw or log every frame.
+- Leftovers from live capture: `UploadResult`'s `unreadable` path in `lib/wallpaper/engine.ts`, and comments that call it a spike or a "live copy of the top window" (`components/Wallpaper.tsx`, the `wallpaper` doc in `context/WindowsProvider.tsx`, the `lib/wallpaper/*` headers). Drop what an icon can't hit, and make the comments describe the icon wallpaper.
+- Untested behavior, by `execute`'s lean test rules: `iconSize` (whole-number scale, shrinks when larger than 80%) is pure and gets a unit test. `changeOrder` ignoring the close button (`components/Window.tsx`) gets one beside the SCOTT-1055 focus tests in `components/windows/windows.test.tsx`. Nothing else needs a new test.
+- `components/Footer.tsx`: taskbar minimize now returns without reordering. Check that restore still brings each window to the top and makes it active.
+- `.playwright-mcp/` stays uncommitted (the user's answer): never `git add -A` or `git add .`.
+- Browsers: execute checks Chromium only (the user's answer). Safari and Firefox are the user's own check.
 
-## Keep or discard (spike, in place of Acceptance checks)
+## Acceptance checks
 
-| Criterion (the ticket's line, in a few words) | How it's judged |
-|---|---|
-| Active p5 piece or media item, stretched, moving in Techtonic blobs, healing toward the live window | Browser check at 1280x800 in Chrome (Playwright Chromium), on this worktree's dev server. Open Noise, DUET, Maurer, SomeDays, ITB, a R3MIX and a STEV3 piece, Sk3tch, one zeums image and one zeums video, each in turn as the active window. Screenshot the desktop twice about 2 s apart. Keep: each shows the window's content stretched behind the icons, with blobs displaced between shots and regions matching the window's current frame |
-| Switching windows resets to the new window | Same session: activate one window, then another. Keep: within a second the whole background is the new window's content, with no leftover of the old one outside moving blobs |
-| Iframe and text windows show their art | Activate Techtonic, Remember, Home and My Computer. Keep: each shows its icon or thumb stretched and moving. With every window closed, the plain color |
-| Four palettes match the icons; palette FX off shows the copy's own colors | Switch Color palette through all four, then turn palette FX off. Keep: Classic in full color; Monochrome gray; both 1-Bit palettes pure black and white with an ordered dither at device px (zoomed screenshot); FX off is in color under every palette |
-| New seed on reload; settings persist | Reload three times and screenshot. Keep: blob size, speed or coverage visibly differ, and both settings come back as left |
-| Plain color brings back today's desktop | Background → plain color. Keep: a screenshot matches main's desktop at the same state, and no wallpaper canvas is drawing (no rAF loop running) |
-| Reduced motion shows the still copy | Emulate `prefers-reduced-motion: reduce`. Keep: two screenshots 2 s apart are identical and show the stretched, themed copy |
-| Desktop stays responsive | Drag a window for about 3 s over a running p5 piece, measuring rAF intervals, with the background live and then plain, on the same machine. Keep: the live p95 interval is within about 1.5× of plain and the art windows' own animation doesn't visibly drop. Report both numbers. Discard if it visibly stutters |
+| # | Done-when (the ticket's line, in a few words) | Command | Expected result | Verified by |
+|---|---|---|---|---|
+| 1 | Top window's icon, whole-number scale in 80%, moving and healing; resets on a new top window; no flash on close; new seed per reload; plain color with none open | `rm -rf node_modules/.cache/test-build && npx tsc -p tsconfig.test.json && node node_modules/.cache/test-build/components/windows/windows.test.js`, then a browser check at 1280x800 on this worktree's dev server, Background Live. Open Noise, Maurer, the 2024 folder and My Computer in turn, screenshotting twice 2 s apart. Minimize the top one. Click Close on a window behind another. Reload three times. Close every window | Tests pass. `data-source` on the canvas is the top window's icon each time, centered at a whole-number scale (Maurer's 1000 px logo shrunk to fit), with blobs moved between shots. Minimizing keeps it. `data-source` never becomes the closing window's icon. `data-params` differs on each reload. With all closed, `rgb(0, 128, 128)` | new tests for `iconSize` and the close-button `changeOrder`, in `components/windows/windows.test.tsx` (untested logic); browser check |
+| 2 | Palette treatment as the icons, at DPR 1 and 2; reduced motion still | Browser check: My Computer on top, each of the four palettes at DPR 1 and then DPR 2, with a zoomed screenshot of the icon. Then emulate `prefers-reduced-motion: reduce` and take two screenshots 2 s apart | Classic in color; Monochrome gray; both 1-Bit pure black and white, ordered dither in 1-device-px dots; icon pixels even at both DPRs. The reduced-motion shots are identical and show the themed icon | browser check |
+| 3 | Rows Group by, Color palette, Background; persists; Plain stops the loop | Browser check: open My Computer and read the rows. Set Plain and reload. Count rAF calls per second on Plain and on Live | Rows in that order, Background Live by default. Plain survives the reload with no wallpaper canvas, and rAF runs 0/s on Plain against about 60+ on Live | browser check |
+| 4 | Must stay the same: Plain matches main; keys and highlight skip minimized windows; taskbar minimize and restore | `node node_modules/.cache/test-build/components/windows/windows.test.js` (after check 1's build), then a browser check: the same window state on this worktree on Plain and on main's dev server on its own port, screenshotted. Then minimize the top window from the taskbar and press a key, and restore every open window from the taskbar | The SCOTT-1055 `activeWindowOf` tests pass. The two screenshots match pixel for pixel. The title highlight and keys go to the next visible window. Each restored window comes to the top and becomes active | existing tests `components/windows/windows.test.tsx`; browser check |
+| 5 | Budget: drag p95 on Live within 1.2× of Plain | Browser check at 1280x800: drag a window for 3 s over running Maurer, recording rAF intervals, on Live and then on Plain, same machine | Live p95 ≤ 1.2× Plain p95. Report both | browser check |
 
 ## Hard rules
 
 - Full check: `yarn test`, `npx tsc --noEmit` and `yarn build`; lint: none in this repo (`next lint` starts interactive setup).
 - No new dependencies: plain WebGL2, as Techtonic is.
 - Don't touch the Techtonic repo. Read it only.
-- Never use `getDisplayMedia` or any capture prompt.
 
 ## Progress
 
@@ -67,6 +47,7 @@ The palette FX setting skips that pass. Both settings follow the `groupBy` patte
 - 2026-12-09 changes from the user's look at the report: no more stretching (art centered at its true aspect in 80% of the desktop, live media centered at its on-screen size and tiled to the edges); a minimized window stays the wallpaper's source and keeps being read; blobs move half as often and reset regions grow (0.4 → 0.6) and heal 1.5× faster; Palette FX removed (always on); Group by moved to the top of My Computer. Browser: Techtonic and Home art centered with the plain color around; Noise and Maurer tiled; minimized Noise keeps data-source "canvas" and the wallpaper keeps moving (0.039 changed over 3 s); minimized Maurer's canvas keeps drawing; Settings rows Group by, Color palette, Background; yarn test pass, tsc 0
 - 2026-12-09 live capture removed at the user's ask: the wallpaper is always the top open window's icon (`iconFor`: a folder's folder icon, a collection's own icon, minimized windows included), centered at the largest whole-number scale that fits 80% of the desktop, nearest-neighbor, on the sim pixel grid; sim now at full CSS size; MediaWindow's crossOrigin reverted to main. Browser: Noise, Maurer, Techtonic, Home, My Computer, Find and the 2024 folder each showed their icon, kept after minimizing; My Computer's 32 px icon ran in 19 px steps on a 762 px desktop; tsc 0
 - 2026-12-09 a close click no longer brings its window to the front first (the wallpaper flashed the closing window's icon): `changeOrder` in `components/Window.tsx` skips pointerdown and focus on the close button. Browser: a 200 ms click on Close Welcome behind Find left Welcome's z-index at 5 until it closed; a 200 ms click on Maximize Welcome still raised it 5 → 6; yarn test pass, tsc 0
+- 2026-12-08 promoted: Standard · spike → Standard; checks 1–5 added
 
 ## Decisions
 
