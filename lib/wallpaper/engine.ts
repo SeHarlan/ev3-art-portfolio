@@ -1,6 +1,6 @@
 // The live wallpaper's WebGL2 engine (SCOTT-1077 spike): Techtonic engine 2.0's movement
 // (renderer.ts renderNoisePasses / drawSimPass) over a ping-pong feedback whose resets read
-// the live source, then an output pass with the palette treatment.
+// the source image, then an output pass with the palette treatment.
 import { bayer } from "@/data/dither"
 import { BLOCK_NOISE_FRAG, MOVEMENT_SHAPE_FRAG, OUTPUT_FRAG, QUAD_VERT, SIM_FRAG } from "./shaders"
 import { varianceAt, WallpaperParams } from "./params"
@@ -9,8 +9,8 @@ import { varianceAt, WallpaperParams } from "./params"
 export const SIM_FPS = 30
 // Per-frame rates written against 60 fps scale by this (Techtonic's FPS_SCALE).
 const FPS_SCALE = 60 / SIM_FPS
-/** CSS px per sim pixel: the feedback runs at half the desktop's CSS size, NEAREST-magnified. */
-const CSS_PX_PER_SIM_PX = 2
+/** CSS px per sim pixel: the feedback runs at the desktop's CSS size, so a whole-number icon scale stays even. */
+const CSS_PX_PER_SIM_PX = 1
 const BASE_ASPECT = 4 / 3
 const START_SECONDS = 33
 
@@ -39,25 +39,17 @@ const BAYER_THRESHOLDS = new Float32Array(bayer(8).flat().map(v => (v + 0.5) / 6
 /** The output pass: 0 as is, 1 gray, 2 1-bit Bayer dither. */
 export type OutputMode = 0 | 1 | 2
 
-export type WallpaperSource = HTMLCanvasElement | HTMLVideoElement | HTMLImageElement
-
 /** `wait`: not loaded or zero size yet; `unreadable`: the read threw (a tainted source). */
 export type UploadResult = "ok" | "wait" | "unreadable"
 
-/** The source's own pixel size: a video's frame, an image's natural size, a canvas's buffer. */
-export const sourceSize = (el: WallpaperSource): [number, number] =>
-  el instanceof HTMLVideoElement ? [el.videoWidth, el.videoHeight]
-    : el instanceof HTMLImageElement ? [el.naturalWidth, el.naturalHeight]
-      : [el.width, el.height]
-
-/** The source's size on the desktop, CSS px, centered; tiled, copies of it fill the rest. */
-export interface SourceLayout { width: number; height: number; tile: boolean }
+/** The source's size on the desktop, CSS px, centered on the pixel grid; outside it the plain color shows. */
+export interface SourceLayout { width: number; height: number }
 
 export interface WallpaperEngine {
   /** Sizes the output to the desktop; the feedback restarts from the source on the next step. */
   resize: (cssWidth: number, cssHeight: number, dpr: number) => void;
-  /** Uploads the source's current frame. */
-  upload: (source: WallpaperSource) => UploadResult;
+  /** Uploads the source image, nearest-neighbor filtered. */
+  upload: (source: HTMLImageElement) => UploadResult;
   /** Where the source sits on the desktop, from the next step on. */
   place: (layout: SourceLayout) => void;
   /** One sim step; with `fullReset`, the whole feedback becomes the source. */
@@ -126,12 +118,10 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
   gl.disable(gl.BLEND)
 
-  // Source: shrinks smoothly, grows in hard pixels.
-  const source = texture(gl, 1, 1, gl.LINEAR)
+  // Source: nearest-neighbor both ways, so the icon's pixels stay hard.
+  const source = texture(gl, 1, 1)
 
-  let cssW = 1
-  let cssH = 1
-  let layout: SourceLayout = { width: 1, height: 1, tile: false }
+  let layout: SourceLayout = { width: 1, height: 1 }
   let simW = 1
   let simH = 1
   let grid = { x: 1, y: 1 }
@@ -207,8 +197,6 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
   }
 
   const resize = (cssWidth: number, cssHeight: number, dpr: number) => {
-    cssW = Math.max(1, cssWidth)
-    cssH = Math.max(1, cssHeight)
     canvas.width = Math.max(1, Math.round(cssWidth * dpr))
     canvas.height = Math.max(1, Math.round(cssHeight * dpr))
     const w = Math.max(1, Math.round(cssWidth / CSS_PX_PER_SIM_PX))
@@ -225,11 +213,8 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     uploadStatics()
   }
 
-  const upload = (el: WallpaperSource): UploadResult => {
-    const [w, h] = sourceSize(el)
-    if (!w || !h) return "wait"
-    if (el instanceof HTMLVideoElement && el.readyState < el.HAVE_CURRENT_DATA) return "wait"
-    if (el instanceof HTMLImageElement && !el.complete) return "wait"
+  const upload = (el: HTMLImageElement): UploadResult => {
+    if (!el.complete || !el.naturalWidth || !el.naturalHeight) return "wait"
     gl.activeTexture(gl.TEXTURE3)
     gl.bindTexture(gl.TEXTURE_2D, source)
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
@@ -285,10 +270,12 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     gl.uniform1f(u("u_resetThresholdVariance"), varianceAt(time, params.resetVarianceStart, params.resetVarianceEnd))
     gl.uniform1f(u("u_movementThresholdVariance"), varianceAt(time, params.movementVarianceStart, params.movementVarianceEnd))
     gl.uniform1i(u("u_fullReset"), fullReset ? 1 : 0)
-    const w = Math.max(1, layout.width) / cssW
-    const h = Math.max(1, layout.height) / cssH
-    gl.uniform4f(u("u_sourceRect"), (1 - w) / 2, (1 - h) / 2, w, h)
-    gl.uniform1i(u("u_sourceTile"), layout.tile ? 1 : 0)
+    // Whole sim pixels, corner on the grid, so each icon pixel covers the same number of them.
+    const w = Math.max(1, Math.round(layout.width / CSS_PX_PER_SIM_PX))
+    const h = Math.max(1, Math.round(layout.height / CSS_PX_PER_SIM_PX))
+    const x = Math.floor((simW - w) / 2)
+    const y = Math.floor((simH - h) / 2)
+    gl.uniform4f(u("u_sourceRect"), x / simW, y / simH, w / simW, h / simH)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, feedback[current].tex)
     gl.activeTexture(gl.TEXTURE1)
