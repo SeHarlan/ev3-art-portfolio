@@ -62,6 +62,7 @@ Not verified: how each method looks and moves, left to Scott's check.
 
 - 2026-12-09 plan written
 - 2026-12-09 snapdom 3.10.0 installed; Idle effect setting, overlay engine (three methods, dissolve), capture with iframe stand-ins, tuning panel; maze runs, widens and dissolves in the browser; checks —
+- 2026-12-09 browser checks: all three methods run, widen and dissolve; panel live and round trip; frame times on and off both median 16.7 ms; capture race discards; spike report written; checks — (spike)
 
 ## Decisions
 
