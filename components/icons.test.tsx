@@ -91,10 +91,11 @@ test("B1.2–4: galleries, 3xGP, R3MIX and on being human get a fan-out icon: a 
 // The EV3 alt logo doubles as Maurer Expanse's icon, and both logos are also the Start button's and Welcome's, so they stay as they are.
 const SHARED_LOGOS = ["/images/small-logo.png", "/images/small-alt-logo.png"];
 
-test("B6: every work's raster icon is 192px on its longest side, 2× the selector's 96px slot", () => {
-  const sizes = ART_KEYS.filter((key) => ICONS[key].endsWith(".png") && !SHARED_LOGOS.includes(ICONS[key]))
+test("B6: every single work's raster icon is 192px on its longest side, 2× the selector's 96px slot", () => {
+  // The fan-out collection icons are sized on their own, cropped to the fan.
+  const sizes = ART_KEYS.filter((key) => ICONS[key].endsWith(".png") && !SHARED_LOGOS.includes(ICONS[key]) && !fans.includes(key))
     .map((key) => { const { width, height } = pngSize(file(ICONS[key])); return [key, Math.max(width, height)] as const; });
-  assert.equal(sizes.length, 17);
+  assert.equal(sizes.length, 9);
   assert.deepEqual(sizes.filter(([, side]) => side !== 192), []);
   // An SVG with no width and height shrinks to 0×0 in the selector's shrink-to-fit cell.
   for (const key of ART_KEYS.filter((k) => ICONS[k].endsWith(".svg"))) {

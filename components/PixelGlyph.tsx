@@ -12,6 +12,8 @@ const PIXEL_INK: Record<string, string> = {
 const GLYPHS = {
   minimize: ["........", "........", "........", "........", "........", ".kkkkkk.", ".kkkkkk."],
   maximize: ["kkkkkkkkk", "kkkkkkkkk", "k.......k", "k.......k", "k.......k", "k.......k", "k.......k", "kkkkkkkkk"],
+  // Win95's restore: two overlapping windows, shown while a window is maximized.
+  restore: ["..kkkkkk", "..kkkkkk", "..k....k", "kkkkkk.k", "kkkkkk.k", "k....kkk", "k....k..", "k....k..", "kkkkkk.."],
   close: ["kk....kk", ".kk..kk.", "..kkkk..", "...kk...", "..kkkk..", ".kk..kk.", "kk....kk"],
   // Win95's cascading-menu arrow.
   cascade: ["k...", "kk..", "kkk.", "kkkk", "kkk.", "kk..", "k..."],

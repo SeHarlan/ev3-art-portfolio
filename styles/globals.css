@@ -67,6 +67,8 @@
 
   /* One Win95 pixel. */
   --u: 1px;
+  /* A window's border, which its resize zones lie on (Window.tsx). */
+  --p95-window-border: calc(4 * var(--u));
 
   /* Win95's white text field (no Sk3tch token), and a filter for black
      chrome bitmaps (none in both palettes). */
@@ -448,7 +450,7 @@ html, body {
 
 /* Window frame: Sk3tch's .p95-window bevel. */
 .classic-border {
-  padding: calc(4 * var(--u));
+  padding: var(--p95-window-border);
   box-shadow: var(--p95-bevel-window);
 }
 
@@ -603,6 +605,12 @@ html, body {
     outline: var(--u) dashed var(--p95-text);
     outline-offset: calc(-1 * var(--u));
   }
+}
+/* While a window's edge is dragged, the whole page keeps that edge's resize
+   cursor, also where the pointer leaves the edge (useDragResize sets both). */
+body.ev3-resizing,
+body.ev3-resizing * {
+  cursor: var(--ev3-resize-cursor) !important;
 }
 /* An inactive window's iframes ignore the pointer, so the first click lands on
    the window and activates it; an iframe would swallow that mousedown. */
