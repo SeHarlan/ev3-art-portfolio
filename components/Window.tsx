@@ -39,21 +39,22 @@ const plus = (a: Size, b?: Size): Size => (b ? { w: a.w + b.w, h: a.h + b.h } : 
 // (.classic-border's padding), the one part nothing else covers, so they take no clicks from
 // the title bar's buttons, the grip or a bare window's content. A corner is the two ends of
 // the border that meet there.
-const BORDER = "calc(4 * var(--u))"
+const BORDER = "var(--p95-window-border)"
 const CORNER = 16
-const RESIZE_ZONES: [Edge, CSSProperties][] = [
-  ["n", { top: 0, left: CORNER, right: CORNER, height: BORDER }],
-  ["s", { bottom: 0, left: CORNER, right: CORNER, height: BORDER }],
-  ["w", { left: 0, top: CORNER, bottom: CORNER, width: BORDER }],
-  ["e", { right: 0, top: CORNER, bottom: CORNER, width: BORDER }],
-  ["nw", { top: 0, left: 0, width: CORNER, height: BORDER }],
-  ["nw", { top: 0, left: 0, width: BORDER, height: CORNER }],
-  ["ne", { top: 0, right: 0, width: CORNER, height: BORDER }],
-  ["ne", { top: 0, right: 0, width: BORDER, height: CORNER }],
-  ["sw", { bottom: 0, left: 0, width: CORNER, height: BORDER }],
-  ["sw", { bottom: 0, left: 0, width: BORDER, height: CORNER }],
-  ["se", { bottom: 0, right: 0, width: CORNER, height: BORDER }],
-  ["se", { bottom: 0, right: 0, width: BORDER, height: CORNER }],
+const zone = (edge: Edge, style: CSSProperties) => ({ edge, style: { ...style, cursor: EDGE_CURSOR[edge] } })
+const corner = (edge: Edge, v: "top" | "bottom", h: "left" | "right") => [
+  zone(edge, { [v]: 0, [h]: 0, width: CORNER, height: BORDER }),
+  zone(edge, { [v]: 0, [h]: 0, width: BORDER, height: CORNER }),
+]
+const RESIZE_ZONES = [
+  zone("n", { top: 0, left: CORNER, right: CORNER, height: BORDER }),
+  zone("s", { bottom: 0, left: CORNER, right: CORNER, height: BORDER }),
+  zone("w", { left: 0, top: CORNER, bottom: CORNER, width: BORDER }),
+  zone("e", { right: 0, top: CORNER, bottom: CORNER, width: BORDER }),
+  ...corner("nw", "top", "left"),
+  ...corner("ne", "top", "right"),
+  ...corner("sw", "bottom", "left"),
+  ...corner("se", "bottom", "right"),
 ]
 
 /** A maximized bare window's content box: the desktop less the frame. */
@@ -288,12 +289,12 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
       </div>}
 
       {/* Nowhere to resize to while maximized, which a phone's window always is. */}
-      {!isMax && !isMdScreen && RESIZE_ZONES.map(([edge, style], i) => (
+      {!isMax && !isMdScreen && RESIZE_ZONES.map(({ edge, style }, i) => (
         <div
           key={i}
           aria-hidden="true"
           className="absolute"
-          style={{ ...style, cursor: EDGE_CURSOR[edge] }}
+          style={style}
           onMouseDown={e => onResizeMouseDown(edge, e)}
         />
       ))}

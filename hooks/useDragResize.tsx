@@ -83,6 +83,12 @@ export function resizeFromEdge(edge: Edge, start: { position: Position; size: Si
   return { position: { x: left, y: top }, size: { w: right - left, h: bottom - top } }
 }
 
+/** The desktop windows live in, once it's on the page. */
+const desktopSize = (): Size | null => {
+  const screen = document.getElementById("window-container")
+  return screen && { w: screen.offsetWidth, h: screen.offsetHeight }
+}
+
 // useLayoutEffect warns on the server (the tests' static render); the fit only matters in the browser.
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
 
@@ -108,27 +114,29 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
   const gripRef = useRef<HTMLDivElement | null>(null)
   const initPositionRef = useRef<Position>(initPosition);
   const mousedownPosition = useRef<Position>(initPosition)
-  const resizeStart = useRef<{ edge: Edge; position: Position; size: Size } | null>(null)
+  const resizeStart = useRef<{ edge: Edge; position: Position; size: Size; pointer: Position; desktop: Size } | null>(null)
+  // Handlers read the ref; rendering reads the state, which also re-renders the window when the
+  // position doesn't change with it (a window already at the desktop's origin).
   const isMax = useRef(false)
-  // Handlers read the ref; this re-renders the window when it flips, also when the position
-  // doesn't change with it (a window already at the desktop's origin).
-  const [, setMaxRendered] = useState(false)
+  const [maxRendered, setMaxRendered] = useState(false)
 
   useEffect(() => {
     if (isMdScreen) setMax()
   }, [wSizeReady])
-  
 
+
+  // The opening size, held to the minimum and the desktop like a resize that hasn't moved.
   useEffect(() => {
-    if (!aspect) setSize(checkResizeBounds(size))
+    const desktop = desktopSize()
+    if (!aspect && desktop) setSize(resizeFromEdge("se", { position: initPositionRef.current, size }, { x: 0, y: 0 }, desktop).size)
   }, [])
 
   // Fit to the aspect before the first paint, then again whenever its ratio changes (R3MIX, on being human).
   // While maximized, fit the size and position the window restores to, and leave it maximized.
   useBrowserLayoutEffect(() => {
-    const screen = document.getElementById("window-container")
-    if (!aspect || !screen) return
-    const fitted = fitAspect(aspect, { w: screen.offsetWidth, h: screen.offsetHeight }, initPositionRef.current)
+    const desktop = desktopSize()
+    if (!aspect || !desktop) return
+    const fitted = fitAspect(aspect, desktop, initPositionRef.current)
     initPositionRef.current = fitted.position
     if (!isMax.current) setPosition(fitted.position)
     setSize(fitted.size)
@@ -197,29 +205,19 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
 
   //---------------RESIZE LOGIC---------------
 
-  const checkResizeBounds = (input: Size) => {
-    const screen = document.getElementById("window-container")
-    if (!containerRef?.current || !screen) return input
-    const size = { ...input }
-
-    if (size.w < MIN_SIZE.w) size.w = MIN_SIZE.w;
-    if (size.h < MIN_SIZE.h) size.h = MIN_SIZE.h;
-    if (size.w + initPositionRef.current.x > screen.offsetWidth) size.w = screen.offsetWidth - initPositionRef.current.x
-    if (size.h + initPositionRef.current.y > screen.offsetHeight) size.h = screen.offsetHeight - initPositionRef.current.y
-    return size
-  }
-
   /** Starts a resize from one of the window's edges or corners (a zone's mousedown). */
   const onResizeMouseDown = (edge: Edge, e: { clientX: number; clientY: number; preventDefault: () => void }) => {
-    if (isMax.current || !containerRef.current) return
+    const desktop = desktopSize()
+    if (isMax.current || !containerRef.current || !desktop) return
     // No text selection while the pointer crosses the page.
     e.preventDefault()
     resizeStart.current = {
       edge,
       position: initPositionRef.current,
       size: { w: containerRef.current.offsetWidth, h: containerRef.current.offsetHeight },
+      pointer: { x: e.clientX, y: e.clientY },
+      desktop,
     }
-    mousedownPosition.current = { x: e.clientX, y: e.clientY }
     setIsResizing(true)
     // The whole page keeps the edge's cursor until mouseup (see globals.css).
     document.body.style.setProperty("--ev3-resize-cursor", EDGE_CURSOR[edge])
@@ -229,12 +227,11 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
   }
 
   const onResizeMouseMove = (e: MouseEvent) => {
-    const screen = document.getElementById("window-container")
     const start = resizeStart.current
-    if (!start || !screen) return
-    const delta = { x: e.clientX - mousedownPosition.current.x, y: e.clientY - mousedownPosition.current.y }
-    const next = resizeFromEdge(start.edge, start, delta, { w: screen.offsetWidth, h: screen.offsetHeight })
-    // Dragging, restoring and the size bounds all read the position from here.
+    if (!start) return
+    const delta = { x: e.clientX - start.pointer.x, y: e.clientY - start.pointer.y }
+    const next = resizeFromEdge(start.edge, start, delta, start.desktop)
+    // Dragging and restoring read the position from here.
     initPositionRef.current = next.position
     setPosition(next.position)
     setSize(next.size)
@@ -270,12 +267,12 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
     })
   }
 
-  const currentSize = isMax.current && !isMin
+  const currentSize = maxRendered && !isMin
     ? {
       w: "100%",
       h: "100%"
     }
     : size
   
-  return { dragRef, position, isDragging, isResizing, gripRef, onResizeMouseDown, containerRef, size: currentSize, handleMaximize, isMax: isMax.current}
+  return { dragRef, position, isDragging, isResizing, gripRef, onResizeMouseDown, containerRef, size: currentSize, handleMaximize, isMax: maxRendered}
 }

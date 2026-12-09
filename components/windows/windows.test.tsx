@@ -698,7 +698,7 @@ test("SCOTT-997: once Welcome has typed out, none of its links or buttons sit in
   }
   const content = markup.match(/<div class="bg-windowsPaper[^"]*">(.*)$/)?.[1] ?? "";
   assert.ok(content.includes(">Sk3tch</button>"), content);
-  // (The window chrome's resize grip is an aria-hidden svg; the text's wrapper is a div.)
+  // (The window chrome's grip is an aria-hidden svg; the text's wrapper is a div.)
   assert.ok(!content.includes('<div aria-hidden="true">'), content);
   // Its controls are each in the Tab order once, as on main.
   assert.equal((content.match(/>Sk3tch<\/button>/g) ?? []).length, 1, content);

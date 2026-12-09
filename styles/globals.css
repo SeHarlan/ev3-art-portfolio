@@ -67,6 +67,8 @@
 
   /* One Win95 pixel. */
   --u: 1px;
+  /* A window's border, which its resize zones lie on (Window.tsx). */
+  --p95-window-border: calc(4 * var(--u));
 
   /* Win95's white text field (no Sk3tch token), and a filter for black
      chrome bitmaps (none in both palettes). */
@@ -448,7 +450,7 @@ html, body {
 
 /* Window frame: Sk3tch's .p95-window bevel. */
 .classic-border {
-  padding: calc(4 * var(--u));
+  padding: var(--p95-window-border);
   box-shadow: var(--p95-bevel-window);
 }
 
