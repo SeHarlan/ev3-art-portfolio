@@ -1,7 +1,7 @@
 import useDragResize, { Aspect, Position, Size } from "../hooks/useDragResize";
 import clsx from "clsx";
 import Image from "next/image";
-import { FC, MouseEventHandler, ReactNode, useEffect, useRef, useState } from "react";
+import { FC, MouseEventHandler, ReactNode, SyntheticEvent, useEffect, useRef, useState } from "react";
 import { WINDOWS, useWindowsContext } from "../context/WindowsProvider";
 import { iconFor, iconKindClass } from "../data/groups";
 import { workByWindowKey } from "../data/works";
@@ -107,7 +107,11 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
   const orderIndex = orderList.findIndex(item => item === windowKey);
   const isActive = activeWindow === windowKey
 
-  const changeOrder = () => {
+  const closeRef = useRef<HTMLButtonElement | null>(null)
+
+  const changeOrder = (e?: SyntheticEvent) => {
+    // Closing a window doesn't bring it to the front first (the live wallpaper would flash its icon).
+    if (e && closeRef.current?.contains(e.target as Node)) return
     // Already on top: no new state, so focus moving inside the window re-renders nothing.
     if (orderIndex === orderList.length - 1) return
     const newOrder = [...orderList]
@@ -216,6 +220,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
           </Button>
           
           <Button className="w-[18px] h-4 flex justify-center items-center ml-0.5"
+            ref={closeRef}
             onClick={handleClose}
             aria-label={`Close ${name}`}
           >
