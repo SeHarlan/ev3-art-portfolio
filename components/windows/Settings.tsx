@@ -1,4 +1,4 @@
-import { PALETTE_FX_OPTIONS, WALLPAPER_OPTIONS, WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
+import { WALLPAPER_OPTIONS, WINDOWS, useWindowsContext } from "@/context/WindowsProvider"
 import { GROUP_BY_OPTIONS } from "@/data/groups"
 import { PALETTES, useThemeContext } from "@/context/ThemeProvider"
 import Window from "../Window"
@@ -35,10 +35,10 @@ const OptionRow = <T extends string>({ label, options, value, onChange }: {
 
 const SettingsWindow: FC = () => {
   const { theme, setTheme } = useThemeContext()
-  const { groupBy, setGroupBy, wallpaper, setWallpaper, paletteFx, setPaletteFx } = useWindowsContext()
+  const { groupBy, setGroupBy, wallpaper, setWallpaper } = useWindowsContext()
 
   const initSize = {
-    h: 330,
+    h: 280,
     w: 300,
   }
   const initPos = {
@@ -49,10 +49,9 @@ const SettingsWindow: FC = () => {
   return (
     <Window windowKey={WINDOWS.SETTINGS} initSize={initSize} initPosition={initPos} wrapperClassName="bg-windowsGray">
       <div className="p95-chrome text-windowsText p-3 flex flex-col gap-2">
-        <OptionRow label="Color palette" options={PALETTES} value={theme} onChange={setTheme} />
         <OptionRow label="Group by" options={GROUP_BY_OPTIONS} value={groupBy} onChange={setGroupBy} />
+        <OptionRow label="Color palette" options={PALETTES} value={theme} onChange={setTheme} />
         <OptionRow label="Background" options={WALLPAPER_OPTIONS} value={wallpaper} onChange={setWallpaper} />
-        <OptionRow label="Palette FX" options={PALETTE_FX_OPTIONS} value={paletteFx} onChange={setPaletteFx} />
       </div>
     </Window>
   )

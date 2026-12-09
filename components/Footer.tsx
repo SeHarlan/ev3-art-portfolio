@@ -47,12 +47,12 @@ const Footer: FC = () => {
             const newOrder = [...orderList]
 
             if (active) {
+              // Keeps its place in the order, so the live wallpaper keeps showing it.
               setMinimizedMap(prev => ({
                 ...prev,
                 [windowKey]: true
               }))
-              newOrder.splice(orderIndex, 1)
-              newOrder.unshift(windowKey)
+              return
             } else {
               setMinimizedMap(prev => ({
                 ...prev,

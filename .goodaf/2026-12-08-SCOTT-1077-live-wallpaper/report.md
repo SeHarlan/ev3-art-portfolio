@@ -2,6 +2,15 @@
 
 Verdict: keep. All eight keep-or-discard rows passed in the browser. Every p5 and media window copied without blank frames, and dragging cost about 1% at p95.
 
+## Changes after review (2026-12-09)
+
+These were asked for after the first report. The table below is from the first pass, when the copy was stretched and Palette FX existed.
+
+- **No more stretching.** An icon or still keeps its true aspect, centered and fitted to 80% of the desktop, with the plain color around it. Live media keeps its true aspect at the size it shows in its window, centered, with copies tiled out to the edges. Browser: Techtonic and Home show centered with a margin, and Noise and Maurer show centered and tiled.
+- **Minimize keeps the background.** The wallpaper follows the top open window even when it's minimized, and keeps reading it: a minimized Maurer kept drawing, and the wallpaper kept copying it. Keys and the highlighted title bar still go to the visible windows. Taskbar minimize no longer sends the window to the bottom.
+- **Less movement, more reset.** Blobs move half as often, the reset regions grow from 0.4 to 0.6, and those regions heal 1.5× faster.
+- **Palette FX removed.** The palette treatment is always on. Settings now reads Group by, Color palette, Background.
+
 ## Keep or discard
 
 Run in Playwright Chromium 158 (ANGLE Metal, Apple M1 Max) at 1280x800 against this worktree's dev server.
@@ -38,15 +47,18 @@ Run in Playwright Chromium 158 (ANGLE Metal, Apple M1 Max) at 1280x800 against t
 
 - Elevated: the size of the sim grid. Chose half the desktop's CSS size (2 CSS px blocks) over full size, which costs 4× the sim work. Drag p95 stayed within 1.01× of plain. Reverse: set `CSS_PX_PER_SIM_PX` to 1 in `lib/wallpaper/engine.ts`.
 - Elevated: what happens when a window's media element changes but the active window doesn't, as when a gallery thumb becomes the opened piece. Chose to let it heal in through the reset regions rather than fully resetting, because the spec only calls for a reset when the window changes. Reverse: set `pendingReset` when `largestMedia` returns a different element.
-- Decided for you: the storage keys are `ev3-p95-wallpaper` (live / plain) and `ev3-p95-palette-fx` (on / off).
-- Decided for you: the rows are labeled "Background" (Live / Plain) and "Palette FX" (On / Off).
+- Elevated: "stay active" when minimized is applied to the wallpaper only. Keys and the title-bar highlight still skip a minimized window, so an invisible window never takes keys. Reverse: drive the wallpaper from `activeWindow` again.
+- Elevated: a capture's "true" size is the size it's laid out at in its window, not its pixel resolution, which is doubled for p5 at pixel density 2. Reverse: `mediaLayout` in `components/Wallpaper.tsx`.
+- Elevated: the icon margin (80%) and the movement and reset odds (0.5×, 0.6, 1.5×) are taste values. Reverse: `ART_SCALE` in `components/Wallpaper.tsx`; `MOVEMENT_CHANCE`, `RESET_THRESHOLD` and `RESET_EDGE_CHANCE` in `lib/wallpaper/engine.ts`.
+- Decided for you: the storage key is `ev3-p95-wallpaper` (live / plain).
+- Decided for you: the row is labeled "Background" (Live / Plain).
 - Decided for you: the source is the largest visible canvas, video or image by area. Text and iframe windows use the work's still, else the window's icon.
 - Decided for you: Sk3tch counts as a canvas window.
 - Decided for you: the seed is random on each load and can't be seen or set.
 - Decided for you: the sim clock starts at 33 s.
 - Decided for you: dispose keeps the GL context.
 - Decided for you: the canvas carries `data-params` and `data-source` attributes for checking. Drop them in a real build.
-- Decided for you: the Settings window is 330 px tall, up from 230.
+- Decided for you: the Settings window is 280 px tall, up from 230.
 - Decided for you: media under 64×64 CSS px is ignored, and the source is re-picked every 15 sim frames.
 - Decided for you: `crossOrigin` goes on MediaWindow's own media, not on hidden copies.
 
@@ -56,6 +68,8 @@ Run in Playwright Chromium 158 (ANGLE Metal, Apple M1 Max) at 1280x800 against t
 
 ## Not verified
 
+- After the 2026-12-09 changes, the drag timing, reduced motion and 1-Bit dither weren't measured again. Those code paths didn't change, but the layout uniform is new in the sim pass.
+- How much less the blobs move wasn't measured. The share of changed pixels also counts healing toward a live source, so it can't separate the two.
 - Row 6 wasn't compared pixel for pixel with main's desktop. It's argued from the DOM: on Plain the component renders nothing, so `#window-container`'s own color shows.
 - The art windows' own frame rate during the drag wasn't measured apart from the desktop's rAF intervals.
 - Only Chromium was tested, on one fast GPU at DPR 1 and 120 Hz. Safari, Firefox, Retina DPR 2 and low-end GPUs weren't tried.

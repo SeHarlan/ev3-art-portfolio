@@ -21,7 +21,12 @@ const RESET_NOISE_TIME_MULT = 3.0
 const MOVEMENT_NOISE_TIME_MULT = 0.008
 const MOVEMENT_NOISE_DISABLED_TIME_MULT_FACTOR = 2
 const STRUCTURAL_NOISE_DISABLED_TIME_MULT_FACTOR = 3.0
-const RESET_THRESHOLD = 0.4
+// Techtonic's is 0.4: more of the desktop is in reset regions, so more of it heals to the source.
+const RESET_THRESHOLD = 0.6
+// Scales every movement threshold, so blobs move less often (Techtonic's is 1).
+const MOVEMENT_CHANCE = 0.5
+// Scales the seed's per-pixel heal chance in reset regions, so they heal faster (Techtonic's is 1).
+const RESET_EDGE_CHANCE = 1.5
 const EXTRA_SHAPE_THRESHOLD = 0.0567
 const EXTRA_STUTTER_THRESHOLD = 0.2
 const FALL_WATERFALL_MULT = 1
@@ -39,11 +44,22 @@ export type WallpaperSource = HTMLCanvasElement | HTMLVideoElement | HTMLImageEl
 /** `wait`: not loaded or zero size yet; `unreadable`: the read threw (a tainted source). */
 export type UploadResult = "ok" | "wait" | "unreadable"
 
+/** The source's own pixel size: a video's frame, an image's natural size, a canvas's buffer. */
+export const sourceSize = (el: WallpaperSource): [number, number] =>
+  el instanceof HTMLVideoElement ? [el.videoWidth, el.videoHeight]
+    : el instanceof HTMLImageElement ? [el.naturalWidth, el.naturalHeight]
+      : [el.width, el.height]
+
+/** The source's size on the desktop, CSS px, centered; tiled, copies of it fill the rest. */
+export interface SourceLayout { width: number; height: number; tile: boolean }
+
 export interface WallpaperEngine {
   /** Sizes the output to the desktop; the feedback restarts from the source on the next step. */
   resize: (cssWidth: number, cssHeight: number, dpr: number) => void;
   /** Uploads the source's current frame. */
   upload: (source: WallpaperSource) => UploadResult;
+  /** Where the source sits on the desktop, from the next step on. */
+  place: (layout: SourceLayout) => void;
   /** One sim step; with `fullReset`, the whole feedback becomes the source. */
   step: (fullReset: boolean) => void;
   /** Draws the feedback to the canvas with the palette treatment. */
@@ -113,6 +129,9 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
   // Source: shrinks smoothly, grows in hard pixels.
   const source = texture(gl, 1, 1, gl.LINEAR)
 
+  let cssW = 1
+  let cssH = 1
+  let layout: SourceLayout = { width: 1, height: 1, tile: false }
   let simW = 1
   let simH = 1
   let grid = { x: 1, y: 1 }
@@ -166,7 +185,7 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     gl.uniform3f(u("u_seedOffset"), ...params.shaderOffset)
     gl.uniform1f(u("u_blockTimeMult"), BLOCK_TIME_MULT)
     gl.uniform1f(u("u_moveSpeed"), params.moveSpeed * FPS_SCALE)
-    gl.uniform1f(u("u_resetEdgeThreshold"), 1 - Math.pow(1 - params.resetEdgeThreshold, FPS_SCALE))
+    gl.uniform1f(u("u_resetEdgeThreshold"), 1 - Math.pow(1 - Math.min(1, params.resetEdgeThreshold * RESET_EDGE_CHANCE), FPS_SCALE))
     gl.uniform2f(u("u_extraMoveStutterScale"), ...params.extraMoveStutterScale)
     gl.uniform1f(u("u_extraMoveStutterThreshold"), EXTRA_STUTTER_THRESHOLD)
     gl.uniform2f(u("u_extraFallStutterScale"), ...params.extraFallStutterScale)
@@ -175,10 +194,10 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     gl.uniform1i(u("u_defaultWaterfallMode"), params.defaultWaterfallMode ? 1 : 0)
     gl.uniform2f(u("u_blocking"), grid.x, grid.y)
     gl.uniform1i(u("u_fxWithBlocking"), params.fxWithBlocking ? 1 : 0)
-    gl.uniform1f(u("u_shouldMoveThreshold"), params.shouldMoveThreshold)
-    gl.uniform1f(u("u_shouldFallThreshold"), params.shouldFallThreshold)
-    gl.uniform1f(u("u_extraMoveShapeThreshold"), EXTRA_SHAPE_THRESHOLD)
-    gl.uniform1f(u("u_extraFallShapeThreshold"), EXTRA_SHAPE_THRESHOLD)
+    gl.uniform1f(u("u_shouldMoveThreshold"), params.shouldMoveThreshold * MOVEMENT_CHANCE)
+    gl.uniform1f(u("u_shouldFallThreshold"), params.shouldFallThreshold * MOVEMENT_CHANCE)
+    gl.uniform1f(u("u_extraMoveShapeThreshold"), EXTRA_SHAPE_THRESHOLD * MOVEMENT_CHANCE)
+    gl.uniform1f(u("u_extraFallShapeThreshold"), EXTRA_SHAPE_THRESHOLD * MOVEMENT_CHANCE)
     gl.uniform1f(u("u_resetThreshold"), RESET_THRESHOLD)
 
     gl.useProgram(outProg)
@@ -188,6 +207,8 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
   }
 
   const resize = (cssWidth: number, cssHeight: number, dpr: number) => {
+    cssW = Math.max(1, cssWidth)
+    cssH = Math.max(1, cssHeight)
     canvas.width = Math.max(1, Math.round(cssWidth * dpr))
     canvas.height = Math.max(1, Math.round(cssHeight * dpr))
     const w = Math.max(1, Math.round(cssWidth / CSS_PX_PER_SIM_PX))
@@ -205,8 +226,7 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
   }
 
   const upload = (el: WallpaperSource): UploadResult => {
-    const w = el instanceof HTMLVideoElement ? el.videoWidth : el instanceof HTMLImageElement ? el.naturalWidth : el.width
-    const h = el instanceof HTMLVideoElement ? el.videoHeight : el instanceof HTMLImageElement ? el.naturalHeight : el.height
+    const [w, h] = sourceSize(el)
     if (!w || !h) return "wait"
     if (el instanceof HTMLVideoElement && el.readyState < el.HAVE_CURRENT_DATA) return "wait"
     if (el instanceof HTMLImageElement && !el.complete) return "wait"
@@ -223,6 +243,8 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
     }
   }
+
+  const place = (next: SourceLayout) => { layout = next }
 
   const draw = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
 
@@ -263,6 +285,10 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     gl.uniform1f(u("u_resetThresholdVariance"), varianceAt(time, params.resetVarianceStart, params.resetVarianceEnd))
     gl.uniform1f(u("u_movementThresholdVariance"), varianceAt(time, params.movementVarianceStart, params.movementVarianceEnd))
     gl.uniform1i(u("u_fullReset"), fullReset ? 1 : 0)
+    const w = Math.max(1, layout.width) / cssW
+    const h = Math.max(1, layout.height) / cssH
+    gl.uniform4f(u("u_sourceRect"), (1 - w) / 2, (1 - h) / 2, w, h)
+    gl.uniform1i(u("u_sourceTile"), layout.tile ? 1 : 0)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, feedback[current].tex)
     gl.activeTexture(gl.TEXTURE1)
@@ -302,5 +328,5 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     for (const p of [noiseProg, shapeProg, simProg, outProg]) gl.deleteProgram(p)
   }
 
-  return { resize, upload, step, render, clear, dispose }
+  return { resize, upload, place, step, render, clear, dispose }
 }

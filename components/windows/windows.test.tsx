@@ -8,7 +8,7 @@ import { imageConfigDefault } from "next/dist/shared/lib/image-config";
 import { ImageConfigContext } from "next/dist/shared/lib/image-config-context.shared-runtime";
 import { ZEUMS, ZeumsItem, ZeumsKey } from "../../data/zeums";
 import { WINDOWS } from "../../data/windows";
-import { DEFAULT_PALETTE_FX, DEFAULT_WALLPAPER, WindowsContext, activeWindowOf } from "../../context/WindowsProvider";
+import { DEFAULT_WALLPAPER, WindowsContext, activeWindowOf } from "../../context/WindowsProvider";
 import MediaWindow, { WorkMedia } from "../MediaWindow";
 import Window from "../Window";
 import useDragResize, { Aspect, Position, Size, fitAspect } from "../../hooks/useDragResize";
@@ -271,8 +271,6 @@ test("SCOTT-1055: a minimized window is inert, so none of its content takes the 
     setGroupBy: () => null,
     wallpaper: DEFAULT_WALLPAPER,
     setWallpaper: () => null,
-    paletteFx: DEFAULT_PALETTE_FX,
-    setPaletteFx: () => null,
     ready: true,
   };
   const markup = html(<WindowsContext.Provider value={context}><FindWindow /></WindowsContext.Provider>);
@@ -292,8 +290,6 @@ test("SCOTT-1055 F4: focus inside the window already on top changes no order sta
     setGroupBy: () => null,
     wallpaper: DEFAULT_WALLPAPER,
     setWallpaper: () => null,
-    paletteFx: DEFAULT_PALETTE_FX,
-    setPaletteFx: () => null,
     ready: true,
   };
   // Call Window as a function inside a render to reach its container's focus handler.
@@ -318,8 +314,6 @@ test("SCOTT-1055 F5: a piece that loads in a background window doesn't take focu
     setGroupBy: () => null,
     wallpaper: DEFAULT_WALLPAPER,
     setWallpaper: () => null,
-    paletteFx: DEFAULT_PALETTE_FX,
-    setPaletteFx: () => null,
     ready: true,
   };
   let piece: ReturnType<typeof usePieceFocus> | undefined;
@@ -416,8 +410,6 @@ test("SCOTT-1057: a window opened with a piece shows that piece, never its selec
       setGroupBy: () => null,
       wallpaper: DEFAULT_WALLPAPER,
       setWallpaper: () => null,
-      paletteFx: DEFAULT_PALETTE_FX,
-      setPaletteFx: () => null,
       ready: true,
     };
     const markup = html(<WindowsContext.Provider value={context}>{element(name)}</WindowsContext.Provider>);
@@ -615,8 +607,6 @@ test("SCOTT-997: a window opened in a work page's server HTML nests no button in
       setGroupBy: () => null,
       wallpaper: DEFAULT_WALLPAPER,
       setWallpaper: () => null,
-      paletteFx: DEFAULT_PALETTE_FX,
-      setPaletteFx: () => null,
       ready: true,
     };
     const server = html(<WindowsContext.Provider value={{ ...context, serverWindow: windowKey }}>{element}</WindowsContext.Provider>);

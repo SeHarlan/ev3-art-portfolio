@@ -20,15 +20,6 @@ export const WALLPAPER_OPTIONS: { value: Wallpaper, label: string }[] = [
 ]
 const isWallpaper = (value: string | null): value is Wallpaper => WALLPAPERS.includes(value as Wallpaper)
 
-export const PALETTE_FX = ["on", "off"] as const
-export type PaletteFx = typeof PALETTE_FX[number]
-export const DEFAULT_PALETTE_FX: PaletteFx = "on"
-export const PALETTE_FX_OPTIONS: { value: PaletteFx, label: string }[] = [
-  { value: "on", label: "On" },
-  { value: "off", label: "Off" },
-]
-const isPaletteFx = (value: string | null): value is PaletteFx => PALETTE_FX.includes(value as PaletteFx)
-
 interface InitContext {
   orderState: [
     string[],
@@ -49,12 +40,9 @@ interface InitContext {
   activeWindow?: string;
   groupBy: GroupBy;
   setGroupBy: (groupBy: GroupBy) => void;
-  /** The desktop background: the live copy of the active window, or the plain color. */
+  /** The desktop background: the live copy of the top window, or the plain color. */
   wallpaper: Wallpaper;
   setWallpaper: (wallpaper: Wallpaper) => void;
-  /** Whether the live background takes the color palette's treatment. */
-  paletteFx: PaletteFx;
-  setPaletteFx: (paletteFx: PaletteFx) => void;
   /** False until the saved grouping is read, so nothing renders in the wrong grouping. */
   ready: boolean;
   /** The window a work page opened in its server HTML, until the page hydrates; then none. */
@@ -70,14 +58,11 @@ const initContext: InitContext = {
   setGroupBy: () => null,
   wallpaper: DEFAULT_WALLPAPER,
   setWallpaper: () => null,
-  paletteFx: DEFAULT_PALETTE_FX,
-  setPaletteFx: () => null,
   ready: false
 }
 
 const GROUP_BY_STORAGE_KEY = "ev3-p95-group-by"
 const WALLPAPER_STORAGE_KEY = "ev3-p95-wallpaper"
-const PALETTE_FX_STORAGE_KEY = "ev3-p95-palette-fx"
 
 export const WindowsContext = createContext(initContext)
 
@@ -171,7 +156,6 @@ export default function WindowsProvider({ children, initialWindow }: WindowsProv
   const [groupBy, setGroupByState] = useState<GroupBy>(DEFAULT_GROUP_BY)
   const [ready, setReady] = useState(false)
   const [wallpaper, setWallpaperState] = useState<Wallpaper>(DEFAULT_WALLPAPER)
-  const [paletteFx, setPaletteFxState] = useState<PaletteFx>(DEFAULT_PALETTE_FX)
 
   useEffect(() => {
     try {
@@ -179,8 +163,6 @@ export default function WindowsProvider({ children, initialWindow }: WindowsProv
       if (isGroupBy(saved)) setGroupByState(saved)
       const savedWallpaper = localStorage.getItem(WALLPAPER_STORAGE_KEY)
       if (isWallpaper(savedWallpaper)) setWallpaperState(savedWallpaper)
-      const savedFx = localStorage.getItem(PALETTE_FX_STORAGE_KEY)
-      if (isPaletteFx(savedFx)) setPaletteFxState(savedFx)
     } catch (e) {}
     setReady(true)
   }, [])
@@ -190,13 +172,6 @@ export default function WindowsProvider({ children, initialWindow }: WindowsProv
       localStorage.setItem(WALLPAPER_STORAGE_KEY, next)
     } catch (e) {}
     setWallpaperState(next)
-  }
-
-  const setPaletteFx = (next: PaletteFx) => {
-    try {
-      localStorage.setItem(PALETTE_FX_STORAGE_KEY, next)
-    } catch (e) {}
-    setPaletteFxState(next)
   }
 
   // Saves the choice and closes the old grouping's folder windows that the new one doesn't have.
@@ -227,8 +202,6 @@ export default function WindowsProvider({ children, initialWindow }: WindowsProv
         setGroupBy,
         wallpaper,
         setWallpaper,
-        paletteFx,
-        setPaletteFx,
         ready,
         serverWindow: hydrated ? undefined : initialWindow
       }}

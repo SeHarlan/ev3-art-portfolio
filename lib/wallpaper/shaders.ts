@@ -148,6 +148,10 @@ uniform float u_resetThresholdVariance;
 uniform float u_movementThresholdVariance;
 // The whole frame becomes the source: the first frame, and each change of active window.
 uniform bool u_fullReset;
+// Where the source sits, in texture coords: xy its corner, zw its size. Tiled, it repeats
+// from there to the edges; untiled, outside it is transparent so the plain color shows.
+uniform vec4 u_sourceRect;
+uniform bool u_sourceTile;
 
 in vec2 v_texCoord;
 out vec4 fragColor;
@@ -187,10 +191,17 @@ void decodeMaskDirections(vec2 uv, float hThresh, float vThresh,
   vDir = vMoves ? float(D) - float(U) : 1.0;
 }
 
+vec4 sourceAt(vec2 st) {
+  vec2 uv = (st - u_sourceRect.xy) / u_sourceRect.zw;
+  if (u_sourceTile) return texture(u_source, fract(uv));
+  if (any(lessThan(uv, vec2(0.))) || any(greaterThan(uv, vec2(1.)))) return vec4(0.);
+  return texture(u_source, uv);
+}
+
 void main() {
   vec2 st = v_texCoord;
   vec2 orgSt = st;
-  vec4 initColor = texture(u_source, orgSt);
+  vec4 initColor = sourceAt(orgSt);
   if (u_fullReset) {
     fragColor = initColor;
     return;
