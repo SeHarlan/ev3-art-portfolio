@@ -81,11 +81,13 @@ const LiveWallpaper = () => {
 
     let deskW = 1
     let deskH = 1
+    let deskDpr = 1
     const sizeToDesktop = () => {
       const rect = canvas.getBoundingClientRect()
       deskW = Math.max(1, rect.width)
       deskH = Math.max(1, rect.height)
-      gl.resize(rect.width, rect.height, window.devicePixelRatio || 1)
+      deskDpr = window.devicePixelRatio || 1
+      gl.resize(rect.width, rect.height, deskDpr)
       // The icon's size depends on the desktop's.
       if (shown) gl.setIcon(shown, ...iconSize(shown.naturalWidth, shown.naturalHeight, deskW, deskH))
       pendingReset = true
@@ -110,6 +112,8 @@ const LiveWallpaper = () => {
       // Hidden tabs get no frames; a long gap doesn't turn into a burst of steps.
       carry = Math.min(carry + now - last, 2000 / SIM_FPS)
       last = now
+      // A move to a screen with another pixel ratio keeps the CSS size, so the observer doesn't see it.
+      if ((window.devicePixelRatio || 1) !== deskDpr) sizeToDesktop()
 
       const windowKey = sourceRef.current
       if (windowKey !== shownKey) {
