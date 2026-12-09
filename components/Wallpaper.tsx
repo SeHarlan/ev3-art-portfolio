@@ -74,6 +74,7 @@ const LiveWallpaper = () => {
     // The feedback still holds the last icon: the next step fills all of it with the new one.
     let pendingReset = true
     let shownMode: OutputMode | null = null
+    let motionReduced = reducedMotion.matches
     let last = performance.now()
     let carry = 0
     let raf = 0
@@ -113,6 +114,12 @@ const LiveWallpaper = () => {
       const windowKey = sourceRef.current
       if (windowKey !== shownKey) {
         shownKey = windowKey
+        pendingReset = true
+      }
+      // Reduced motion turned on mid-visit: one reset step back to the still icon. Read here, not on
+      // the query's change event, which Chromium didn't fire with `matches` read every frame.
+      if (reducedMotion.matches !== motionReduced) {
+        motionReduced = reducedMotion.matches
         pendingReset = true
       }
       if (!windowKey) {
