@@ -11,7 +11,7 @@ import { WINDOWS } from "../../data/windows";
 import { WindowsContext, activeWindowOf } from "../../context/WindowsProvider";
 import MediaWindow, { WorkMedia } from "../MediaWindow";
 import Window from "../Window";
-import useDragResize, { Aspect, Position, Size, fitAspect } from "../../hooks/useDragResize";
+import useDragResize, { Aspect, Edge, Position, Size, fitAspect, resizeFromEdge } from "../../hooks/useDragResize";
 import usePieceFocus from "../../hooks/usePieceFocus";
 import DUETWindow from "./DUET";
 import { DEFAULT_GROUP_BY, groupsFor } from "../../data/groups";
@@ -493,6 +493,35 @@ test("SCOTT-1065: fitAspect gives the largest window at the media's ratio that f
   const sk3tch: Aspect = { ratio: 4 / 3, chrome: { w: 86, h: 136 }, compact: { below: { w: 553, h: 486 }, chrome: { w: 86, h: 146 } } };
   assert.deepEqual(fitAspect(sk3tch, { w: 500, h: 400 }, { x: 0, y: 0 }).size, fitAspect({ ratio: 4 / 3, chrome: { w: 86, h: 146 } }, { w: 500, h: 400 }, { x: 0, y: 0 }).size);
   assert.deepEqual(fitAspect(sk3tch, { w: 1440, h: 860 }, { x: 0, y: 0 }).size, fitAspect({ ratio: 4 / 3, chrome: { w: 86, h: 136 } }, { w: 1440, h: 860 }, { x: 0, y: 0 }).size);
+});
+
+test("SCOTT-1079: dragging an edge or corner moves only that side, which stops at the 200px minimum and at the desktop's edge", () => {
+  const desktop = { w: 1440, h: 860 };
+  const start = { position: { x: 300, y: 200 }, size: { w: 500, h: 300 } };
+  // Each side as left, top, right, bottom, so a side that must not move is compared directly.
+  const sides = (edge: Edge, delta: Position, from = start) => {
+    const { position, size } = resizeFromEdge(edge, from, delta, desktop);
+    return [position.x, position.y, position.x + size.w, position.y + size.h];
+  };
+  // Dragged 30px outward on both axes: each edge takes only its own axis, each corner both.
+  assert.deepEqual(sides("n", { x: -30, y: -30 }), [300, 170, 800, 500]);
+  assert.deepEqual(sides("s", { x: 30, y: 30 }), [300, 200, 800, 530]);
+  assert.deepEqual(sides("w", { x: -30, y: -30 }), [270, 200, 800, 500]);
+  assert.deepEqual(sides("e", { x: 30, y: 30 }), [300, 200, 830, 500]);
+  assert.deepEqual(sides("nw", { x: -30, y: -30 }), [270, 170, 800, 500]);
+  assert.deepEqual(sides("ne", { x: 30, y: -30 }), [300, 170, 830, 500]);
+  assert.deepEqual(sides("sw", { x: -30, y: 30 }), [270, 200, 800, 530]);
+  assert.deepEqual(sides("se", { x: 30, y: 30 }), [300, 200, 830, 530]);
+  // Inward past the minimum: the dragged sides stop 200px from the opposite ones.
+  assert.deepEqual(sides("nw", { x: 2000, y: 2000 }), [600, 300, 800, 500]);
+  assert.deepEqual(sides("se", { x: -2000, y: -2000 }), [300, 200, 500, 400]);
+  assert.deepEqual(sides("ne", { x: -2000, y: 2000 }), [300, 300, 500, 500]);
+  assert.deepEqual(sides("sw", { x: 2000, y: -2000 }), [600, 200, 800, 400]);
+  // Outward past the desktop: the dragged sides stop at its edge.
+  assert.deepEqual(sides("nw", { x: -2000, y: -2000 }), [0, 0, 800, 500]);
+  assert.deepEqual(sides("se", { x: 2000, y: 2000 }), [300, 200, 1440, 860]);
+  assert.deepEqual(sides("ne", { x: 2000, y: -2000 }), [300, 0, 1440, 500]);
+  assert.deepEqual(sides("sw", { x: -2000, y: 2000 }), [0, 200, 800, 860]);
 });
 
 test("SCOTT-1065 F1: a piece of another ratio opened while maximized is fitted when the window is restored", () => {

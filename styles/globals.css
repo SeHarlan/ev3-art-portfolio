@@ -604,6 +604,12 @@ html, body {
     outline-offset: calc(-1 * var(--u));
   }
 }
+/* While a window's edge is dragged, the whole page keeps that edge's resize
+   cursor, also where the pointer leaves the edge (useDragResize sets both). */
+body.ev3-resizing,
+body.ev3-resizing * {
+  cursor: var(--ev3-resize-cursor) !important;
+}
 /* An inactive window's iframes ignore the pointer, so the first click lands on
    the window and activates it; an iframe would swallow that mousedown. */
 .ev3-window-inactive iframe {

@@ -60,6 +60,29 @@ export function fitAspect(aspect: Aspect, desktop: Size, position: Position): { 
     },
   }
 }
+
+/** The side or corner a window is resized from, by compass point. */
+export type Edge = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw"
+export const EDGE_CURSOR: Record<Edge, string> = {
+  n: "ns-resize", s: "ns-resize", e: "ew-resize", w: "ew-resize",
+  nw: "nwse-resize", se: "nwse-resize", ne: "nesw-resize", sw: "nesw-resize",
+}
+const MIN_SIZE: Size = { w: 200, h: 200 }
+
+/** A window's position and size after one of its edges is dragged by `delta` from where the drag
+ *  started. Only the dragged side(s) move, and they stop at the minimum size and at the desktop's edge. */
+export function resizeFromEdge(edge: Edge, start: { position: Position; size: Size }, delta: Position, desktop: Size): { position: Position; size: Size } {
+  let left = start.position.x
+  let top = start.position.y
+  let right = left + start.size.w
+  let bottom = top + start.size.h
+  if (edge.includes("e")) right = Math.min(Math.max(right + delta.x, left + MIN_SIZE.w), desktop.w)
+  if (edge.includes("w")) left = Math.max(Math.min(left + delta.x, right - MIN_SIZE.w), 0)
+  if (edge.includes("s")) bottom = Math.min(Math.max(bottom + delta.y, top + MIN_SIZE.h), desktop.h)
+  if (edge.includes("n")) top = Math.max(Math.min(top + delta.y, bottom - MIN_SIZE.h), 0)
+  return { position: { x: left, y: top }, size: { w: right - left, h: bottom - top } }
+}
+
 // useLayoutEffect warns on the server (the tests' static render); the fit only matters in the browser.
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
 
@@ -81,9 +104,11 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
   
   const containerRef = useRef<HTMLDivElement | null>(null)
   const dragRef = useRef<HTMLDivElement | null>(null)
-  const resizeRef = useRef<HTMLDivElement | null>(null)
+  // The size grip: a second move handle, like the title bar.
+  const gripRef = useRef<HTMLDivElement | null>(null)
   const initPositionRef = useRef<Position>(initPosition);
   const mousedownPosition = useRef<Position>(initPosition)
+  const resizeStart = useRef<{ edge: Edge; position: Position; size: Size } | null>(null)
   const isMax = useRef(false)
   // Handlers read the ref; this re-renders the window when it flips, also when the position
   // doesn't change with it (a window already at the desktop's origin).
@@ -163,9 +188,10 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
   }
 
   useEffect(() => {
-    dragRef.current?.addEventListener("mousedown", onDragMouseDown)
-    return () => dragRef.current?.removeEventListener("mousedown", onDragMouseDown)
-  }, [dragRef])
+    const handles = [dragRef.current, gripRef.current]
+    handles.forEach(handle => handle?.addEventListener("mousedown", onDragMouseDown))
+    return () => handles.forEach(handle => handle?.removeEventListener("mousedown", onDragMouseDown))
+  }, [dragRef, gripRef])
 
 
 
@@ -176,42 +202,51 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
     if (!containerRef?.current || !screen) return input
     const size = { ...input }
 
-    const minW = 200
-    const minH = 200
-    if (size.w < minW) size.w = minW;
-    if (size.h < minH) size.h = minH;
+    if (size.w < MIN_SIZE.w) size.w = MIN_SIZE.w;
+    if (size.h < MIN_SIZE.h) size.h = MIN_SIZE.h;
     if (size.w + initPositionRef.current.x > screen.offsetWidth) size.w = screen.offsetWidth - initPositionRef.current.x
     if (size.h + initPositionRef.current.y > screen.offsetHeight) size.h = screen.offsetHeight - initPositionRef.current.y
     return size
   }
 
-  const getResizeDimensions = (e: MouseEvent) => {
-    const w = e.clientX - initPositionRef.current.x + 10;
-    const h = e.clientY - initPositionRef.current.y + 10;
-    return checkResizeBounds({w,h})
-  }
-  const onResizeMouseDown = () => {
-    if (isMax.current) return
+  /** Starts a resize from one of the window's edges or corners (a zone's mousedown). */
+  const onResizeMouseDown = (edge: Edge, e: { clientX: number; clientY: number; preventDefault: () => void }) => {
+    if (isMax.current || !containerRef.current) return
+    // No text selection while the pointer crosses the page.
+    e.preventDefault()
+    resizeStart.current = {
+      edge,
+      position: initPositionRef.current,
+      size: { w: containerRef.current.offsetWidth, h: containerRef.current.offsetHeight },
+    }
+    mousedownPosition.current = { x: e.clientX, y: e.clientY }
     setIsResizing(true)
+    // The whole page keeps the edge's cursor until mouseup (see globals.css).
+    document.body.style.setProperty("--ev3-resize-cursor", EDGE_CURSOR[edge])
+    document.body.classList.add("ev3-resizing")
     window.addEventListener('mousemove', onResizeMouseMove);
     window.addEventListener('mouseup', onResizeMouseUp);
   }
 
   const onResizeMouseMove = (e: MouseEvent) => {
-    const size = getResizeDimensions(e)
-    setSize(size)
+    const screen = document.getElementById("window-container")
+    const start = resizeStart.current
+    if (!start || !screen) return
+    const delta = { x: e.clientX - mousedownPosition.current.x, y: e.clientY - mousedownPosition.current.y }
+    const next = resizeFromEdge(start.edge, start, delta, { w: screen.offsetWidth, h: screen.offsetHeight })
+    // Dragging, restoring and the size bounds all read the position from here.
+    initPositionRef.current = next.position
+    setPosition(next.position)
+    setSize(next.size)
   }
 
   const onResizeMouseUp = () => {
     window.removeEventListener('mousemove', onResizeMouseMove);
     window.removeEventListener('mouseup', onResizeMouseUp);
+    document.body.classList.remove("ev3-resizing")
+    resizeStart.current = null
     setIsResizing(false)
   }
-
-  useEffect(() => {
-    resizeRef.current?.addEventListener("mousedown", onResizeMouseDown)
-    return () => resizeRef.current?.removeEventListener("mousedown", onResizeMouseDown)
-  }, [resizeRef])
 
   // Stable, so the default menu (which takes it) skips drag and resize frames. Reads only refs and setters.
   const handleMaximize = useCallback(() => {
@@ -242,5 +277,5 @@ export default function useDragResize(initPosition = defaultPosition, initSize =
     }
     : size
   
-  return { dragRef, position, isDragging, isResizing, resizeRef, containerRef, size: currentSize, handleMaximize, isMax: isMax.current}
+  return { dragRef, position, isDragging, isResizing, gripRef, onResizeMouseDown, containerRef, size: currentSize, handleMaximize, isMax: isMax.current}
 }

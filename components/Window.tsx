@@ -1,7 +1,7 @@
-import useDragResize, { Aspect, Position, Size } from "../hooks/useDragResize";
+import useDragResize, { Aspect, EDGE_CURSOR, Edge, Position, Size } from "../hooks/useDragResize";
 import clsx from "clsx";
 import Image from "next/image";
-import { FC, MouseEventHandler, ReactNode, useEffect, useRef, useState } from "react";
+import { CSSProperties, FC, MouseEventHandler, ReactNode, useEffect, useRef, useState } from "react";
 import { WINDOWS, useWindowsContext } from "../context/WindowsProvider";
 import { iconFor, iconKindClass } from "../data/groups";
 import { workByWindowKey } from "../data/works";
@@ -35,6 +35,27 @@ const BARE_FRAME: Size = { w: 8, h: 30 }
 const INSET_FRAME: Size = { w: 12, h: 76 }
 const plus = (a: Size, b?: Size): Size => (b ? { w: a.w + b.w, h: a.h + b.h } : a)
 
+// The invisible strips a window resizes from. All of them lie on the window's border
+// (.classic-border's padding), the one part nothing else covers, so they take no clicks from
+// the title bar's buttons, the grip or a bare window's content. A corner is the two ends of
+// the border that meet there.
+const BORDER = "calc(4 * var(--u))"
+const CORNER = 16
+const RESIZE_ZONES: [Edge, CSSProperties][] = [
+  ["n", { top: 0, left: CORNER, right: CORNER, height: BORDER }],
+  ["s", { bottom: 0, left: CORNER, right: CORNER, height: BORDER }],
+  ["w", { left: 0, top: CORNER, bottom: CORNER, width: BORDER }],
+  ["e", { right: 0, top: CORNER, bottom: CORNER, width: BORDER }],
+  ["nw", { top: 0, left: 0, width: CORNER, height: BORDER }],
+  ["nw", { top: 0, left: 0, width: BORDER, height: CORNER }],
+  ["ne", { top: 0, right: 0, width: CORNER, height: BORDER }],
+  ["ne", { top: 0, right: 0, width: BORDER, height: CORNER }],
+  ["sw", { bottom: 0, left: 0, width: CORNER, height: BORDER }],
+  ["sw", { bottom: 0, left: 0, width: BORDER, height: CORNER }],
+  ["se", { bottom: 0, right: 0, width: CORNER, height: BORDER }],
+  ["se", { bottom: 0, right: 0, width: BORDER, height: CORNER }],
+]
+
 /** A maximized bare window's content box: the desktop less the frame. */
 export function maximizedBareContent(): Size {
   const desktop = document.getElementById("window-container")
@@ -51,7 +72,7 @@ interface WindowProps {
   /** Shown in the title bar instead of windowKey. */
   title?: string;
   /** Title bar only: no menu row, inset or status row. The content box fills
-   *  the rest of the window, with the size grip overlaid at its bottom-right. */
+   *  the rest of the window, with the grip overlaid at its bottom-right. */
   bare?: boolean;
   inset?: boolean;
   menu?: WindowMenuItem[];
@@ -70,7 +91,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
     chrome: plus(frame, aspect.around),
     compact: aspect.compact && { below: plus(frame, aspect.compact.below), chrome: plus(frame, aspect.compact.around) },
   }
-  const { dragRef, position, isDragging, isResizing, resizeRef, containerRef, size, handleMaximize, isMax } = useDragResize(initPosition, initSize, windowKey, fit, maximized)
+  const { dragRef, position, isDragging, isResizing, gripRef, onResizeMouseDown, containerRef, size, handleMaximize, isMax } = useDragResize(initPosition, initSize, windowKey, fit, maximized)
   const {orderState, minimizedState, openState, activeWindow, serverWindow} = useWindowsContext()
   const [orderList, setOrderList] = orderState
   const [minimizedMap, setMinimizedMap] = minimizedState
@@ -99,8 +120,8 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
   const icon = iconFor(windowKey)
 
   
-  const offsetHeight = menuRef.current && dragRef.current && resizeRef.current
-  ? menuRef.current.offsetHeight + dragRef.current.offsetHeight + resizeRef.current.offsetHeight
+  const offsetHeight = menuRef.current && dragRef.current && gripRef.current
+  ? menuRef.current.offsetHeight + dragRef.current.offsetHeight + gripRef.current.offsetHeight
   : 78 // estimate
   
   const isMin = minimizedMap[windowKey]
@@ -150,7 +171,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
   const grip = (
     <div
       className={bare ? "absolute right-px bottom-px flex select-none" : "flex flex-none mr-px mb-px select-none"}
-      ref={resizeRef}
+      ref={gripRef}
     >
       <PixelGlyph name="grip" className="cursor-grab active:cursor-grabbing" />
     </div>
@@ -265,6 +286,17 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
         <div className="w-1/2 h-4 classic-inset p95-dithered"></div>
         {grip}
       </div>}
+
+      {/* Nowhere to resize to while maximized, which a phone's window always is. */}
+      {!isMax && !isMdScreen && RESIZE_ZONES.map(([edge, style], i) => (
+        <div
+          key={i}
+          aria-hidden="true"
+          className="absolute"
+          style={{ ...style, cursor: EDGE_CURSOR[edge] }}
+          onMouseDown={e => onResizeMouseDown(edge, e)}
+        />
+      ))}
     </div>
   )
 }
