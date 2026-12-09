@@ -3,6 +3,8 @@
 // Kept: the block-noise reset field, the four-direction movement mask, the stepped movement
 // and the reset decision. initColor is the icon at the pixel's own position.
 
+import { LUMA_WEIGHTS } from "@/data/dither"
+
 export const QUAD_VERT = `#version 300 es
 in vec2 a_position;
 out vec2 v_texCoord;
@@ -10,6 +12,17 @@ void main() {
   v_texCoord = a_position * 0.5 + 0.5;
   gl_Position = vec4(a_position, 0.0, 1.0);
 }`
+
+// The PCG hash both noise and the sim's random() build on.
+const PCG3D = `
+uvec3 pcg3d(uvec3 v) {
+  v = v * 1664525u + 1013904223u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  v ^= v >> 16u;
+  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+  return v;
+}
+`
 
 // chunks/blockNoiseDomain.glsl, with the uniforms it reads.
 const BLOCK_NOISE_DOMAIN = `
@@ -22,15 +35,7 @@ uniform int u_patternMode;
 uniform float u_patternStrength;
 uniform float u_patternFreq;
 uniform vec2 u_canvasResolution;
-
-uvec3 pcg3d(uvec3 v) {
-  v = v * 1664525u + 1013904223u;
-  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-  v ^= v >> 16u;
-  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-  return v;
-}
-
+${PCG3D}
 float random3D(vec3 st) {
   uvec3 h = pcg3d(floatBitsToUint(st + u_seedOffset));
   return float(h.x) * (1.0 / 4294967296.0);
@@ -135,7 +140,6 @@ uniform vec2 u_extraMoveStutterScale;
 uniform float u_extraMoveStutterThreshold;
 uniform vec2 u_extraFallStutterScale;
 uniform float u_extraFallStutterThreshold;
-uniform float u_fallWaterfallMult;
 uniform bool u_defaultWaterfallMode;
 uniform vec2 u_blocking;
 uniform bool u_fxWithBlocking;
@@ -157,15 +161,7 @@ out vec4 fragColor;
 
 const float BG_BASE_HEIGHT = 1080.;
 const float MOVE_RATE_BASE_PX = 100.;
-
-uvec3 pcg3d(uvec3 v) {
-  v = v * 1664525u + 1013904223u;
-  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-  v ^= v >> 16u;
-  v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-  return v;
-}
-
+${PCG3D}
 float random(vec2 st) {
   uvec3 h = pcg3d(floatBitsToUint(vec3(st.xyx) + u_seedOffset));
   return float(h.x) * (1.0 / 4294967296.0);
@@ -243,10 +239,10 @@ void main() {
   float fallAmount = 0.0;
   if (shouldFall || extraFall) {
     float texelRateY = texelRate;
-    if (u_defaultWaterfallMode && u_fallWaterfallMult > 0.) {
+    if (u_defaultWaterfallMode) {
       float waterX = u_fxWithBlocking ? blockingSt.x : floor(orgSt.x * (u_resolution.x / 2.));
       float blockTime = floor(u_time * u_blockTimeMult);
-      float waterFallVariance = (0.5 - random(vec2(waterX, blockTime))) * u_fallWaterfallMult;
+      float waterFallVariance = 0.5 - random(vec2(waterX, blockTime));
       texelRateY = texelRate * (1.1 + waterFallVariance);
     }
     fallAmount = fallDirection * steppedTexelShift(texelRateY, u_frame) / u_resolution.y;
@@ -290,7 +286,7 @@ void main() {
   vec4 c = texture(u_sim, v_texCoord);
   vec3 rgb = c.rgb;
   float a = c.a;
-  float luma = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
+  float luma = dot(rgb, vec3(${LUMA_WEIGHTS.join(", ")}));
   if (u_mode == 1) {
     rgb = vec3(luma);
   } else if (u_mode == 2) {

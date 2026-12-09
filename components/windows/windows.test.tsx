@@ -8,10 +8,9 @@ import { imageConfigDefault } from "next/dist/shared/lib/image-config";
 import { ImageConfigContext } from "next/dist/shared/lib/image-config-context.shared-runtime";
 import { ZEUMS, ZeumsItem, ZeumsKey } from "../../data/zeums";
 import { WINDOWS } from "../../data/windows";
-import { DEFAULT_WALLPAPER, WindowsContext, activeWindowOf } from "../../context/WindowsProvider";
+import { WindowsContext, activeWindowOf, initContext, wallpaperWindowOf } from "../../context/WindowsProvider";
 import MediaWindow, { WorkMedia } from "../MediaWindow";
 import Window from "../Window";
-import Button from "../Button";
 import { iconSize } from "../Wallpaper";
 import useDragResize, { Aspect, Position, Size, fitAspect } from "../../hooks/useDragResize";
 import usePieceFocus from "../../hooks/usePieceFocus";
@@ -265,14 +264,10 @@ test("SCOTT-1055: with every window closed, none is active", () => {
 test("SCOTT-1055: a minimized window is inert, so none of its content takes the pointer or Tab focus", () => {
   const minimized = { [WINDOWS.FIND]: true };
   const context = {
+    ...initContext,
     orderState: [[WINDOWS.FIND], () => null] as [string[], () => null],
     minimizedState: [minimized, () => null] as [typeof minimized, () => null],
     openState: [{ [WINDOWS.FIND]: true }, () => null] as [typeof minimized, () => null],
-    handleOpen: () => null,
-    groupBy: DEFAULT_GROUP_BY,
-    setGroupBy: () => null,
-    wallpaper: DEFAULT_WALLPAPER,
-    setWallpaper: () => null,
     ready: true,
   };
   const markup = html(<WindowsContext.Provider value={context}><FindWindow /></WindowsContext.Provider>);
@@ -283,15 +278,11 @@ test("SCOTT-1055: a minimized window is inert, so none of its content takes the 
 test("SCOTT-1055 F4: focus inside the window already on top changes no order state, so a refocusing field can't loop renders", () => {
   const orders: string[][] = [];
   const context = {
+    ...initContext,
     orderState: [[WINDOWS.FIND, WINDOWS.MAURER], (order: string[]) => { orders.push(order) }] as [string[], () => null],
     minimizedState: [{}, () => null] as [Record<string, boolean>, () => null],
     openState: [{ [WINDOWS.FIND]: true, [WINDOWS.MAURER]: true }, () => null] as [Record<string, boolean>, () => null],
-    handleOpen: () => null,
     activeWindow: WINDOWS.MAURER,
-    groupBy: DEFAULT_GROUP_BY,
-    setGroupBy: () => null,
-    wallpaper: DEFAULT_WALLPAPER,
-    setWallpaper: () => null,
     ready: true,
   };
   // Call Window as a function inside a render to reach its container's focus handler.
@@ -301,22 +292,18 @@ test("SCOTT-1055 F4: focus inside the window already on top changes no order sta
     return null;
   };
   html(<WindowsContext.Provider value={context}><Probe /></WindowsContext.Provider>);
-  container!.props.onFocusCapture();
+  container!.props.onFocusCapture({ target: { closest: () => null } });
   assert.deepEqual(orders, []);
 });
 
 test("SCOTT-1077: a pointerdown or focus on a window's close button doesn't bring the window to the top first", () => {
   const orders: string[][] = [];
   const context = {
+    ...initContext,
     orderState: [[WINDOWS.MAURER, WINDOWS.FIND], (order: string[]) => { orders.push(order) }] as [string[], () => null],
     minimizedState: [{}, () => null] as [Record<string, boolean>, () => null],
     openState: [{ [WINDOWS.FIND]: true, [WINDOWS.MAURER]: true }, () => null] as [Record<string, boolean>, () => null],
-    handleOpen: () => null,
     activeWindow: WINDOWS.FIND,
-    groupBy: DEFAULT_GROUP_BY,
-    setGroupBy: () => null,
-    wallpaper: DEFAULT_WALLPAPER,
-    setWallpaper: () => null,
     ready: true,
   };
   let container: ReactElement | undefined;
@@ -325,26 +312,25 @@ test("SCOTT-1077: a pointerdown or focus on a window's close button doesn't brin
     return null;
   };
   html(<WindowsContext.Provider value={context}><Probe /></WindowsContext.Provider>);
-  // The close button is the title bar's one Button holding a ref: point it at a stand-in node.
-  const buttons: ReactElement[] = [];
-  const walk = (node: unknown) => {
-    if (Array.isArray(node)) return node.forEach(walk);
-    if (!node || typeof node !== "object" || !("props" in node)) return;
-    const el = node as ReactElement & { ref?: { current: unknown } };
-    if (el.type === Button && el.ref) buttons.push(el);
-    walk(el.props.children);
-  };
-  walk(container);
-  assert.equal(buttons.length, 1);
-  const inClose = {};
-  (buttons[0] as unknown as { ref: { current: unknown } }).ref.current = { contains: (n: unknown) => n === inClose };
+  // A target inside the close button, and one anywhere else in the window.
+  const inClose = { closest: () => ({}) };
+  const elsewhere = { closest: () => null };
 
   container!.props.onPointerDownCapture({ target: inClose });
   container!.props.onFocusCapture({ target: inClose });
   assert.deepEqual(orders, []);
   // Anywhere else in the window still brings it to the top.
-  container!.props.onPointerDownCapture({ target: {} });
+  container!.props.onPointerDownCapture({ target: elsewhere });
   assert.deepEqual(orders, [[WINDOWS.FIND, WINDOWS.MAURER]]);
+});
+
+test("SCOTT-1077: the wallpaper's window is the topmost open one, minimized or not, while the active window skips minimized ones", () => {
+  const order = ["Welcome", "2026", "Sk3tch"];
+  const open = { Welcome: true, "2026": true, Sk3tch: false };
+  // With "2026" minimized, it stays the wallpaper's window; keys and the highlight move on to Welcome.
+  assert.equal(wallpaperWindowOf(order, open), "2026");
+  assert.equal(activeWindowOf(order, open, { "2026": true }), "Welcome");
+  assert.equal(wallpaperWindowOf(order, { Welcome: false, "2026": false }), undefined);
 });
 
 test("SCOTT-1077: the wallpaper icon is the largest whole-number scale of its pixels that fits 80% of the desktop, and shrinks when larger", () => {
@@ -358,15 +344,11 @@ test("SCOTT-1077: the wallpaper icon is the largest whole-number scale of its pi
 
 test("SCOTT-1055 F5: a piece that loads in a background window doesn't take focus, so it can't pull its window back on top", () => {
   const context = {
+    ...initContext,
     orderState: [[WINDOWS.MAURER, WINDOWS.FIND], () => null] as [string[], () => null],
     minimizedState: [{}, () => null] as [Record<string, boolean>, () => null],
     openState: [{ [WINDOWS.FIND]: true, [WINDOWS.MAURER]: true }, () => null] as [Record<string, boolean>, () => null],
-    handleOpen: () => null,
     activeWindow: WINDOWS.FIND,
-    groupBy: DEFAULT_GROUP_BY,
-    setGroupBy: () => null,
-    wallpaper: DEFAULT_WALLPAPER,
-    setWallpaper: () => null,
     ready: true,
   };
   let piece: ReturnType<typeof usePieceFocus> | undefined;
@@ -453,16 +435,12 @@ test("SCOTT-1057: a window opened with a piece shows that piece, never its selec
     // The last piece, so the selector's default selection can't pass for it.
     const id = ids[ids.length - 1];
     const context = {
+      ...initContext,
       orderState: [[name], () => null] as [string[], () => null],
       minimizedState: [{}, () => null] as [Record<string, boolean>, () => null],
       openState: [{ [name]: true }, () => null] as [Record<string, boolean>, () => null],
-      handleOpen: () => null,
       pieceRequest: { windowKey: name, pieceId: id },
       activeWindow: name,
-      groupBy: DEFAULT_GROUP_BY,
-      setGroupBy: () => null,
-      wallpaper: DEFAULT_WALLPAPER,
-      setWallpaper: () => null,
       ready: true,
     };
     const markup = html(<WindowsContext.Provider value={context}>{element(name)}</WindowsContext.Provider>);
@@ -652,14 +630,10 @@ test("SCOTT-997: a window opened in a work page's server HTML nests no button in
   ];
   for (const [windowKey, element] of seedWindows) {
     const context = {
+      ...initContext,
       orderState: [[windowKey], () => null] as [string[], () => null],
       minimizedState: [{}, () => null] as [Record<string, boolean>, () => null],
       openState: [{ [windowKey]: true }, () => null] as [Record<string, boolean>, () => null],
-      handleOpen: () => null,
-      groupBy: DEFAULT_GROUP_BY,
-      setGroupBy: () => null,
-      wallpaper: DEFAULT_WALLPAPER,
-      setWallpaper: () => null,
       ready: true,
     };
     const server = html(<WindowsContext.Provider value={{ ...context, serverWindow: windowKey }}>{element}</WindowsContext.Provider>);

@@ -1,7 +1,7 @@
 // The live wallpaper's WebGL2 engine (SCOTT-1077): Techtonic engine 2.0's movement
 // (renderer.ts renderNoisePasses / drawSimPass) over a ping-pong feedback whose resets read
 // the window's icon, then an output pass with the palette treatment.
-import { bayer } from "@/data/dither"
+import { THRESHOLDS } from "@/data/dither"
 import { BLOCK_NOISE_FRAG, MOVEMENT_SHAPE_FRAG, OUTPUT_FRAG, QUAD_VERT, SIM_FRAG } from "./shaders"
 import { varianceAt, WallpaperParams } from "./params"
 
@@ -9,8 +9,6 @@ import { varianceAt, WallpaperParams } from "./params"
 export const SIM_FPS = 30
 // Per-frame rates written against 60 fps scale by this (Techtonic's FPS_SCALE).
 const FPS_SCALE = 60 / SIM_FPS
-/** CSS px per sim pixel: the feedback runs at the desktop's CSS size, so a whole-number icon scale stays even. */
-const CSS_PX_PER_SIM_PX = 1
 const BASE_ASPECT = 4 / 3
 const START_SECONDS = 33
 
@@ -24,26 +22,24 @@ const STRUCTURAL_NOISE_DISABLED_TIME_MULT_FACTOR = 3.0
 const RESET_THRESHOLD = 0.4
 const EXTRA_SHAPE_THRESHOLD = 0.0567
 const EXTRA_STUTTER_THRESHOLD = 0.2
-const FALL_WATERFALL_MULT = 1
 const BLOCK_TIME_MULT = 1.1
-// Reset-edge shimmer, cycles per second (Techtonic's RESET_EDGE_PHASE_RATE).
-const RESET_EDGE_PHASE_RATE = 1.0
 
-const BAYER_THRESHOLDS = new Float32Array(bayer(8).flat().map(v => (v + 0.5) / 64))
+const BAYER_THRESHOLDS = new Float32Array(THRESHOLDS)
 
 /** The output pass: 0 as is, 1 gray, 2 1-bit Bayer dither. */
 export type OutputMode = 0 | 1 | 2
 
-/** The source's size on the desktop, CSS px, centered on the pixel grid; outside it the plain color shows. */
-export interface SourceLayout { width: number; height: number }
-
 export interface WallpaperEngine {
-  /** Sizes the output to the desktop; the feedback restarts from the source on the next step. */
+  /**
+   * Sizes the output to the desktop. The feedback runs at the desktop's CSS size, one sim pixel
+   * per CSS pixel, so a whole-number icon scale stays even.
+   */
   resize: (cssWidth: number, cssHeight: number, dpr: number) => void;
-  /** Uploads the icon, nearest-neighbor filtered; false while it hasn't loaded. */
-  upload: (source: HTMLImageElement) => boolean;
-  /** Where the source sits on the desktop, from the next step on. */
-  place: (layout: SourceLayout) => void;
+  /**
+   * The icon and its size on the desktop, CSS px, centered on the pixel grid; outside it the plain
+   * color shows. Uploads only a new image, nearest-neighbor filtered; false while it hasn't loaded.
+   */
+  setIcon: (icon: HTMLImageElement, width: number, height: number) => boolean;
   /** One sim step; with `fullReset`, the whole feedback becomes the source. */
   step: (fullReset: boolean) => void;
   /** Draws the feedback to the canvas with the palette treatment. */
@@ -71,11 +67,11 @@ const link = (gl: WebGL2RenderingContext, frag: string): WebGLProgram => {
   return program
 }
 
-const texture = (gl: WebGL2RenderingContext, w: number, h: number, minFilter: number = gl.NEAREST): WebGLTexture => {
+const texture = (gl: WebGL2RenderingContext, w: number, h: number): WebGLTexture => {
   const tex = gl.createTexture()!
   gl.bindTexture(gl.TEXTURE_2D, tex)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, minFilter)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
@@ -101,7 +97,18 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
   const shapeProg = link(gl, MOVEMENT_SHAPE_FRAG)
   const simProg = link(gl, SIM_FRAG)
   const outProg = link(gl, OUTPUT_FRAG)
-  const loc = (program: WebGLProgram) => (name: string) => gl.getUniformLocation(program, name)
+  // Uniform locations, each looked up once.
+  const uniforms = (program: WebGLProgram) => {
+    const cache = new Map<string, WebGLUniformLocation | null>()
+    return (name: string) => {
+      if (!cache.has(name)) cache.set(name, gl.getUniformLocation(program, name))
+      return cache.get(name)!
+    }
+  }
+  const noiseU = uniforms(noiseProg)
+  const shapeU = uniforms(shapeProg)
+  const simU = uniforms(simProg)
+  const outU = uniforms(outProg)
 
   const quad = gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER, quad)
@@ -110,10 +117,11 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
   gl.disable(gl.BLEND)
 
-  // Source: nearest-neighbor both ways, so the icon's pixels stay hard.
+  // The icon, nearest-neighbor both ways, so its pixels stay hard.
   const source = texture(gl, 1, 1)
-
-  let layout: SourceLayout = { width: 1, height: 1 }
+  let icon: HTMLImageElement | null = null
+  let iconW = 1
+  let iconH = 1
   let simW = 1
   let simH = 1
   let grid = { x: 1, y: 1 }
@@ -135,8 +143,7 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     noise = shape = null
   }
 
-  const noiseDomain = (program: WebGLProgram) => {
-    const u = loc(program)
+  const noiseDomain = (u: (name: string) => WebGLUniformLocation) => {
     gl.uniform3f(u("u_seedOffset"), ...params.shaderOffset)
     gl.uniform2f(u("u_blocking"), grid.x, grid.y)
     gl.uniform2f(u("u_blackNoiseScale"), ...params.blackNoiseScale)
@@ -150,15 +157,15 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
   // Seed- and size-constant uniforms, uploaded after each resize.
   const uploadStatics = () => {
     gl.useProgram(noiseProg)
-    noiseDomain(noiseProg)
-    gl.uniform1f(loc(noiseProg)("u_resetNoiseTimeMult"), RESET_NOISE_TIME_MULT)
+    noiseDomain(noiseU)
+    gl.uniform1f(noiseU("u_resetNoiseTimeMult"), RESET_NOISE_TIME_MULT)
 
     gl.useProgram(shapeProg)
-    noiseDomain(shapeProg)
-    gl.uniform2f(loc(shapeProg)("u_movementShapeScaling"), ...params.movementShapeScaling)
+    noiseDomain(shapeU)
+    gl.uniform2f(shapeU("u_movementShapeScaling"), ...params.movementShapeScaling)
 
     gl.useProgram(simProg)
-    const u = loc(simProg)
+    const u = simU
     gl.uniform1i(u("u_texture"), 0)
     gl.uniform1i(u("u_blockNoiseTex"), 1)
     gl.uniform1i(u("u_movementShapeTex"), 2)
@@ -172,7 +179,6 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     gl.uniform1f(u("u_extraMoveStutterThreshold"), EXTRA_STUTTER_THRESHOLD)
     gl.uniform2f(u("u_extraFallStutterScale"), ...params.extraFallStutterScale)
     gl.uniform1f(u("u_extraFallStutterThreshold"), EXTRA_STUTTER_THRESHOLD)
-    gl.uniform1f(u("u_fallWaterfallMult"), FALL_WATERFALL_MULT)
     gl.uniform1i(u("u_defaultWaterfallMode"), params.defaultWaterfallMode ? 1 : 0)
     gl.uniform2f(u("u_blocking"), grid.x, grid.y)
     gl.uniform1i(u("u_fxWithBlocking"), params.fxWithBlocking ? 1 : 0)
@@ -181,18 +187,37 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     gl.uniform1f(u("u_extraMoveShapeThreshold"), EXTRA_SHAPE_THRESHOLD)
     gl.uniform1f(u("u_extraFallShapeThreshold"), EXTRA_SHAPE_THRESHOLD)
     gl.uniform1f(u("u_resetThreshold"), RESET_THRESHOLD)
+    placeIcon()
 
     gl.useProgram(outProg)
-    gl.uniform1i(loc(outProg)("u_sim"), 0)
-    gl.uniform1fv(loc(outProg)("u_bayer"), BAYER_THRESHOLDS)
-    gl.uniform1f(loc(outProg)("u_height"), canvas.height)
+    gl.uniform1i(outU("u_sim"), 0)
+    gl.uniform1fv(outU("u_bayer"), BAYER_THRESHOLDS)
+    gl.uniform1f(outU("u_height"), canvas.height)
+
+    // Units 1-3 hold the same textures until the next resize; each step binds only unit 0.
+    gl.activeTexture(gl.TEXTURE1)
+    gl.bindTexture(gl.TEXTURE_2D, noise!.tex)
+    gl.activeTexture(gl.TEXTURE2)
+    gl.bindTexture(gl.TEXTURE_2D, shape!.tex)
+    gl.activeTexture(gl.TEXTURE3)
+    gl.bindTexture(gl.TEXTURE_2D, source)
+  }
+
+  /** The icon's rect in the sim, in texture coords: whole sim pixels, corner on the grid. Sim program in use. */
+  const placeIcon = () => {
+    const x = Math.floor((simW - iconW) / 2)
+    const y = Math.floor((simH - iconH) / 2)
+    gl.uniform4f(simU("u_sourceRect"), x / simW, y / simH, iconW / simW, iconH / simH)
   }
 
   const resize = (cssWidth: number, cssHeight: number, dpr: number) => {
-    canvas.width = Math.max(1, Math.round(cssWidth * dpr))
-    canvas.height = Math.max(1, Math.round(cssHeight * dpr))
-    const w = Math.max(1, Math.round(cssWidth / CSS_PX_PER_SIM_PX))
-    const h = Math.max(1, Math.round(cssHeight / CSS_PX_PER_SIM_PX))
+    const deviceW = Math.max(1, Math.round(cssWidth * dpr))
+    const deviceH = Math.max(1, Math.round(cssHeight * dpr))
+    // Assigning the size clears the canvas, even to the same value.
+    if (canvas.width !== deviceW) canvas.width = deviceW
+    if (canvas.height !== deviceH) canvas.height = deviceH
+    const w = Math.max(1, Math.round(cssWidth))
+    const h = Math.max(1, Math.round(cssHeight))
     if (w !== simW || h !== simH || !feedback.length) {
       simW = w
       simH = h
@@ -205,17 +230,22 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     uploadStatics()
   }
 
-  const upload = (el: HTMLImageElement): boolean => {
+  const setIcon = (el: HTMLImageElement, width: number, height: number): boolean => {
     if (!el.complete || !el.naturalWidth || !el.naturalHeight) return false
-    gl.activeTexture(gl.TEXTURE3)
-    gl.bindTexture(gl.TEXTURE_2D, source)
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, el)
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    if (el !== icon) {
+      gl.activeTexture(gl.TEXTURE3)
+      gl.bindTexture(gl.TEXTURE_2D, source)
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, el)
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+      icon = el
+    }
+    iconW = Math.max(1, Math.round(width))
+    iconH = Math.max(1, Math.round(height))
+    gl.useProgram(simProg)
+    placeIcon()
     return true
   }
-
-  const place = (next: SourceLayout) => { layout = next }
 
   const draw = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
 
@@ -233,14 +263,14 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     gl.viewport(0, 0, grid.x, grid.y)
 
     gl.useProgram(noiseProg)
-    gl.uniform1f(loc(noiseProg)("u_structuralMoveTime"), smt)
+    gl.uniform1f(noiseU("u_structuralMoveTime"), smt)
     gl.bindFramebuffer(gl.FRAMEBUFFER, noise.fbo)
     draw()
 
     gl.useProgram(shapeProg)
-    gl.uniform1f(loc(shapeProg)("u_structuralMoveTime"), smt)
-    gl.uniform1f(loc(shapeProg)("u_movementNoiseTime"), mnt)
-    gl.uniform2f(loc(shapeProg)("u_movementNoiseXYTime"), moveTime * base * msx, moveTime * base * (simW / simH) * msy)
+    gl.uniform1f(shapeU("u_structuralMoveTime"), smt)
+    gl.uniform1f(shapeU("u_movementNoiseTime"), mnt)
+    gl.uniform2f(shapeU("u_movementNoiseXYTime"), moveTime * base * msx, moveTime * base * (simW / simH) * msy)
     gl.bindFramebuffer(gl.FRAMEBUFFER, shape.fbo)
     draw()
 
@@ -249,27 +279,16 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     gl.bindFramebuffer(gl.FRAMEBUFFER, feedback[next].fbo)
     gl.viewport(0, 0, simW, simH)
     gl.useProgram(simProg)
-    const u = loc(simProg)
+    const u = simU
     gl.uniform1f(u("u_frame"), frame)
     gl.uniform1f(u("u_time"), time)
-    gl.uniform1f(u("u_edgePhase"), (time * RESET_EDGE_PHASE_RATE) % 1)
+    // Reset-edge shimmer, one cycle a second (Techtonic's RESET_EDGE_PHASE_RATE).
+    gl.uniform1f(u("u_edgePhase"), time % 1)
     gl.uniform1f(u("u_resetThresholdVariance"), varianceAt(time, params.resetVarianceStart, params.resetVarianceEnd))
     gl.uniform1f(u("u_movementThresholdVariance"), varianceAt(time, params.movementVarianceStart, params.movementVarianceEnd))
     gl.uniform1i(u("u_fullReset"), fullReset ? 1 : 0)
-    // Whole sim pixels, corner on the grid, so each icon pixel covers the same number of them.
-    const w = Math.max(1, Math.round(layout.width / CSS_PX_PER_SIM_PX))
-    const h = Math.max(1, Math.round(layout.height / CSS_PX_PER_SIM_PX))
-    const x = Math.floor((simW - w) / 2)
-    const y = Math.floor((simH - h) / 2)
-    gl.uniform4f(u("u_sourceRect"), x / simW, y / simH, w / simW, h / simH)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, feedback[current].tex)
-    gl.activeTexture(gl.TEXTURE1)
-    gl.bindTexture(gl.TEXTURE_2D, noise.tex)
-    gl.activeTexture(gl.TEXTURE2)
-    gl.bindTexture(gl.TEXTURE_2D, shape.tex)
-    gl.activeTexture(gl.TEXTURE3)
-    gl.bindTexture(gl.TEXTURE_2D, source)
     draw()
     current = next
     frame++
@@ -280,7 +299,7 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.useProgram(outProg)
-    gl.uniform1i(loc(outProg)("u_mode"), mode)
+    gl.uniform1i(outU("u_mode"), mode)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, feedback[current].tex)
     draw()
@@ -301,5 +320,5 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     for (const p of [noiseProg, shapeProg, simProg, outProg]) gl.deleteProgram(p)
   }
 
-  return { resize, upload, place, step, render, clear, dispose }
+  return { resize, setIcon, step, render, clear, dispose }
 }

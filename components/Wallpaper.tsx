@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { useWindowsContext } from "@/context/WindowsProvider"
+import { useWindowsContext, wallpaperWindowOf } from "@/context/WindowsProvider"
 import { Theme, useThemeContext } from "@/context/ThemeProvider"
 import { iconFor } from "@/data/groups"
 import { createWallpaperEngine, OutputMode, SIM_FPS } from "@/lib/wallpaper/engine"
@@ -32,8 +32,7 @@ const LiveWallpaper = () => {
   const [openMap] = openState
   const { theme } = useThemeContext()
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  // The last window brought to the top that's still open, minimized or not.
-  const sourceWindow = [...orderList].reverse().find(key => openMap[key])
+  const sourceWindow = wallpaperWindowOf(orderList, openMap)
   const sourceRef = useRef(sourceWindow)
   sourceRef.current = sourceWindow
   const mode = OUTPUT_MODES[theme]
@@ -46,15 +45,15 @@ const LiveWallpaper = () => {
     const params = wallpaperParams(randomSeed())
     // The visit's draw, for checking in the browser.
     canvas.dataset.params = JSON.stringify(params)
-    let engine: ReturnType<typeof createWallpaperEngine>
-    try {
-      engine = createWallpaperEngine(canvas, params)
-    } catch (e) {
-      console.error("Live wallpaper failed to start", e)
-      return
-    }
-    if (!engine) return
-    const gl = engine
+    const gl = (() => {
+      try {
+        return createWallpaperEngine(canvas, params)
+      } catch (e) {
+        console.error("Live wallpaper failed to start", e)
+        return null
+      }
+    })()
+    if (!gl) return
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
     const icons = new Map<string, HTMLImageElement>()
@@ -70,8 +69,8 @@ const LiveWallpaper = () => {
     }
 
     let shownKey: string | undefined
-    // The icon in the source texture; it's uploaded once, then only read.
-    let uploaded: HTMLImageElement | null = null
+    // The icon on the desktop now.
+    let shown: HTMLImageElement | null = null
     // The feedback still holds the last icon: the next step fills all of it with the new one.
     let pendingReset = true
     let shownMode: OutputMode | null = null
@@ -87,7 +86,7 @@ const LiveWallpaper = () => {
       deskH = Math.max(1, rect.height)
       gl.resize(rect.width, rect.height, window.devicePixelRatio || 1)
       // The icon's size depends on the desktop's.
-      uploaded = null
+      if (shown) gl.setIcon(shown, ...iconSize(shown.naturalWidth, shown.naturalHeight, deskW, deskH))
       pendingReset = true
     }
     sizeToDesktop()
@@ -97,11 +96,10 @@ const LiveWallpaper = () => {
     /** The window's icon in the source texture and placed; false while it loads. */
     const showIcon = (windowKey: string): boolean => {
       const img = iconImage(windowKey)
-      if (img === uploaded) return true
-      if (!gl.upload(img)) return false
-      const [width, height] = iconSize(img.naturalWidth, img.naturalHeight, deskW, deskH)
-      gl.place({ width, height })
-      uploaded = img
+      if (img === shown) return true
+      if (!gl.setIcon(img, ...iconSize(img.naturalWidth, img.naturalHeight, deskW, deskH))) return false
+      shown = img
+      // What it shows, for checking in the browser.
       canvas.dataset.source = img.getAttribute("src") ?? ""
       return true
     }
@@ -125,17 +123,17 @@ const LiveWallpaper = () => {
 
       const due = carry >= 1000 / SIM_FPS
       const still = reducedMotion.matches && !pendingReset
+      let stepped = false
       if ((due || pendingReset) && !still) {
         carry = due ? carry - 1000 / SIM_FPS : carry
         if (showIcon(windowKey)) {
           gl.step(pendingReset)
           pendingReset = false
-          gl.render(modeRef.current)
-          shownMode = modeRef.current
-          return
+          stepped = true
         }
       }
-      if (shownMode !== null && shownMode !== modeRef.current) {
+      // A new step, or a palette change to show on the still frame.
+      if (stepped || (shownMode !== null && shownMode !== modeRef.current)) {
         gl.render(modeRef.current)
         shownMode = modeRef.current
       }

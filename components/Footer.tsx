@@ -44,23 +44,21 @@ const Footer: FC = () => {
           const icon = iconFor(windowKey);
 
           const handleClick = () => {
-            const newOrder = [...orderList]
-
             if (active) {
-              // Keeps its place in the order, so the live wallpaper keeps showing it.
+              // Keeps its place in the order, as the title bar's minimize does.
               setMinimizedMap(prev => ({
                 ...prev,
                 [windowKey]: true
               }))
               return
-            } else {
-              setMinimizedMap(prev => ({
-                ...prev,
-                [windowKey]: false
-              }))
-              newOrder.splice(orderIndex, 1)
-              newOrder.push(windowKey)
             }
+            setMinimizedMap(prev => ({
+              ...prev,
+              [windowKey]: false
+            }))
+            const newOrder = [...orderList]
+            newOrder.splice(orderIndex, 1)
+            newOrder.push(windowKey)
             setOrderList(newOrder)
           }
           return (

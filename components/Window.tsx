@@ -107,11 +107,9 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
   const orderIndex = orderList.findIndex(item => item === windowKey);
   const isActive = activeWindow === windowKey
 
-  const closeRef = useRef<HTMLButtonElement | null>(null)
-
-  const changeOrder = (e?: SyntheticEvent) => {
+  const changeOrder = (e: SyntheticEvent) => {
     // Closing a window doesn't bring it to the front first (the live wallpaper would flash its icon).
-    if (e && closeRef.current?.contains(e.target as Node)) return
+    if ((e.target as Element).closest?.("[data-window-close]")) return
     // Already on top: no new state, so focus moving inside the window re-renders nothing.
     if (orderIndex === orderList.length - 1) return
     const newOrder = [...orderList]
@@ -220,7 +218,7 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
           </Button>
           
           <Button className="w-[18px] h-4 flex justify-center items-center ml-0.5"
-            ref={closeRef}
+            data-window-close
             onClick={handleClose}
             aria-label={`Close ${name}`}
           >

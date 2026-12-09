@@ -49,7 +49,8 @@ interface InitContext {
   serverWindow?: string;
 }
 
-const initContext: InitContext = {
+/** The context's defaults: what renders before the provider mounts, and a base for test contexts. */
+export const initContext: InitContext = {
   orderState: [[], ()=> null],
   minimizedState: [{}, () => null],
   openState: [{}, () => null],
@@ -95,6 +96,13 @@ export const activeWindowOf = (
   minimizedMap: { [key: string]: boolean }
 ): string | undefined =>
   [...orderList].reverse().find(key => openMap[key] && !minimizedMap[key])
+
+/**
+ * The wallpaper's window: the topmost in order that is open, minimized or not, so minimizing a
+ * window keeps its icon on the desktop while keys and the title highlight move on (activeWindowOf).
+ */
+export const wallpaperWindowOf = (orderList: string[], openMap: { [key: string]: boolean }): string | undefined =>
+  [...orderList].reverse().find(key => openMap[key])
 
 /** Only `windowKey` open. */
 const onlyOpen = (windowKey: string) => ({ ...defaultMin, [windowKey]: true })

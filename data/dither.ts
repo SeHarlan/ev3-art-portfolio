@@ -11,8 +11,8 @@ export const bayer = (n: number): number[][] => {
   return Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) =>
     4 * half[y % (n / 2)][x % (n / 2)] + [[0, 2], [3, 1]][Math.floor(y / (n / 2))][Math.floor(x / (n / 2))]))
 }
-// Thresholds (v + 0.5) / 64, row by row.
-const THRESHOLDS = bayer(8).flat().map(v => (v + 0.5) / 64)
+/** The 8×8 Bayer thresholds (v + 0.5) / 64, row by row; the wallpaper's output pass uses the same. */
+export const THRESHOLDS = bayer(8).flat().map(v => (v + 0.5) / 64)
 
 /** Dithers RGBA pixels (`width` × `height`, as from `getImageData`) in place: alpha under 128
     becomes transparent, the rest opaque #000 or #fff by luma against the 8×8 Bayer cell. */
