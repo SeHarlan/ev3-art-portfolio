@@ -52,7 +52,7 @@ export const DEFAULT_PARAMS: IdleMeltParams = {
   edgeRough: 0.6,
   edgeBlock: 16,
   life: 2500,
-  dissolveMs: 1500,
+  dissolveMs: 500,
   captureHz: 4,
 }
 
