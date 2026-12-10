@@ -3,7 +3,7 @@
 // alpha a pixel's state in levels: 0 dead (it shows the live page, transparent), 1–127
 // released with that much of a life left, 128–255 held, its place in the order it came live.
 // Two phases:
-// - running (mode 0): every pixel moves; a dead one within the radius comes live and held. Nothing held dies: its level holds its age as a share of the run, the first
+// - running (mode 0): every pixel moves; every dead one within the radius comes live and held. Nothing held dies: its level holds its age as a share of the run, the first
 //   caught at 1 − stagger, the newest at 1, rescaled each step as the run lengthens.
 // - released (mode 1): every held pixel turns released with the life its age left it, so
 //   pixels drop out in the order they came live, and those that came live together run out
@@ -29,7 +29,7 @@ void main() {
  * flows outward, along Techtonic's movement mask cut to the block's outward directions: the
  * outward horizontal and vertical each move where their own drifting noise is low.
  * Every pixel moves, taking what's behind it, live or dead, so a patch empties from the inside
- * as it goes. Running, a dead pixel inside the live area comes live and held, and every held
+ * as it goes. Running, every dead pixel inside the live area comes live and held, and every held
  * one ages in the order. A released one loses u_decay of a life a step. u_emit makes every
  * pixel inside the start area live where it stands.
  * Both areas are discs with a ragged edge cut in blocks.
@@ -116,8 +116,10 @@ void main() {
     vec2 uv = (p - d) / u_resolution;
     if (u_wrap) uv = fract(uv);
     c = texture(u_prev, uv);
-    if (u_mode == 0 && c.a <= 0.0 && inArea(p, u_radius)) c.a = 1.0;
   }
+  // Every dead pixel in the area, moving or not, so no gap is left there for a moving pixel to
+  // pull once released.
+  if (u_mode == 0 && c.a <= 0.0 && inArea(p, u_radius)) c.a = 1.0;
   // Dead pixels follow the latest capture, so the next one moved is current.
   if (c.a <= 0.0) { fragColor = vec4(capture, 0.0); return; }
   // A change that isn't whole levels a step rounds the same way for every pixel, so equal
