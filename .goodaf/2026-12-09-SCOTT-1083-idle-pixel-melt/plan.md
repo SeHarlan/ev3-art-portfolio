@@ -64,6 +64,7 @@ Not verified: how each method looks and moves, left to Scott's check.
 - 2026-12-09 snapdom 3.10.0 installed; Idle effect setting, overlay engine (three methods, dissolve), capture with iframe stand-ins, tuning panel; maze runs, widens and dissolves in the browser; checks —
 - 2026-12-09 browser checks: all three methods run, widen and dissolve; panel live and round trip; frame times on and off both median 16.7 ms; capture race discards; spike report written; checks — (spike)
 - 2026-12-09 follow-up: click and hold push (desktop and window chrome only; pixels sent out along the chosen method for a pixel's life, then dithered out; holding keeps sending from the cursor, dragging moves the focal point), recaptures at a set rate while pushing, an fps and capture readout in the panel, and the idle melt now wraps round the edges; "clicks and holds made outside the internal windows (so exclude individual window content and nav menu buttons but include the panelling and title bar and main window buttons) to trigger a single push out ... we can buffer the rate at which screenshots are taken, make it a changeable parameter ... give me a FR counter ... make the delayed activation single capture wrap around the edges"
+- 2026-12-09 follow-up: idle delay 10 s; pushed pixels each get their own life and a moving pixel takes what's behind it, so a clicked patch disperses at once; the push shares speed, radius and the drop-out dissolve with the idle melt, its own sliders cut to life, life spread and captures; "lets increase the delay time to 10 seconds ... make the click movement pixels each have a life of thier own ... immediately disprses instead of holding the center ... rename fizzle to drop out disolve ... they should be sharing every parameter they can"
 
 ## Decisions
 
@@ -87,5 +88,10 @@ Not verified: how each method looks and moves, left to Scott's check.
 - Normal: a press while the idle melt runs dissolves it, then the push replaces it as soon as its capture is in. Reverse: let the dissolve finish before the push starts.
 - Normal: the push doesn't wrap at the edges, only the idle melt does, as asked. Reverse: pass `wrap: true` for push steps.
 - Normal: the readout turns underlined below 55 fps. Reverse: drop the class.
+- Normal: the idle delay defaults to 10000 ms, its slider now up to 30000 (the spec's 3.33 s, changed at Scott's word). Reverse: set `idleDelay` in `DEFAULT_PARAMS`.
+- Normal: shared by both effects: method, speed, start radius (the push's send-out radius too), sim fps, block, coverage, noise, deflect, drop-out dissolve and clump; idle only: delay, growth, max radius; push only: life, life spread, captures a second. This supersedes the earlier Push speed and Push radius decisions. Reverse: add the push's own sliders back.
+- Normal: a pushed pixel dissolves over the last Drop-out dissolve ms of its life (all of it when the dissolve is longer than the life), so one slider sets both drop-outs. Reverse: give the push its own share-of-life slider.
+- Normal: each pushed pixel starts at a life up to Life spread (default 0.5) shorter than a whole one, from a hash. Reverse: set the spread to 0.
+- Normal: in push mode a moving pixel takes the pixel behind it even when that one is dead, so a clicked patch empties as it moves; pixels the gate holds still keep theirs. Reverse: take only a live source in the push branch of `SIM_FRAG`.
 
 ## Parked asks

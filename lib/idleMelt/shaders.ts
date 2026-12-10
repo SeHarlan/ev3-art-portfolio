@@ -2,8 +2,8 @@
 // ping-pong pair; rgb holds captured content, alpha a pixel's state:
 // - idle mode (0): 1 for a pixel that has moved, 0 for one that hasn't, so the live page shows
 //   through unmoved pixels. Edges wrap: distance and sampling run on a torus.
-// - push mode (1): the pixel's life, 1 when sent out and falling each step; at 0 it's back to
-//   the capture, transparent.
+// - push mode (1): the pixel's own life, set when it's sent out and falling each step; at 0 it's
+//   back to the capture, transparent.
 
 import { NOISE3D } from "@/lib/wallpaper/shaders"
 
@@ -26,8 +26,9 @@ void main() {
  *   rounded to whole pixels by a hash per block and step.
  * - 2 techtonic: Techtonic's movement mask cut to the block's outward directions: the
  *   outward horizontal and vertical each move where their own drifting noise is low.
- * Idle mode moves pixels inside u_radius. Push mode moves only live pixels: a dead pixel takes
- * life only from a live one moving into it, and loses u_decay a step.
+ * Idle mode moves pixels inside u_radius. In push mode a moving pixel takes what's behind it,
+ * live or dead, so a sent-out patch empties from the inside as it goes; each live pixel loses
+ * u_decay a step from a life of its own, up to u_lifeSpread shorter than a whole one.
  */
 export const SIM_FRAG = `#version 300 es
 precision highp float;
@@ -41,6 +42,7 @@ uniform float u_radius;
 uniform bool u_emit;
 uniform float u_emitRadius;
 uniform float u_decay;
+uniform float u_lifeSpread;
 uniform int u_method;
 uniform float u_frame;
 uniform float u_time;
@@ -115,12 +117,12 @@ void main() {
   }
 
   vec3 capture = texture(u_capture, v_texCoord).rgb;
-  if (u_emit && dot(o, o) < u_emitRadius * u_emitRadius) { fragColor = vec4(capture, 1.0); return; }
-  vec4 c = self;
-  if (moveStep(p, o, d)) {
-    vec4 s = texture(u_prev, (p - d) / u_resolution);
-    if (s.a > 0.0) c = s;
+  if (u_emit && dot(o, o) < u_emitRadius * u_emitRadius) {
+    fragColor = vec4(capture, 1.0 - u_lifeSpread * random3D(vec3(p, u_frame + 7.0)));
+    return;
   }
+  vec4 c = self;
+  if (moveStep(p, o, d)) c = texture(u_prev, (p - d) / u_resolution);
   // Dead pixels follow the latest capture, so the next one sent out is current.
   if (c.a <= 0.0) { fragColor = vec4(capture, 0.0); return; }
   // Life is 8-bit: a decay under one step a level is spent in whole levels, on some steps.
@@ -131,7 +133,7 @@ void main() {
 /**
  * To the canvas, premultiplied. Both modes drop pixels out by a threshold, the 8×8 Bayer value
  * mixed with clump noise: idle mode once the dissolve level passes it, push mode once a pixel's
- * life falls under it scaled by u_fizzle.
+ * life falls under it scaled by u_fizzle, the share of a life the dissolve takes.
  */
 export const OUTPUT_FRAG = `#version 300 es
 precision highp float;

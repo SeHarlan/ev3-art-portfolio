@@ -24,8 +24,6 @@ export interface StepState {
   emit: boolean;
   /** Push: life lost a step, 0–1. */
   decay: number;
-  /** CSS px a moving pixel steps per step. */
-  speed: number;
   /** Seconds the effect has run. */
   time: number;
   /** Steps taken since the reset. */
@@ -144,12 +142,13 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.uniform2f(u("u_cursor"), state.cursor.x, simH - state.cursor.y)
     gl.uniform1f(u("u_radius"), state.radius)
     gl.uniform1i(u("u_emit"), state.emit ? 1 : 0)
-    gl.uniform1f(u("u_emitRadius"), params.pushRadius)
+    gl.uniform1f(u("u_emitRadius"), params.startRadius)
     gl.uniform1f(u("u_decay"), state.decay)
+    gl.uniform1f(u("u_lifeSpread"), params.lifeSpread)
     gl.uniform1i(u("u_method"), METHODS.indexOf(params.method))
     gl.uniform1f(u("u_frame"), state.frame)
     gl.uniform1f(u("u_time"), state.time)
-    gl.uniform1f(u("u_speed"), state.speed)
+    gl.uniform1f(u("u_speed"), params.speed)
     gl.uniform1f(u("u_blockSize"), params.blockSize)
     gl.uniform1f(u("u_coverage"), params.coverage)
     gl.uniform1f(u("u_noiseScale"), params.noiseScale)
@@ -170,7 +169,8 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.uniform2f(outU("u_simResolution"), simW, simH)
     gl.uniform1i(outU("u_mode"), mode)
     gl.uniform1f(outU("u_level"), level)
-    gl.uniform1f(outU("u_fizzle"), params.fizzle)
+    // A pushed pixel dissolves over the last dissolveMs of its life.
+    gl.uniform1f(outU("u_fizzle"), Math.min(1, params.dissolveMs / params.pushLife))
     gl.uniform1fv(outU("u_bayer"), BAYER_THRESHOLDS)
     gl.uniform1f(outU("u_clump"), params.clump)
     gl.uniform1f(outU("u_clumpSize"), params.clumpSize)

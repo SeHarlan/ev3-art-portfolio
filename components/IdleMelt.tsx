@@ -243,7 +243,6 @@ const IdleMeltOverlay = () => {
             wrap: !pushing,
             emit,
             decay: stepMs / p.pushLife,
-            speed: pushing ? p.pushSpeed : p.speed,
             time: runTime,
             frame,
           })
