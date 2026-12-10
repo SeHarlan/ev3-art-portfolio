@@ -5,13 +5,17 @@
 export const METHODS = ["maze", "flow", "techtonic"] as const
 export type Method = typeof METHODS[number]
 
+/**
+ * One effect, two triggers: the idle delay, or a press on the desktop or a window's chrome. All
+ * but the delay and the capture rate apply to both.
+ */
 export interface IdleMeltParams {
   method: Method;
-  /** Ms without activity before the effect starts. */
+  /** Idle trigger: ms without activity before the effect starts. */
   idleDelay: number;
-  /** CSS px around the cursor that move at the idle melt's start, and that a push sends out. */
+  /** CSS px around the focal point that come live and move at the start. */
   startRadius: number;
-  /** CSS px a second the moving area widens by. */
+  /** CSS px a second the moving area widens by while running. */
   growth: number;
   /** The widest the moving area gets, as a % of the viewport diagonal. */
   maxRadiusPct: number;
@@ -29,18 +33,15 @@ export interface IdleMeltParams {
   noiseSpeed: number;
   /** Flow only: the most a pixel's heading turns from straight out, degrees (under 90). */
   deflect: number;
-  /** Ms the moved pixels take to drop out: the idle melt's, once activity resumes, and a pushed
-   *  pixel's, over the end of its life. */
+  /** Ms a moved pixel lives once released; pixels sent out together run out together. */
+  life: number;
+  /** Ms over the end of its life a released pixel drops out across. */
   dissolveMs: number;
-  /** Dissolve: 0 an even Bayer dither, 1 clumps only. */
+  /** Drop-out: 0 an even Bayer dither, 1 clumps only. */
   clump: number;
-  /** Dissolve: CSS px of a clump. */
+  /** Drop-out: CSS px of a clump. */
   clumpSize: number;
-  /** Push: ms a sent-out pixel lives at most; with the speed, it sets the size of a held circle. */
-  pushLife: number;
-  /** Push: how much shorter a pixel's life may be, 0 all the same, 1 anywhere down to none. */
-  lifeSpread: number;
-  /** Push: screenshots a second while a push runs; a capture never overlaps the last. */
+  /** Press trigger: screenshots a second until it has dispersed; a capture never overlaps the last. */
   captureHz: number;
 }
 
@@ -57,11 +58,10 @@ export const DEFAULT_PARAMS: IdleMeltParams = {
   noiseScale: 0.15,
   noiseSpeed: 0.3,
   deflect: 60,
-  dissolveMs: 2500,
+  life: 2500,
+  dissolveMs: 1500,
   clump: 0.6,
   clumpSize: 12,
-  pushLife: 1200,
-  lifeSpread: 0.5,
   captureHz: 4,
 }
 
@@ -71,23 +71,22 @@ export type NumericKey = Exclude<keyof IdleMeltParams, "method">
 export interface SliderSpec { key: NumericKey; label: string; min: number; max: number; step: number; group?: string }
 
 export const SLIDERS: SliderSpec[] = [
-  { key: "speed", group: "Shared", label: "Speed px/step", min: 0.1, max: 12, step: 0.1 },
-  { key: "startRadius", label: "Start / push radius px", min: 1, max: 400, step: 1 },
+  { key: "speed", group: "Effect", label: "Speed px/step", min: 0.1, max: 12, step: 0.1 },
+  { key: "startRadius", label: "Start radius px", min: 1, max: 400, step: 1 },
+  { key: "growth", label: "Growth px/s", min: 0, max: 600, step: 1 },
+  { key: "maxRadiusPct", label: "Max radius %", min: 5, max: 100, step: 1 },
+  { key: "life", label: "Life ms", min: 100, max: 10000, step: 10 },
+  { key: "dissolveMs", label: "Drop-out dissolve ms", min: 100, max: 8000, step: 10 },
+  { key: "clump", label: "Clump", min: 0, max: 1, step: 0.01 },
+  { key: "clumpSize", label: "Clump px", min: 1, max: 64, step: 1 },
   { key: "simFps", label: "Sim fps", min: 5, max: 60, step: 1 },
   { key: "blockSize", label: "Block px", min: 1, max: 64, step: 1 },
   { key: "coverage", label: "Coverage", min: 0, max: 1, step: 0.01 },
   { key: "noiseScale", label: "Noise scale", min: 0.01, max: 1, step: 0.01 },
   { key: "noiseSpeed", label: "Noise speed", min: 0, max: 3, step: 0.01 },
   { key: "deflect", label: "Flow deflect °", min: 0, max: 89, step: 1 },
-  { key: "dissolveMs", label: "Drop-out dissolve ms", min: 100, max: 8000, step: 10 },
-  { key: "clump", label: "Clump", min: 0, max: 1, step: 0.01 },
-  { key: "clumpSize", label: "Clump px", min: 1, max: 64, step: 1 },
-  { key: "idleDelay", group: "Idle", label: "Idle delay ms", min: 500, max: 30000, step: 10 },
-  { key: "growth", label: "Growth px/s", min: 0, max: 600, step: 1 },
-  { key: "maxRadiusPct", label: "Max radius %", min: 5, max: 100, step: 1 },
-  { key: "pushLife", group: "Push", label: "Push life ms", min: 100, max: 10000, step: 10 },
-  { key: "lifeSpread", label: "Life spread", min: 0, max: 1, step: 0.01 },
-  { key: "captureHz", label: "Captures /s", min: 0.5, max: 30, step: 0.5 },
+  { key: "idleDelay", group: "Idle trigger", label: "Idle delay ms", min: 500, max: 30000, step: 10 },
+  { key: "captureHz", group: "Press trigger", label: "Captures /s", min: 0.5, max: 30, step: 0.5 },
 ]
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))

@@ -127,7 +127,7 @@ const IdleMeltPanel = forwardRef<HTMLDivElement, IdleMeltPanelProps>(({ params, 
           ))}
           <label className="flex items-center gap-1.5">
             <input type="checkbox" checked={hold} onChange={e => onHoldChange(e.target.checked)} />
-            <span>Hold (ignore activity)</span>
+            <span>Keep running (ignore activity)</span>
           </label>
           <div className="flex flex-wrap gap-1">
             <Button className="h-[22px] px-2" onClick={onTrigger}><span>Trigger now</span></Button>

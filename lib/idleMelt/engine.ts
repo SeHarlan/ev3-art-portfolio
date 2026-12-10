@@ -1,6 +1,6 @@
 // The idle melt's WebGL2 engine (SCOTT-1083 spike): a capture of the desktop into a ping-pong
-// feedback that moves pixels away from a focal point, idle or pushed by a click, then an output
-// pass that drops them out.
+// feedback that moves pixels away from a focal point, started by the idle delay or a press, then
+// an output pass that drops them out.
 import { THRESHOLDS } from "@/data/dither"
 import { link, target, Target, texture } from "@/lib/wallpaper/engine"
 import { IdleMeltParams, METHODS } from "./params"
@@ -8,7 +8,7 @@ import { OUTPUT_FRAG, RESET_FRAG, SIM_FRAG } from "./shaders"
 
 const BAYER_THRESHOLDS = new Float32Array(THRESHOLDS)
 
-/** 0 the idle melt, 1 a push from a click or hold. */
+/** 0 running, 1 released. */
 export type Mode = 0 | 1
 
 /** Per-step state the component owns; the rest comes from the params. */
@@ -16,13 +16,13 @@ export interface StepState {
   mode: Mode;
   /** The focal point, CSS px from the top-left. */
   cursor: { x: number; y: number };
-  /** Idle: CSS px around the cursor that move. */
+  /** Running: CSS px around the focal point that move. */
   radius: number;
-  /** Idle: distance and sampling wrap around the edges. */
+  /** Distance and sampling wrap around the edges. */
   wrap: boolean;
-  /** Push: this step sends out the pixels within the push radius. */
+  /** This step makes the pixels within the start radius live. */
   emit: boolean;
-  /** Push: life lost a step, 0–1. */
+  /** Released: life lost a step, 0–1. */
   decay: number;
   /** Seconds the effect has run. */
   time: number;
@@ -33,13 +33,13 @@ export interface StepState {
 export interface IdleMeltEngine {
   /** Sizes the canvas to the viewport and the sim to its CSS size, one sim pixel per CSS pixel. */
   resize: (cssWidth: number, cssHeight: number, dpr: number) => void;
-  /** Uploads a capture: the source for resets, and in push mode for dead pixels and sending out. */
+  /** Uploads a capture: the source for resets, dead pixels and emits. */
   setCapture: (capture: TexImageSource) => void;
   /** Fills the feedback with the capture, nothing moved, under a new noise seed. */
   reset: () => void;
   step: (params: IdleMeltParams, state: StepState) => void;
-  /** Draws the feedback; idle `level` 0–1 is how far the dissolve has gone. */
-  render: (params: IdleMeltParams, mode: Mode, level: number) => void;
+  /** Draws the feedback; released pixels drop out over the end of their lives. */
+  render: (params: IdleMeltParams) => void;
   clear: () => void;
   dispose: () => void;
 }
@@ -144,7 +144,6 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.uniform1i(u("u_emit"), state.emit ? 1 : 0)
     gl.uniform1f(u("u_emitRadius"), params.startRadius)
     gl.uniform1f(u("u_decay"), state.decay)
-    gl.uniform1f(u("u_lifeSpread"), params.lifeSpread)
     gl.uniform1i(u("u_method"), METHODS.indexOf(params.method))
     gl.uniform1f(u("u_frame"), state.frame)
     gl.uniform1f(u("u_time"), state.time)
@@ -160,17 +159,15 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     current = next
   }
 
-  const render = (params: IdleMeltParams, mode: Mode, level: number) => {
+  const render = (params: IdleMeltParams) => {
     if (!feedback.length) return
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.useProgram(outProg)
     gl.uniform1i(outU("u_sim"), 0)
     gl.uniform2f(outU("u_simResolution"), simW, simH)
-    gl.uniform1i(outU("u_mode"), mode)
-    gl.uniform1f(outU("u_level"), level)
-    // A pushed pixel dissolves over the last dissolveMs of its life.
-    gl.uniform1f(outU("u_fizzle"), Math.min(1, params.dissolveMs / params.pushLife))
+    // A released pixel drops out over the last dissolveMs of its life.
+    gl.uniform1f(outU("u_fizzle"), Math.min(1, params.dissolveMs / params.life))
     gl.uniform1fv(outU("u_bayer"), BAYER_THRESHOLDS)
     gl.uniform1f(outU("u_clump"), params.clump)
     gl.uniform1f(outU("u_clumpSize"), params.clumpSize)
