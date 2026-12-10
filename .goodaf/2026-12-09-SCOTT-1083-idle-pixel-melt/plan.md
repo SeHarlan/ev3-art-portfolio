@@ -72,6 +72,7 @@ Not verified: how each method looks and moves, left to Scott's check.
 - 2026-12-09 follow-up: the drop-out is a plain Bayer dither by default (Clump 0) with its cells scaled up by a new Dither px slider (default 4), so a batch dithers out in a visible ordered pattern; "I want a more interseting pattern for the dissolve/reset somethike like a bayer dither"
 - 2026-12-09 follow-up: the drop-out is blue noise: a 64×64 void-and-cluster tile made at start (about 50 ms), one CSS px a texel, offset anew each run; Bayer, Clump, Clump px and Dither px removed; "ok not that, maybe lets go more pure random, total blue noise"
 - 2026-12-09 follow-up: Drop-out dissolve default 1500 → 500 ms, so with a 2500 ms life the drop-out starts 2 s after release, not 1 s, and lasts 0.5 s; "that desolves starts too early and takes too long"
+- 2026-12-09 follow-up: drop-out back to the 1 px Bayer mixed with clump noise (Clump 0.6, Clump px 12), as at b71a025; blue noise and Dither px removed; the 500 ms dissolve kept; "no I dont like it revert to the first dissolve type before I asked for a bayer dithering pattern"
 ## Decisions
 
 - Normal: storage key `ev3-p95-idle-effect`, values `on` | `off`, default `on` during the spike, row label "Idle effect" (On / Off) under Background, because it follows `ev3-p95-wallpaper`. Reverse: rename the key or flip the default.
@@ -112,5 +113,6 @@ Not verified: how each method looks and moves, left to Scott's check.
 - Normal: the drop-out defaults to the 8×8 Bayer alone (Clump 0, was 0.6) at 4 CSS px a cell (Dither px, 1–32); since a batch shares one life, it steps through the Bayer order together. Clump still mixes noise in. Reverse: set Clump back to 0.6 and Dither px to 1.
 - Normal: the blue noise is generated in the browser by void-and-cluster (σ 1.5, cut off at 6 px) into a 64×64 R8 texture on unit 2, rather than shipping an image; it tiles seamlessly and is shifted by a random whole-texel offset each run so the same pixels don't drop first every time. This supersedes the Bayer, clump and Dither px decisions. Reverse: restore the Bayer and clump threshold in `OUTPUT_FRAG` from git history.
 - Normal: Drop-out dissolve defaults to 500 ms, keeping Life at 2500 ms, so pixels travel longer before thinning and thin faster. Reverse: set `dissolveMs` in `DEFAULT_PARAMS` back to 1500.
+- Normal: the drop-out pattern is back to the Bayer and clump threshold as it stood before the Bayer and blue-noise changes, superseding those two decisions; the 500 ms Drop-out dissolve default stays, since the revert named the pattern, not the timing. Reverse: set `dissolveMs` back to 1500 for the original timing too.
 
 ## Parked asks

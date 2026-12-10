@@ -125,25 +125,29 @@ void main() {
 
 /**
  * To the canvas, premultiplied. A live pixel at full life shows; a released one drops out once
- * its life falls under its own threshold, from a blue-noise tile at one CSS px a texel, offset
- * anew each run, scaled by u_fizzle, the share of a life the drop-out takes.
+ * its life falls under its own threshold, the 8×8 Bayer value mixed with clump noise, scaled by
+ * u_fizzle, the share of a life the drop-out takes.
  */
 export const OUTPUT_FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D u_sim;
 uniform vec2 u_simResolution;
 uniform float u_fizzle;
-uniform sampler2D u_blueNoise;
-uniform vec2 u_blueOffset;
+uniform float u_bayer[64];
+uniform float u_clump;
+uniform float u_clumpSize;
 in vec2 v_texCoord;
 out vec4 fragColor;
+${NOISE3D}
 void main() {
   vec4 c = texture(u_sim, v_texCoord);
   float a = c.a > 0.0 ? 1.0 : 0.0;
   if (a > 0.0 && c.a < 1.0) {
-    vec2 size = vec2(textureSize(u_blueNoise, 0));
     vec2 sp = floor(v_texCoord * u_simResolution);
-    float threshold = texelFetch(u_blueNoise, ivec2(mod(sp + u_blueOffset, size)), 0).r;
+    int x = int(sp.x);
+    int y = int(u_simResolution.y - 1.0 - sp.y);
+    float bayer = u_bayer[(y % 8) * 8 + (x % 8)];
+    float threshold = mix(bayer, noise3D(vec3(sp / u_clumpSize, 3.0)), u_clump);
     a = c.a > threshold * u_fizzle ? 1.0 : 0.0;
   }
   fragColor = vec4(c.rgb * a, a);

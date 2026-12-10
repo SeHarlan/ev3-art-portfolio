@@ -1,13 +1,12 @@
 // The idle melt's WebGL2 engine (SCOTT-1083 spike): a capture of the desktop into a ping-pong
 // feedback that moves pixels away from a focal point, started by the idle delay or a press, then
 // an output pass that drops them out.
+import { THRESHOLDS } from "@/data/dither"
 import { link, target, Target, texture } from "@/lib/wallpaper/engine"
-import { blueNoise } from "./blueNoise"
 import { IdleMeltParams } from "./params"
 import { OUTPUT_FRAG, RESET_FRAG, SIM_FRAG } from "./shaders"
 
-// Texels a side of the drop-out's blue-noise tile.
-const BLUE_NOISE_SIZE = 64
+const BAYER_THRESHOLDS = new Float32Array(THRESHOLDS)
 
 /** 0 running, 1 released. */
 export type Mode = 0 | 1
@@ -72,16 +71,6 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
   gl.disable(gl.BLEND)
 
   const captureTex = texture(gl, 1, 1)
-  // Unit 2 holds the drop-out's blue noise throughout.
-  const blueTex = gl.createTexture()
-  gl.activeTexture(gl.TEXTURE2)
-  gl.bindTexture(gl.TEXTURE_2D, blueTex)
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, BLUE_NOISE_SIZE, BLUE_NOISE_SIZE, 0, gl.RED, gl.UNSIGNED_BYTE, blueNoise(BLUE_NOISE_SIZE))
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
-  gl.activeTexture(gl.TEXTURE0)
   let simW = 1
   let simH = 1
   let feedback: Target[] = []
@@ -134,7 +123,7 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.useProgram(simProg)
     gl.uniform3f(simU("u_seedOffset"), ...seed)
     gl.useProgram(outProg)
-    gl.uniform2f(outU("u_blueOffset"), Math.floor(Math.random() * BLUE_NOISE_SIZE), Math.floor(Math.random() * BLUE_NOISE_SIZE))
+    gl.uniform3f(outU("u_seedOffset"), ...seed)
   }
 
   const step = (params: IdleMeltParams, state: StepState) => {
@@ -179,7 +168,9 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.uniform2f(outU("u_simResolution"), simW, simH)
     // A released pixel drops out over the last dissolveMs of its life.
     gl.uniform1f(outU("u_fizzle"), Math.min(1, params.dissolveMs / params.life))
-    gl.uniform1i(outU("u_blueNoise"), 2)
+    gl.uniform1fv(outU("u_bayer"), BAYER_THRESHOLDS)
+    gl.uniform1f(outU("u_clump"), params.clump)
+    gl.uniform1f(outU("u_clumpSize"), params.clumpSize)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, feedback[current].tex)
     draw()
@@ -194,7 +185,6 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
   const dispose = () => {
     freeTargets()
     gl.deleteTexture(captureTex)
-    gl.deleteTexture(blueTex)
     gl.deleteBuffer(quad)
     // No loseContext: React's dev double-mount reuses the same canvas (the wallpaper's lesson).
     for (const p of [resetProg, simProg, outProg]) gl.deleteProgram(p)

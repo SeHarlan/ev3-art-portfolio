@@ -34,6 +34,10 @@ export interface IdleMeltParams {
   life: number;
   /** Ms over the end of its life a released pixel drops out across. */
   dissolveMs: number;
+  /** Drop-out: 0 an even Bayer dither, 1 clumps only. */
+  clump: number;
+  /** Drop-out: CSS px of a clump. */
+  clumpSize: number;
   /** Press trigger: screenshots a second until it has dispersed; a capture never overlaps the last. */
   captureHz: number;
 }
@@ -53,6 +57,8 @@ export const DEFAULT_PARAMS: IdleMeltParams = {
   edgeBlock: 16,
   life: 2500,
   dissolveMs: 500,
+  clump: 0.6,
+  clumpSize: 12,
   captureHz: 4,
 }
 
@@ -68,6 +74,8 @@ export const SLIDERS: SliderSpec[] = [
   { key: "maxRadiusPct", label: "Max radius %", min: 5, max: 100, step: 1 },
   { key: "life", label: "Life ms", min: 100, max: 10000, step: 10 },
   { key: "dissolveMs", label: "Drop-out dissolve ms", min: 100, max: 8000, step: 10 },
+  { key: "clump", label: "Clump", min: 0, max: 1, step: 0.01 },
+  { key: "clumpSize", label: "Clump px", min: 1, max: 64, step: 1 },
   { key: "simFps", label: "Sim fps", min: 5, max: 60, step: 1 },
   { key: "blockSize", label: "Block px", min: 1, max: 64, step: 1 },
   { key: "coverage", label: "Coverage", min: 0, max: 1, step: 0.01 },
