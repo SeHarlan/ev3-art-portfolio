@@ -3,7 +3,7 @@
 // an output pass that drops them out.
 import { THRESHOLDS } from "@/data/dither"
 import { link, target, Target, texture } from "@/lib/wallpaper/engine"
-import { IdleMeltParams } from "./params"
+import { dropOutShare, IdleMeltParams } from "./params"
 import { OUTPUT_FRAG, RESET_FRAG, SIM_FRAG } from "./shaders"
 
 const BAYER_THRESHOLDS = new Float32Array(THRESHOLDS)
@@ -151,6 +151,7 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.uniform1f(u("u_holdTime"), state.holdTime)
     gl.uniform1f(u("u_stepTime"), state.stepTime)
     gl.uniform1f(u("u_spawnStagger"), params.spawnStagger)
+    gl.uniform1f(u("u_fizzle"), dropOutShare(params))
     gl.uniform1f(u("u_frame"), state.frame)
     gl.uniform1f(u("u_time"), state.time)
     gl.uniform1f(u("u_speed"), params.speed)
@@ -173,8 +174,7 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.useProgram(outProg)
     gl.uniform1i(outU("u_sim"), 0)
     gl.uniform2f(outU("u_simResolution"), simW, simH)
-    // A released pixel drops out over the last dissolveMs of its life.
-    gl.uniform1f(outU("u_fizzle"), Math.min(1, params.dissolveMs / params.life))
+    gl.uniform1f(outU("u_fizzle"), dropOutShare(params))
     gl.uniform1fv(outU("u_bayer"), BAYER_THRESHOLDS)
     gl.uniform1f(outU("u_clump"), params.clump)
     gl.uniform1f(outU("u_clumpSize"), params.clumpSize)

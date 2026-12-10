@@ -49,6 +49,8 @@ uniform float u_decay;
 uniform float u_holdTime;
 uniform float u_stepTime;
 uniform float u_spawnStagger;
+// The share of a life the drop-out takes.
+uniform float u_fizzle;
 uniform float u_frame;
 uniform float u_time;
 uniform float u_speed;
@@ -135,8 +137,9 @@ void main() {
       fragColor = vec4(c.rgb, (128.0 + floor((1.0 - u_spawnStagger * age) * 127.0 + r)) / 255.0);
       return;
     }
-    // Released: the life starts where the age left it.
-    level = max(1.0, floor(held * 127.0 + r));
+    // Released: the life starts where the age left it, spread over the time before the drop-out
+    // so no pixel starts dropping out the moment it's let go.
+    level = max(1.0, floor((u_fizzle + (1.0 - u_fizzle) * held) * 127.0 + r));
   }
   level -= floor(u_decay * 127.0 + r);
   if (level <= 0.0) { fragColor = vec4(capture, 0.0); return; }

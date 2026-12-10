@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from "react"
 import { useWindowsContext } from "@/context/WindowsProvider"
 import { captureDesktop } from "@/lib/idleMelt/capture"
 import { createIdleMeltEngine, Mode } from "@/lib/idleMelt/engine"
-import { DEFAULT_PARAMS, IdleMeltParams, mergeParams } from "@/lib/idleMelt/params"
+import { DEFAULT_PARAMS, IdleMeltParams, lifeSpan, mergeParams } from "@/lib/idleMelt/params"
 import IdleMeltPanel from "./IdleMeltPanel"
 
-const TUNE_STORAGE_KEY = "ev3-p95-idle-melt-tune"
+// v2: tunings saved before Life and the release delay existed are dropped, not merged.
+const TUNE_STORAGE_KEY = "ev3-p95-idle-melt-tune-v2"
 const ACTIVITY_EVENTS = ["pointermove", "pointerdown", "wheel", "keydown", "touchstart"] as const
 // Steps a frame may catch up on after a slow frame.
 const MAX_STEPS_PER_FRAME = 2
@@ -45,11 +46,12 @@ const pushesAt = (target: EventTarget | null): boolean =>
   target instanceof Element && !!target.closest("#window-container") && !target.closest("[data-window-part]")
 
 /**
- * Whether art is up: an image, video, iframe or canvas in a window's content, not a selection
- * window's thumbs nor anything under ART_MIN_PX a side (a visually hidden image is 1 px).
+ * Whether art is up: an image, video, iframe or canvas in a window's content, not in a
+ * minimized window (inert) nor a selection window's thumbs, nor under ART_MIN_PX a side (a
+ * visually hidden image is 1 px).
  */
 const artShowing = () => Array.from(document.querySelectorAll(ART_SELECTOR)).some(el => {
-  if (el.closest("[data-work-selector]")) return false
+  if (el.closest("[inert], [data-work-selector]")) return false
   const r = el.getBoundingClientRect()
   return r.width >= ART_MIN_PX && r.height >= ART_MIN_PX
 })
@@ -59,7 +61,8 @@ const artShowing = () => Array.from(document.querySelectorAll(ART_SELECTOR)).som
  * no activity, or on a press on the desktop or a window's chrome, a capture of the desktop whose
  * pixels move outward from the focal point over a widening radius, wrapping round the edges.
  * Activity (idle) or letting go (press) releases them: each drops out by the end of its life.
- * Lives start Release delay after the release. Nothing runs while art is up on the page. A
+ * Lives start Release delay after the release. Nothing starts while art is up on the page,
+ * and art coming up releases a run with no delay. A
  * press recaptures at the set rate while it runs, and its focal point follows the pointer; a
  * press during a release leaves the released pixels dissolving. A fixed canvas over everything, outside <main>, so the capture never sees it, nor the panel.
  */
@@ -251,16 +254,15 @@ const IdleMeltOverlay = () => {
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
       if (state !== "running" && state !== "dissolving") return
-      // Art came up: the effect stops at once.
+      const p = paramsRef.current
+      // Art came up: nothing new moves, and lives start ticking now, so what's out dissolves.
       if (now - artCheckedAt >= ART_CHECK_MS) {
         artCheckedAt = now
         if (artShowing()) {
-          toIdle()
-          scheduleFromLastActivity()
-          return
+          if (state === "running") release()
+          releasedAt = Math.min(releasedAt, now - p.releaseDelay)
         }
       }
-      const p = paramsRef.current
       // Hidden tabs get no frames; a long gap doesn't become a burst.
       const dt = Math.min(now - last, 100)
       last = now
@@ -275,7 +277,7 @@ const IdleMeltOverlay = () => {
       canvas.dataset.radius = String(Math.round(radius))
       let stepped = false
       // Released, lives wait out the release delay before they tick.
-      const decay = state === "dissolving" && now - releasedAt < p.releaseDelay ? 0 : stepMs / p.life
+      const decay = state === "dissolving" && now - releasedAt < p.releaseDelay ? 0 : stepMs / lifeSpan(p)
       while (carry >= stepMs) {
         carry -= stepMs
         const emit = emitPending
@@ -287,7 +289,7 @@ const IdleMeltOverlay = () => {
       }
       if (stepped) gl.render(p)
       if (trigger === "press" && state === "running" && !pressed) release()
-      if (state === "dissolving" && now - releasedAt > p.releaseDelay + p.life * RELEASE_TAIL) {
+      if (state === "dissolving" && now - releasedAt > p.releaseDelay + lifeSpan(p) * RELEASE_TAIL) {
         toIdle()
         scheduleFromLastActivity()
         return

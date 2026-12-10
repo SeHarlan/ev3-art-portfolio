@@ -30,7 +30,7 @@ export interface IdleMeltParams {
   edgeRough: number;
   /** CSS px of a block of the live area's edge. */
   edgeBlock: number;
-  /** Ms the newest pixel lives once released; pixels that came live together run out together. */
+  /** Ms the newest pixel lives once released (at least the drop-out dissolve); pixels that came live together run out together. */
   life: number;
   /** Ms after a release before any life starts ticking; pixels keep moving meanwhile. */
   releaseDelay: number;
@@ -94,6 +94,12 @@ export const SLIDERS: SliderSpec[] = [
   { key: "maxRadiusPct", label: "Max radius %", min: 5, max: 100, step: 1 },
   { key: "captureHz", group: "Press trigger", label: "Captures /s", min: 0.5, max: 30, step: 0.5 },
 ]
+
+/** Ms the newest released pixel lives: Life, or the drop-out dissolve when that's longer. */
+export const lifeSpan = (p: IdleMeltParams) => Math.max(p.life, p.dissolveMs)
+
+/** The share of a life span the drop-out takes. */
+export const dropOutShare = (p: IdleMeltParams) => p.dissolveMs / lifeSpan(p)
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
 
