@@ -139,7 +139,8 @@ const LiveWallpaper = () => {
       if (now - artCheckedAt >= ART_CHECK_MS) {
         artCheckedAt = now
         settle = artShowing()
-        canvas.dataset.settle = String(settle)
+        // Written on change only: a write dirties snapdom's mutation observer for the melt's captures.
+        if (canvas.dataset.settle !== String(settle)) canvas.dataset.settle = String(settle)
       }
       const due = carry >= 1000 / SIM_FPS
       const still = reducedMotion.matches && !pendingReset
