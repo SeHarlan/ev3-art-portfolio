@@ -13,14 +13,23 @@ void main() {
   gl_Position = vec4(a_position, 0.0, 1.0);
 }`
 
-// The PCG hash both noise and the sim's random() build on; the idle melt (SCOTT-1083) shares it.
-export const PCG3D = `
+// The PCG hash both noise and the sim's random() build on.
+const PCG3D = `
 uvec3 pcg3d(uvec3 v) {
   v = v * 1664525u + 1013904223u;
   v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
   v ^= v >> 16u;
   v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
   return v;
+}
+`
+
+/** Techtonic's stepped shift: a fractional rate becomes whole pixels on some frames. Shared with the idle melt (SCOTT-1083). */
+export const STEPPED_SHIFT = `
+float steppedTexelShift(float v, float frame) {
+  float whole = floor(v);
+  float fr = v - whole;
+  return whole + floor(frame * fr) - floor((frame - 1.0) * fr);
 }
 `
 
@@ -177,12 +186,7 @@ float random(vec2 st) {
   return float(h.x) * (1.0 / 4294967296.0);
 }
 
-float steppedTexelShift(float v, float frame) {
-  float whole = floor(v);
-  float fr = v - whole;
-  return whole + floor(frame * fr) - floor((frame - 1.0) * fr);
-}
-
+${STEPPED_SHIFT}
 void decodeMaskDirections(vec2 uv, float hThresh, float vThresh,
                           out bool hMoves, out bool vMoves, out float hDir, out float vDir) {
   vec4 m = texture(u_movementShapeTex, uv);

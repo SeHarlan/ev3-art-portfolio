@@ -3,8 +3,9 @@
 // alpha a pixel's state in levels: 0 dead (it shows the live page, transparent), 1–127
 // released with that much of a life left, 128–255 held, its place in the order it came live.
 // Two phases:
-// - running (mode 0): every pixel moves; every dead one within the radius comes live and held. Nothing held dies: its level holds its age as a share of the run, the first
-//   caught at 1 − stagger, the newest at 1, rescaled each step as the run lengthens.
+// - running (mode 0): every pixel moves; every dead one within the radius comes live and held.
+//   Nothing held dies: its level holds its age as a share of the run, the first caught at
+//   1 − stagger, the newest at 1, rescaled each step as the run lengthens.
 // - released (mode 1): every held pixel turns released with the life its age left it, so
 //   pixels drop out in the order they came live, and those that came live together run out
 //   together.
@@ -12,7 +13,7 @@
 // leaves it dissolving and catches only dead pixels.
 // Edges wrap: distance and sampling run on a torus.
 
-import { NOISE3D } from "@/lib/wallpaper/shaders"
+import { NOISE3D, STEPPED_SHIFT } from "@/lib/wallpaper/shaders"
 
 /** The capture into the feedback: its content, nothing moved yet. */
 export const RESET_FRAG = `#version 300 es
@@ -39,7 +40,6 @@ precision highp float;
 uniform sampler2D u_prev;
 uniform sampler2D u_capture;
 uniform int u_mode;
-uniform bool u_wrap;
 uniform vec2 u_resolution;
 uniform vec2 u_cursor;
 uniform float u_radius;
@@ -63,17 +63,10 @@ uniform float u_edgeBlock;
 in vec2 v_texCoord;
 out vec4 fragColor;
 ${NOISE3D}
-
-// Techtonic's stepped shift: a fractional rate becomes whole pixels on some frames.
-float steppedShift(float v, float frame) {
-  float whole = floor(v);
-  float fr = v - whole;
-  return whole + floor(frame * fr) - floor((frame - 1.0) * fr);
-}
-
-// An offset on the torus when wrapping: the shortest way round.
+${STEPPED_SHIFT}
+// An offset on the torus: the shortest way round.
 vec2 wrapOffset(vec2 o) {
-  return u_wrap ? o - u_resolution * floor(o / u_resolution + 0.5) : o;
+  return o - u_resolution * floor(o / u_resolution + 0.5);
 }
 
 // Whether p lies within radius r of the focal point, the edge ragged in blocks: an edge block is
@@ -97,7 +90,7 @@ bool moveStep(vec2 p, out vec2 d) {
   // The gate: which blocks move now.
   if (noise3D(vec3(cell * u_noiseScale, t)) > u_coverage) return false;
 
-  float amount = steppedShift(u_speed, u_frame);
+  float amount = steppedTexelShift(u_speed, u_frame);
   if (amount == 0.0) return false;
   vec2 st = cell * u_noiseScale;
   float h = noise3D(vec3(st + vec2(-outward.x * t, 0.0) + 11.31, t * 0.5 + 1.1));
@@ -115,9 +108,7 @@ void main() {
   vec4 c = self;
   vec2 d;
   if (moveStep(p, d)) {
-    vec2 uv = (p - d) / u_resolution;
-    if (u_wrap) uv = fract(uv);
-    c = texture(u_prev, uv);
+    c = texture(u_prev, fract((p - d) / u_resolution));
   }
   // Every dead pixel in the area, moving or not, so no gap is left there for a moving pixel to
   // pull once released.

@@ -1,25 +1,20 @@
 // The idle melt's WebGL2 engine (SCOTT-1083): a capture of the desktop into a ping-pong
 // feedback that moves pixels away from a focal point, started by the idle delay or a press, then
 // an output pass that drops them out.
-import { THRESHOLDS } from "@/data/dither"
-import { link, target, Target, texture } from "@/lib/wallpaper/engine"
-import { dropOutShare, IdleMeltParams } from "./params"
+import { BAYER_THRESHOLDS, link, quad, target, Target, texture, uniforms } from "@/lib/wallpaper/engine"
+import { DEFAULT_PARAMS as p, dropOutShare } from "./params"
 import { OUTPUT_FRAG, RESET_FRAG, SIM_FRAG } from "./shaders"
-
-const BAYER_THRESHOLDS = new Float32Array(THRESHOLDS)
 
 /** 0 running, 1 released. */
 export type Mode = 0 | 1
 
-/** Per-step state the component owns; the rest comes from the params. */
+/** Per-step state the component owns; the rest is the fixed params, set once. */
 export interface StepState {
   mode: Mode;
   /** The focal point, CSS px from the top-left. */
   cursor: { x: number; y: number };
   /** Running: CSS px around the focal point that come live. */
   radius: number;
-  /** Distance and sampling wrap around the edges. */
-  wrap: boolean;
   /** This step makes the pixels within the start radius live. */
   emit: boolean;
   /** Released: life lost a step, 0–1. */
@@ -43,9 +38,9 @@ export interface IdleMeltEngine {
   setCapture: (capture: TexImageSource) => void;
   /** Fills the feedback with the capture, nothing moved, under a new noise seed. */
   reset: () => void;
-  step: (params: IdleMeltParams, state: StepState) => void;
+  step: (state: StepState) => void;
   /** Draws the feedback; released pixels drop out over the end of their lives. */
-  render: (params: IdleMeltParams) => void;
+  render: () => void;
   clear: () => void;
   dispose: () => void;
 }
@@ -58,23 +53,32 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
   const resetProg = link(gl, RESET_FRAG)
   const simProg = link(gl, SIM_FRAG)
   const outProg = link(gl, OUTPUT_FRAG)
-  const uniforms = (program: WebGLProgram) => {
-    const cache = new Map<string, WebGLUniformLocation | null>()
-    return (name: string) => {
-      if (!cache.has(name)) cache.set(name, gl.getUniformLocation(program, name))
-      return cache.get(name)!
-    }
-  }
-  const resetU = uniforms(resetProg)
-  const simU = uniforms(simProg)
-  const outU = uniforms(outProg)
+  const resetU = uniforms(gl, resetProg)
+  const simU = uniforms(gl, simProg)
+  const outU = uniforms(gl, outProg)
+  const quadBuffer = quad(gl)
 
-  const quad = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, quad)
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
-  gl.enableVertexAttribArray(0)
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-  gl.disable(gl.BLEND)
+  // The params are fixed: their uniforms and the texture units are set once.
+  gl.useProgram(resetProg)
+  gl.uniform1i(resetU("u_capture"), 1)
+  gl.useProgram(simProg)
+  gl.uniform1i(simU("u_prev"), 0)
+  gl.uniform1i(simU("u_capture"), 1)
+  gl.uniform1f(simU("u_emitRadius"), p.startRadius)
+  gl.uniform1f(simU("u_spawnStagger"), p.spawnStagger)
+  gl.uniform1f(simU("u_fizzle"), dropOutShare(p))
+  gl.uniform1f(simU("u_speed"), p.speed)
+  gl.uniform1f(simU("u_blockSize"), p.blockSize)
+  gl.uniform1f(simU("u_noiseScale"), p.noiseScale)
+  gl.uniform1f(simU("u_noiseSpeed"), p.noiseSpeed)
+  gl.uniform1f(simU("u_edgeRough"), p.edgeRough)
+  gl.uniform1f(simU("u_edgeBlock"), p.edgeBlock)
+  gl.useProgram(outProg)
+  gl.uniform1i(outU("u_sim"), 0)
+  gl.uniform1f(outU("u_fizzle"), dropOutShare(p))
+  gl.uniform1fv(outU("u_bayer"), BAYER_THRESHOLDS)
+  gl.uniform1f(outU("u_clump"), p.clump)
+  gl.uniform1f(outU("u_clumpSize"), p.clumpSize)
 
   const captureTex = texture(gl, 1, 1)
   let simW = 1
@@ -104,6 +108,10 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
       simH = h
       freeTargets()
       feedback = [target(gl, simW, simH), target(gl, simW, simH)]
+      gl.useProgram(simProg)
+      gl.uniform2f(simU("u_resolution"), simW, simH)
+      gl.useProgram(outProg)
+      gl.uniform2f(outU("u_simResolution"), simW, simH)
     }
   }
 
@@ -122,7 +130,6 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.bindFramebuffer(gl.FRAMEBUFFER, feedback[current].fbo)
     gl.viewport(0, 0, simW, simH)
     gl.useProgram(resetProg)
-    gl.uniform1i(resetU("u_capture"), 1)
     draw()
 
     const seed: [number, number, number] = [Math.random() * 1000, Math.random() * 1000, Math.random() * 1000]
@@ -132,54 +139,34 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.uniform3f(outU("u_seedOffset"), ...seed)
   }
 
-  const step = (params: IdleMeltParams, state: StepState) => {
+  const step = (state: StepState) => {
     if (!feedback.length) return
     const next = 1 - current
     gl.bindFramebuffer(gl.FRAMEBUFFER, feedback[next].fbo)
     gl.viewport(0, 0, simW, simH)
     gl.useProgram(simProg)
-    const u = simU
-    gl.uniform1i(u("u_prev"), 0)
-    gl.uniform1i(u("u_capture"), 1)
-    gl.uniform1i(u("u_mode"), state.mode)
-    gl.uniform1i(u("u_wrap"), state.wrap ? 1 : 0)
-    gl.uniform2f(u("u_resolution"), simW, simH)
+    gl.uniform1i(simU("u_mode"), state.mode)
     // GL's y runs up from the bottom.
-    gl.uniform2f(u("u_cursor"), state.cursor.x, simH - state.cursor.y)
-    gl.uniform1f(u("u_radius"), state.radius)
-    gl.uniform1i(u("u_emit"), state.emit ? 1 : 0)
-    gl.uniform1f(u("u_emitRadius"), params.startRadius)
-    gl.uniform1f(u("u_decay"), state.decay)
-    gl.uniform1f(u("u_holdTime"), state.holdTime)
-    gl.uniform1f(u("u_stepTime"), state.stepTime)
-    gl.uniform1f(u("u_spawnStagger"), params.spawnStagger)
-    gl.uniform1f(u("u_fizzle"), dropOutShare(params))
-    gl.uniform1f(u("u_frame"), state.frame)
-    gl.uniform1f(u("u_time"), state.time)
-    gl.uniform1f(u("u_speed"), params.speed)
-    gl.uniform1f(u("u_blockSize"), params.blockSize)
-    gl.uniform1f(u("u_coverage"), state.coverage)
-    gl.uniform1f(u("u_noiseScale"), params.noiseScale)
-    gl.uniform1f(u("u_noiseSpeed"), params.noiseSpeed)
-    gl.uniform1f(u("u_edgeRough"), params.edgeRough)
-    gl.uniform1f(u("u_edgeBlock"), params.edgeBlock)
+    gl.uniform2f(simU("u_cursor"), state.cursor.x, simH - state.cursor.y)
+    gl.uniform1f(simU("u_radius"), state.radius)
+    gl.uniform1i(simU("u_emit"), state.emit ? 1 : 0)
+    gl.uniform1f(simU("u_decay"), state.decay)
+    gl.uniform1f(simU("u_holdTime"), state.holdTime)
+    gl.uniform1f(simU("u_stepTime"), state.stepTime)
+    gl.uniform1f(simU("u_frame"), state.frame)
+    gl.uniform1f(simU("u_time"), state.time)
+    gl.uniform1f(simU("u_coverage"), state.coverage)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, feedback[current].tex)
     draw()
     current = next
   }
 
-  const render = (params: IdleMeltParams) => {
+  const render = () => {
     if (!feedback.length) return
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.useProgram(outProg)
-    gl.uniform1i(outU("u_sim"), 0)
-    gl.uniform2f(outU("u_simResolution"), simW, simH)
-    gl.uniform1f(outU("u_fizzle"), dropOutShare(params))
-    gl.uniform1fv(outU("u_bayer"), BAYER_THRESHOLDS)
-    gl.uniform1f(outU("u_clump"), params.clump)
-    gl.uniform1f(outU("u_clumpSize"), params.clumpSize)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, feedback[current].tex)
     draw()
@@ -194,9 +181,9 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
   const dispose = () => {
     freeTargets()
     gl.deleteTexture(captureTex)
-    gl.deleteBuffer(quad)
+    gl.deleteBuffer(quadBuffer)
     // No loseContext: React's dev double-mount reuses the same canvas (the wallpaper's lesson).
-    for (const p of [resetProg, simProg, outProg]) gl.deleteProgram(p)
+    for (const prog of [resetProg, simProg, outProg]) gl.deleteProgram(prog)
   }
 
   return { resize, setCapture, reset, step, render, clear, dispose }

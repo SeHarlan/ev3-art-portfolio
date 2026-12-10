@@ -24,7 +24,7 @@ const EXTRA_SHAPE_THRESHOLD = 0.0567
 const EXTRA_STUTTER_THRESHOLD = 0.2
 const BLOCK_TIME_MULT = 1.1
 
-const BAYER_THRESHOLDS = new Float32Array(THRESHOLDS)
+export const BAYER_THRESHOLDS = new Float32Array(THRESHOLDS)
 
 /** The output pass: 0 as is, 1 gray, 2 1-bit Bayer dither. */
 export type OutputMode = 0 | 1 | 2
@@ -44,7 +44,7 @@ export interface WallpaperEngine {
    * One sim step; with `fullReset`, the whole feedback becomes the source. With `settle`, nothing
    * moves and every region heals back to the icon.
    */
-  step: (fullReset: boolean, settle?: boolean) => void;
+  step: (fullReset: boolean, settle: boolean) => void;
   /** Draws the feedback to the canvas with the palette treatment. */
   render: (mode: OutputMode) => void;
   /** Clears the canvas to transparent, so the plain color shows. */
@@ -52,8 +52,7 @@ export interface WallpaperEngine {
   dispose: () => void;
 }
 
-/** Compiles one shader stage; throws with the info log on failure. Shared with the idle melt (SCOTT-1083). */
-export const compile = (gl: WebGL2RenderingContext, type: number, source: string): WebGLShader => {
+const compile =(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader => {
   const shader = gl.createShader(type)!
   gl.shaderSource(shader, source)
   gl.compileShader(shader)
@@ -70,6 +69,26 @@ export const link = (gl: WebGL2RenderingContext, frag: string): WebGLProgram => 
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "program link failed")
   return program
+}
+
+/** Uniform locations of `program`, each looked up once. */
+export const uniforms = (gl: WebGL2RenderingContext, program: WebGLProgram) => {
+  const cache = new Map<string, WebGLUniformLocation | null>()
+  return (name: string) => {
+    if (!cache.has(name)) cache.set(name, gl.getUniformLocation(program, name))
+    return cache.get(name)!
+  }
+}
+
+/** Binds the full-screen quad `link`'s vertex shader draws, blending off; returns its buffer. */
+export const quad = (gl: WebGL2RenderingContext): WebGLBuffer => {
+  const buffer = gl.createBuffer()!
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+  gl.enableVertexAttribArray(0)
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+  gl.disable(gl.BLEND)
+  return buffer
 }
 
 /** An empty RGBA8 texture, nearest-neighbor, clamped to its edges. */
@@ -109,25 +128,12 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
   const shapeProg = link(gl, MOVEMENT_SHAPE_FRAG)
   const simProg = link(gl, SIM_FRAG)
   const outProg = link(gl, OUTPUT_FRAG)
-  // Uniform locations, each looked up once.
-  const uniforms = (program: WebGLProgram) => {
-    const cache = new Map<string, WebGLUniformLocation | null>()
-    return (name: string) => {
-      if (!cache.has(name)) cache.set(name, gl.getUniformLocation(program, name))
-      return cache.get(name)!
-    }
-  }
-  const noiseU = uniforms(noiseProg)
-  const shapeU = uniforms(shapeProg)
-  const simU = uniforms(simProg)
-  const outU = uniforms(outProg)
+  const noiseU = uniforms(gl, noiseProg)
+  const shapeU = uniforms(gl, shapeProg)
+  const simU = uniforms(gl, simProg)
+  const outU = uniforms(gl, outProg)
 
-  const quad = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, quad)
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
-  gl.enableVertexAttribArray(0)
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
-  gl.disable(gl.BLEND)
+  const quadBuffer = quad(gl)
 
   // The icon, nearest-neighbor both ways, so its pixels stay hard.
   const source = texture(gl, 1, 1)
@@ -261,7 +267,7 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
 
   const draw = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
 
-  const step = (fullReset: boolean, settle = false) => {
+  const step = (fullReset: boolean, settle: boolean) => {
     if (!noise || !shape) return
     const time = frame / SIM_FPS
 
@@ -327,7 +333,7 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
   const dispose = () => {
     freeTargets()
     gl.deleteTexture(source)
-    gl.deleteBuffer(quad)
+    gl.deleteBuffer(quadBuffer)
     // No loseContext: React's dev double-mount reuses the same canvas, and a lost context can't
     // be had back synchronously. The context goes with the canvas on unmount.
     for (const p of [noiseProg, shapeProg, simProg, outProg]) gl.deleteProgram(p)

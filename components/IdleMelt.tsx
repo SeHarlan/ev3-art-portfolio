@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import { useWindowsContext } from "@/context/WindowsProvider"
-import { artShowing } from "@/lib/art"
+import { ART_CHECK_MS, artShowing } from "@/lib/art"
 import { captureDesktop } from "@/lib/idleMelt/capture"
 import { createIdleMeltEngine, Mode } from "@/lib/idleMelt/engine"
 import { DEFAULT_PARAMS as p, lifeSpan } from "@/lib/idleMelt/params"
@@ -10,8 +10,6 @@ const ACTIVITY_EVENTS = ["pointermove", "pointerdown", "wheel", "keydown", "touc
 const MAX_STEPS_PER_FRAME = 2
 // A release ends this long after its lives start, in lives: a margin over the 8-bit rounding.
 const RELEASE_TAIL = 1.1
-// Ms between checks for art while the effect runs.
-const ART_CHECK_MS = 250
 
 /**
  * idle: waiting out the delay; capturing: the idle trigger's capture running; running: pixels
@@ -33,11 +31,10 @@ const pushesAt = (target: EventTarget | null): boolean =>
  * no activity, or on a press on the desktop or a window's chrome, a capture of the desktop whose
  * pixels move outward from the focal point over a widening radius, wrapping round the edges.
  * Activity (idle) or letting go (press) releases them: each drops out by the end of its life.
- * Lives start Release delay after the release. Nothing starts while art is up on the page,
- * and art coming up releases a run with no delay. A
- * press recaptures at the set rate while it runs, and its focal point follows the pointer; a
- * press during a release leaves the released pixels dissolving. A fixed canvas over everything,
- * outside <main>, so the capture never sees it.
+ * Lives start Release delay after the release. Nothing starts while art is up on the page, and
+ * art coming up releases a run with no delay. A press recaptures at the set rate while it runs,
+ * and its focal point follows the pointer; a press during a release leaves the released pixels
+ * dissolving. A fixed canvas over everything, outside <main>, so the capture never sees it.
  */
 const IdleMeltOverlay = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -84,6 +81,8 @@ const IdleMeltOverlay = () => {
     let frame = 0
     let releasedAt = 0
     let artCheckedAt = 0
+    // The widest the idle trigger's area gets, CSS px; set at each run, since a resize ends one.
+    let maxRadius = 0
     // The pointer is down; the start radius still to come live; a press waiting on its capture.
     let pressed = false
     let emitPending = false
@@ -153,6 +152,7 @@ const IdleMeltOverlay = () => {
       }
       trigger = kind
       canvas.dataset.trigger = kind
+      maxRadius = (Math.hypot(canvas.clientWidth, canvas.clientHeight) * p.maxRadiusPct) / 100
       center = at
       activeTime = 0
       holdTime = 0
@@ -208,9 +208,8 @@ const IdleMeltOverlay = () => {
       if (mode === 0) activeTime += dt / 1000
       const stepMs = 1000 / p.simFps
       carry = Math.min(carry + dt, stepMs * MAX_STEPS_PER_FRAME)
-      const diagonal = Math.hypot(canvas.clientWidth, canvas.clientHeight)
       // A press holds its start radius; only the idle trigger widens.
-      const radius = trigger === "press" ? p.startRadius : Math.min(p.startRadius + p.growth * activeTime, (diagonal * p.maxRadiusPct) / 100)
+      const radius = trigger === "press" ? p.startRadius : Math.min(p.startRadius + p.growth * activeTime, maxRadius)
       let stepped = false
       // Released, lives wait out the release delay before they tick.
       const decay = state === "dissolving" && now - releasedAt < p.releaseDelay ? 0 : stepMs / lifeSpan(p)
@@ -218,12 +217,12 @@ const IdleMeltOverlay = () => {
         carry -= stepMs
         const emit = emitPending
         emitPending = false
-        gl.step(p, { mode, cursor: center, radius, wrap: true, emit, decay, holdTime, stepTime: stepMs / 1000, coverage: trigger === "press" ? p.pressCoverage : p.coverage, time: runTime, frame })
+        gl.step({ mode, cursor: center, radius, emit, decay, holdTime, stepTime: stepMs / 1000, coverage: trigger === "press" ? p.pressCoverage : p.coverage, time: runTime, frame })
         if (mode === 0) holdTime += stepMs / 1000
         frame++
         stepped = true
       }
-      if (stepped) gl.render(p)
+      if (stepped) gl.render()
       if (trigger === "press" && state === "running" && !pressed) release()
       if (state === "dissolving" && now - releasedAt > p.releaseDelay + lifeSpan(p) * RELEASE_TAIL) {
         toIdle()

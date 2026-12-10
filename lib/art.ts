@@ -1,6 +1,8 @@
 // Whether art is on screen (SCOTT-1083): the mouse glitches and the live wallpaper stop
 // their movement while it is.
 
+/** Ms between checks for art while something that stops for it is moving. */
+export const ART_CHECK_MS = 250
 // Under this many CSS px a side isn't art (a visually hidden image is 1 px).
 const ART_MIN_PX = 16
 const ART_SELECTOR = ["img", "video", "iframe", "canvas"].map(tag => `main [data-window-part="content"] ${tag}`).join(", ")
