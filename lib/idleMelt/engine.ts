@@ -16,7 +16,7 @@ export interface StepState {
   mode: Mode;
   /** The focal point, CSS px from the top-left. */
   cursor: { x: number; y: number };
-  /** Running: CSS px around the focal point that move. */
+  /** Running: CSS px around the focal point that come live. */
   radius: number;
   /** Distance and sampling wrap around the edges. */
   wrap: boolean;

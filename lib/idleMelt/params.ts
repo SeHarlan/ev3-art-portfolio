@@ -13,11 +13,11 @@ export interface IdleMeltParams {
   method: Method;
   /** Idle trigger: ms without activity before the effect starts. */
   idleDelay: number;
-  /** CSS px around the focal point that come live and move at the start. */
+  /** CSS px around the focal point that come live at the start. */
   startRadius: number;
-  /** CSS px a second the moving area widens by while running. */
+  /** CSS px a second the area that comes live widens by while running. */
   growth: number;
-  /** The widest the moving area gets, as a % of the viewport diagonal. */
+  /** The widest the area that comes live gets, as a % of the viewport diagonal. */
   maxRadiusPct: number;
   /** CSS px a moving pixel steps per sim step; fractions step on some frames only. */
   speed: number;

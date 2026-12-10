@@ -67,6 +67,7 @@ Not verified: how each method looks and moves, left to Scott's check.
 - 2026-12-09 follow-up: idle delay 10 s; pushed pixels each get their own life and a moving pixel takes what's behind it, so a clicked patch disperses at once; the push shares speed, radius and the drop-out dissolve with the idle melt, its own sliders cut to life, life spread and captures; "lets increase the delay time to 10 seconds ... make the click movement pixels each have a life of thier own ... immediately disprses instead of holding the center ... rename fizzle to drop out disolve ... they should be sharing every parameter they can"
 - 2026-12-09 follow-up: one effect, two triggers: the idle delay or a press both capture, move pixels out from the focal point over the widening radius with lives on hold, wrap, and release on activity (idle) or letting go (press), then every pixel's life ticks down by the same amount, so pixels sent out together run out together and drop out at their own dither threshold; life spread removed; "dont start ticking down the life till the mouse has been released, So if I hold the mouse down in one place it should behave just like the delayed FX" / "again these should basically be the same effect just with different triggers" / "stop assigning random life values, make them consistent so pixels sent out at the same time end up at the end of their life together, the dissolve reset will still be applied randomly at a random dither pattern"
 
+- 2026-12-09 follow-up: every pixel moves while running, not just inside the radius; the radius now only sets which pixels come live, and lives still wait for the release; "the pixels should all still move as the mouse is held, just dont start counting down the life counter till its released"
 ## Decisions
 
 - Normal: storage key `ev3-p95-idle-effect`, values `on` | `off`, default `on` during the spike, row label "Idle effect" (On / Off) under Background, because it follows `ev3-p95-wallpaper`. Reverse: rename the key or flip the default.
@@ -101,5 +102,6 @@ Not verified: how each method looks and moves, left to Scott's check.
 - Normal: a press while the effect is running or releasing carries on from what's there, with no new capture: its focal point and radius restart, pixels inside come live at full life, and those already released keep going (a live pixel under full life counts as released). Reverse: reset in `startPress` as from idle.
 - Normal: the effect ends 1.1 lives after its release. Reverse: change `RELEASE_TAIL`.
 - Normal: the panel checkbox is "Keep running (ignore activity)". Reverse: rename it in `IdleMeltPanel.tsx`.
+- Normal: running moves every pixel, as releasing does; the radius only decides which pixels come live at full life, so pixels carried past it keep going rather than stopping at its edge. Applies to the idle trigger too. Reverse: gate the move by the radius in mode 0 of `SIM_FRAG`.
 
 ## Parked asks

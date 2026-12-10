@@ -2,10 +2,10 @@
 // The sim runs one sim pixel per CSS pixel over a ping-pong pair; rgb holds captured content,
 // alpha a pixel's life, 0 for one that hasn't moved, so the live page shows through it. Two
 // phases:
-// - running (mode 0): pixels within the radius move, each moved pixel live with a full life that
-//   doesn't tick yet.
-// - released (mode 1): every live pixel keeps moving and loses the same life a step, so pixels
-//   sent out together run out together; at 0 it's back to the capture, transparent.
+// - running (mode 0): every pixel moves; those within the radius come live with a full life,
+//   which doesn't tick yet.
+// - released (mode 1): every pixel keeps moving and a live one loses the same life a step, so
+//   pixels sent out together run out together; at 0 it's back to the capture, transparent.
 // A live pixel under a full life is released whatever the mode, so a press during a release
 // leaves the pixels already on their way going.
 // Edges wrap: distance and sampling run on a torus.
@@ -31,10 +31,9 @@ void main() {
  *   rounded to whole pixels by a hash per block and step.
  * - 2 techtonic: Techtonic's movement mask cut to the block's outward directions: the
  *   outward horizontal and vertical each move where their own drifting noise is low.
- * Running, pixels inside u_radius move and come live. Released, a pixel moves wherever it is,
- * taking what's behind it, live or dead, so a patch empties from the inside as it goes, and a
- * live one loses u_decay a step. u_emit makes every pixel within u_emitRadius live where it
- * stands.
+ * Every pixel moves, taking what's behind it, live or dead, so a patch empties from the inside
+ * as it goes. Running, a pixel inside u_radius comes live at full life. A released one loses
+ * u_decay a step. u_emit makes every pixel within u_emitRadius live where it stands.
  */
 export const SIM_FRAG = `#version 300 es
 precision highp float;
@@ -114,19 +113,17 @@ void main() {
   vec2 o = wrapOffset(p - u_cursor);
   if (u_emit && dot(o, o) < u_emitRadius * u_emitRadius) { fragColor = vec4(capture, 1.0); return; }
 
-  bool released = u_mode == 1 || (self.a > 0.0 && self.a < 1.0);
-  bool caught = !released && dot(o, o) <= u_radius * u_radius;
   vec4 c = self;
   vec2 d;
-  if ((released || caught) && moveStep(p, o, d)) {
+  if (moveStep(p, o, d)) {
     vec2 uv = (p - d) / u_resolution;
     if (u_wrap) uv = fract(uv);
     c = texture(u_prev, uv);
-    if (caught) c.a = 1.0;
+    if (u_mode == 0 && dot(o, o) <= u_radius * u_radius) c.a = 1.0;
   }
   // Dead pixels follow the latest capture, so the next one moved is current.
   if (c.a <= 0.0) { fragColor = vec4(capture, 0.0); return; }
-  if (released) {
+  if (u_mode == 1 || c.a < 1.0) {
     // Life is 8-bit: a decay that isn't whole levels a step rounds the same way for every
     // pixel, so equal lives stay equal.
     c.a -= floor(u_decay * 255.0 + random3D(vec3(0.0, 0.0, u_frame + 0.5))) / 255.0;
