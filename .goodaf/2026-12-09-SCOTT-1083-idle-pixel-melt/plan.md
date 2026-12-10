@@ -1,8 +1,8 @@
 # Plan: SCOTT-1083 Spike: idle cursor pixel-melt overlay
 
-Tier: Standard · spike · visual
+Tier: Standard · visual: shaders only
 Branch: goodaf/SCOTT-1083-idle-pixel-melt · Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1083-idle-pixel-melt
-Tags: visual: all
+Tags: visual: `lib/idleMelt/shaders.ts` and `lib/wallpaper/shaders.ts`
 
 ## Approach
 
@@ -30,33 +30,38 @@ The temporary tuning panel is a floating Win95-styled component, shown while the
 ## Watch for
 
 - `lib/wallpaper/engine.ts`: add `preserveDrawingBuffer: true` to its context, or the live wallpaper comes out blank in the capture. Change nothing else in the wallpaper.
-- p5 pieces in this repo run p5 ^1.6: check in the browser that Noise, Maurer and DUET show in the capture, whether they're 2D or WebGL.
-- Iframes (Techtonic, OBH, Remember, MediaWindow embeds): replace each in the capture with the work's thumbnail where one exists, else the window gray (snapdom's placeholder/replace hook, or a clone filter).
 - Capture race: activity while snapdom runs cancels the run and discards the result. Never upload a capture taken after the cursor moved.
 - Self-capture: the overlay canvas and the panel must be excluded, or a second cycle captures the old effect.
 - SSR: import snapdom with a dynamic `import()` on the client only. It touches `document` and has no place in the server bundle.
-- No cursor position yet (no pointer event since load): don't start.
+- No cursor position yet (no pointer event since load): the idle trigger doesn't start; a press takes its position from the event.
 - Hydration and storage: the setting defaults on the server and loads from localStorage in an effect, as `wallpaper` does.
 - React StrictMode double mount: don't call `loseContext` in dispose. That's the wallpaper's lesson in its Decisions.
 - `#window-container` vs viewport: capture `<main>` (it's `h-screen`), so capture coordinates match the viewport and the cursor.
 - SCOTT-1080 (parked, its own worktree) also edits `Settings.tsx` and `WindowsProvider.tsx`. Keep these edits to one row and one setting so a later merge stays small.
 - `.playwright-mcp/` stays uncommitted: never `git add -A` or `git add .`.
+- `components/IdleMelt.tsx`, `components/IdleMeltPanel.tsx`, `lib/idleMelt/params.ts`: the panel goes with everything only it needed: Keep running, Trigger now, the fps and capture readout, the saved tuning (`ev3-p95-idle-melt-tune-v2`, left in visitors' storage, unread), `SLIDERS`, `mergeParams` and `parseParams`. `DEFAULT_PARAMS` (already the tuned values, Scott's answer 1a) is read directly. Events inside the panel were exempt from activity; that exemption goes too.
+- Touch press: `onPointerDown` and `startIdle` both bail on `(hover: none)`. The press must take touch while the idle trigger stays hover-only, and `touchstart` is in `ACTIVITY_EVENTS`, so check a touch press isn't released by its own activity event.
+- Touch drag: the browser can claim a touch drag for panning and fire `pointercancel`, which releases the press at once. Check a drag on the desktop and a title bar keeps the press running; add `touch-action: none` only where a drag must reach the press, not on window content, which still scrolls.
+- Budget: the press run's p95 measured 33.4 ms against 16.7 off, right at the limit. The cost is snapdom recapturing on the main thread at Captures/s. Measure it after the panel goes; if it's over, a fix that changes how the effect looks (a lower capture rate, a smaller capture) is Scott's call, not the executor's.
+- `yarn build` writes `.next`, which the dev server on the recorded port also uses: stop that server before the full check and start it again after.
 
-## Keep or discard
+## Acceptance checks
 
-| Criterion (the ticket's line, in a few words) | How it's judged |
-|---|---|
-| After 3.33 s still, pixels near the cursor move outward in clumps and channels, the area widens, and movement dissolves them | Browser check, Chromium 1280x800, Noise and My Computer open, Background Live. Put the cursor mid-desktop and wait 4 s: the overlay's state attribute reads running, and two screenshots 2 s apart show displaced pixels with the moved area larger in the second. Then move the mouse: the state goes dissolving, then idle, with the canvas clear within the dissolve time. Repeat for each method. Keep: all three methods run and dissolve. How they look is Scott's. |
-| Panel changes the effect live, switches methods, Copy values pastes back | Browser check: move the radius-growth and block-size sliders and switch the method while running. The uniform values the canvas exposes change without restarting. Copy values gives JSON that parses and has every slider key. Keep: all three hold. |
-| Frame times with effect running close to effect off | Chromium 1280x800, Background Live, Noise open. Record rAF intervals over 5 s with the effect running (after Trigger now), then with the setting Off. Keep: the running median is within 2 ms of Off. Report p95 and the capture time too. The stall isn't a discard line. |
-| Discard if no method looks right, or the capture misses enough to read as broken | Scott's eye. The report lists what the capture missed (iframes, any canvas that came out blank). |
+| # | Done-when (the ticket's line, in a few words) | Command | Expected result | Verified by |
+|---|---|---|---|---|
+| 1 | Mouse glitches On by default: 5 s still or a press on the desktop or chrome runs it, activity or release dissolves it; Off, neither; no panel | Browser check, Chromium 1280x800, a fresh context with empty localStorage, Background Live. (a) Mouse to a bare desktop point, wait 6 s. (b) Move the mouse. (c) Press and hold on the bare desktop 1.5 s, then on a window's title bar, each followed by release. (d) Press inside a window's content. (e) Set Mouse glitches Off in My Computer, wait 6 s, press the desktop. Check for the panel throughout | (a) the overlay canvas reads `data-state=running`, `data-trigger=idle`. (b) `dissolving`, then `idle` within release delay + 1.1 × life + 0.5 s. (c) `running`, `data-trigger=press` while held; `dissolving` then `idle` after release. (d) stays `idle`. (e) no overlay canvas, nothing starts. No `[data-idle-melt-panel]` element at any point. No console errors | browser check |
+| 2 | Touch: touching and dragging on the desktop or chrome runs the press, lifting dissolves it; no idle trigger | Browser check, Chromium context with `hasTouch` and `isMobile` at 390x844 (so `(hover: none)` matches), empty localStorage. Touch and hold on the bare desktop 1.5 s, drag 100 px across it, lift. Repeat on a window's title bar. Then leave it untouched 7 s | `running`, `data-trigger=press` while touching, still `running` through the drag (no `pointercancel` release); `dissolving` then `idle` after lifting. Untouched, stays `idle`. No console errors | browser check |
+| 3 | Art up: neither the effect nor the wallpaper's movement starts; minimizing the window lets both run | Browser check, Chromium 1280x800, Background Live. Open a work window showing an image piece. Wait 6 s with the mouse on the bare desktop, then press the desktop. Then minimize that window, wait 6 s, then press the desktop. Then restore it mid-run | With the window open: overlay stays `idle` after the wait and the press; the wallpaper canvas reads `data-settle=true`. Minimized: `data-settle=false`, the idle trigger reaches `running`, a press reaches `running`. Restored mid-run: `dissolving` at once, then `idle` | browser check |
+| 4 | Budget: median within 2 ms of off, press p95 within 16.7 ms of off, at 1280x800 | Browser check, Chromium 1280x800, Background Live, Noise open. rAF intervals over 5 s: idle run (wait for `running`), press held on the desktop, then the same page on `main` (run from the root checkout on a fresh port) with nothing triggered | Idle and press medians within 2 ms of main's; press p95 within 16.7 ms of main's p95. Report each median and p95 and the warm capture time | browser check |
 
-Not verified: how each method looks and moves, left to Scott's check.
+Not verified: how the effect looks, feels and moves (Scott's check), and how a touch drag feels on a real phone.
 
 ## Hard rules
 
 - Full check: `yarn test`, `npx tsc --noEmit` and `yarn build`; lint: none in this repo (`next lint` starts interactive setup)
-- The one new dependency is `@zumer/snapdom` pinned to exactly `3.10.0` (`yarn add @zumer/snapdom@3.10.0 --exact`). Re-check the install rule at install time: npm downloads, the release date, OSV, and that the name matches the `zumerlab/snapdom` repo. Report the evidence.
+- The one new dependency is `@zumer/snapdom`, pinned to exactly `3.10.0` and already installed. No other package.
+- No change may alter how the effect or the wallpaper looks unless Scott approves it. An optimization that would goes in the report as an ask for Scott to approve, deny or try, with what it saves (CPU, GPU, frame time, measured where it can be) and the visual trade-off.
+- Review (Scott's request at promote): beside the normal panel, an optimization pass orchestrated by a Fable agent, which dispatches Opus reviewers: one on this branch's performance (capture cost during a press, per-frame shader and noise work, the art checks, uniform uploads), and one quick pass over the rest of the codebase. Its branch findings join the panel's under the rule above. Findings in code outside this ticket are tracked and filed as Backlog tickets, not fixed on this branch (answer 3a).
 
 ## Progress
 
@@ -86,6 +91,7 @@ Not verified: how each method looks and moves, left to Scott's check.
 - 2026-12-09 follow-up: Release delay default 400 → 300 ms; "make the release delay 300 ms"
 - 2026-12-09 follow-up: Release delay default 300 → 250 ms; "make it 250ms and then we are done"
 - 2026-12-09 follow-up: report refreshed
+- 2026-12-09 promoted: Standard · spike · visual → Standard · visual: shaders only; checks 1–4 added
 ## Decisions
 
 - Normal: storage key `ev3-p95-idle-effect`, values `on` | `off`, default `on` during the spike, row label "Idle effect" (On / Off) under Background, because it follows `ev3-p95-wallpaper`. Reverse: rename the key or flip the default.
@@ -150,5 +156,7 @@ Not verified: how each method looks and moves, left to Scott's check.
 - Normal: the canvas of the wallpaper exposes `data-settle` for checking in the browser. Reverse: drop the assignment.
 - Normal: Release delay defaults to 300 ms. Reverse: set `releaseDelay` in `DEFAULT_PARAMS` back to 400.
 - Normal: Release delay defaults to 250 ms. Reverse: set `releaseDelay` in `DEFAULT_PARAMS` back to 300.
+- Normal: after promotion the overlay keeps `data-state` and `data-trigger`, and the wallpaper `data-settle`, as hooks for the browser checks; `data-uniforms`, `data-radius` and `data-capture-ms` go with the panel. Reverse: drop the remaining assignments.
+- Normal: the visual tag covers only the two shader files; the state machine, capture race and art rule are logic, so review runs the full panel with Codex. Reverse: set `Tags: visual: all`.
 
 ## Parked asks
