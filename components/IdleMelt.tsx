@@ -59,6 +59,8 @@ const IdleMeltOverlay = () => {
     const setState = (next: State) => {
       state = next
       canvas.dataset.state = next
+      // Cleared while idle or capturing: hidden, so no empty full-viewport layer is composited.
+      canvas.style.visibility = next === "running" || next === "dissolving" ? "visible" : "hidden"
     }
     setState("idle")
     let trigger: Trigger = "idle"
