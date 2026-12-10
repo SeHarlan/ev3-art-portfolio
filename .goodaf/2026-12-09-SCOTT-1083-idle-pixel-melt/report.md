@@ -1,46 +1,70 @@
 # Spike report: SCOTT-1083 Spike: idle cursor pixel-melt overlay
 
-Verdict: keep, if one of the methods looks right to Scott. Every criterion I can measure passes, and only the look is left to judge.
+Verdict: keep. Every row that can be measured passes on the code as it stands, and Scott tuned the effect through about twenty rounds to a design he called done. Whether it looks right is still his call.
 
 ## Keep or discard
 
 | Criterion | Result | Evidence |
 |---|---|---|
-| After 3.33 s still, pixels near the cursor move outward in clumps and channels, the area widens, and movement dissolves them | keep | Chromium 1280x800, Noise and My Computer open, Background Live. All three methods reached `data-state=running` about 3.9 s after the last mouse move (3.33 s delay plus capture). The radius grew at the set 60 px/s (maze 576 → 703, flow 140 → 266, techtonic 141 → 268 between screenshots taken 2 s apart). After a mouse move, `dissolving` came right away, then `idle` with the canvas cleared after 2543, 2542 and 2563 ms (dissolve 2500 ms). |
-| Panel changes the effect live, switches methods, Copy values pastes back | keep | With Hold on and Trigger now: growth 60 → 300, block 8 → 20 and maze → flow all showed in `data-uniforms`. The state stayed `running` with no new capture, and the radius then grew 305 px/s. Copy values gave JSON with all 15 keys. After Reset, pasting it into the box and pressing Apply gave back exactly the copied values. |
-| Frame times with the effect running stay close to the effect off | keep | Chromium 1280x800, Background Live, Noise open, Apple M1 Max GPU. rAF over 5 s with the effect running: median 16.7 ms, p95 16.7 ms. With the setting Off: median 16.7 ms, p95 16.7 ms. The capture stall was 1145 ms the first time (snapdom loading and fonts embedding), then 223 to 463 ms. |
-| Discard if no method looks right, or the capture misses enough to read as broken | not judged | Scott's eye. On the capture: a view of the capture alone (the page hidden under the overlay) showed the window chrome, the text, the taskbar, the dithered live wallpaper, the canvases of Maurer (p5 WebGL), DUET and Noise, and Techtonic's iframe as its still. Nothing came out blank. |
+| After 3.33 s still, pixels near the cursor move outward in clumps and channels, the area widens, and movement dissolves them | keep | At Scott's request the delay is now 5 s and techtonic is the only method. Chromium 1280x800. `data-state=running` came 5280 ms after the last mouse move (the 5 s delay plus the capture). `data-radius` grew from 45 to 166 over 2 s, matching the 60 px/s growth. A mouse move gave `dissolving` at once, then `idle` with the canvas cleared 2965 ms later (250 ms release delay + 1.1 × 2500 ms life). No console errors. |
+| Panel changes the effect live, switches methods, Copy values pastes back | keep | With Keep running on and Trigger now: growth went 60 → 300 and block 8 → 20 in `data-uniforms` while the state stayed `running`. The method switch is gone (Scott kept techtonic only). Copy values gave JSON with 20 keys, one per slider. After Reset, pasting it and pressing Apply gave back the copied values exactly. |
+| Frame times with effect running close to effect off | keep | Chromium 1280x800, Apple M1 Max, rAF over 5 s. Idle run: median 16.7 ms, p95 16.7. Press held on the desktop: median 16.7, p95 33.4, worst 66.7. Setting Off: median 16.7, p95 16.7. The press run's p95 comes from snapdom recapturing 4 times a second on the main thread. A warm capture took 67 ms, and the first capture of a page load about 1.1 s. |
+| Discard if no method looks right, or the capture misses enough to read as broken | not judged | Scott's eye. From execute's capture-only view: window chrome, text, the taskbar, the dithered live wallpaper and the p5/WebGL canvases all came through, and iframes came through as their stills. Nothing was blank. |
 
 ## What was tried
 
-- Capture: `@zumer/snapdom` 3.10.0 captures `<main>` once at 1 px per CSS px, through a dynamic import on the client only. A `resolveNode` plugin swaps every iframe for its work's still: the piece's thumb when the iframe's title names a piece, else the work's still, else the window's gray.
-- Sim: a WebGL2 ping-pong at one sim pixel per CSS pixel. Each moving pixel pulls from one step closer to the cursor, so content flows outward. Alpha marks pixels that have moved, so live content keeps playing through unmoved pixels. The noise is computed inline per pixel, and pixels outside the radius return early.
-- Methods, sharing one shader: maze (each block steps along one of its two outward axes, a hash picking which), flow (the outward heading turned by up to ±deflect by a noise field, rounded to whole pixels per block) and techtonic (Techtonic's L/R/U/D mask cut down to the block's outward directions).
-- Dissolve: in the output pass only. A moved pixel drops out where the Bayer value mixed with clump noise falls under a rising level. The sim freezes while it runs.
-- Race: activity during the capture cancels it. Checked by moving the mouse while the state read `capturing`: the state went to `idle` and stayed there.
+- Capture: `@zumer/snapdom` 3.10.0 captures `<main>` at 1 px per CSS px. A plugin swaps each iframe for its work's still.
+- Sim: WebGL2 ping-pong at one sim px per CSS px. Each pixel pulls from one step closer to the focal point, wrapping at the edges. Unmoved pixels are transparent, so the live page keeps playing underneath.
+- Methods: maze, flow and techtonic were built. Scott kept techtonic and the other two were removed.
+- One effect, two triggers. The idle delay and a press on the desktop or a window's chrome start the same run.
+  - The idle trigger widens its area by Growth.
+  - A press holds Start radius, follows the pointer and recaptures at Captures/s.
+  - Each trigger has its own Coverage (idle 0.5, press 0.6).
+- Lives:
+  - Every pixel moves while running, and lives wait for the release.
+  - The 8-bit alpha holds each pixel's state. Levels 128–255 mean held, storing the pixel's age as a share of the run. Levels 1–127 mean released, storing the life it has left.
+  - Pixels that came live together run out together, oldest first (Spawn stagger).
+  - A press during a release catches only dead pixels.
+- Release delay: lives start 250 ms after the release, and pixels keep moving meanwhile. This was tried at 1000, 600, 400 and 300 ms first.
+- Area edge: blocks cut by noise and a hash (Edge rough, Edge block px), so a run opens in a ragged blocky shape, not a disc.
+- Drop-out: execute's first pattern, a 1 px Bayer mixed with clump noise. Two other patterns were tried in turn and reverted at Scott's word: a scaled-up plain Bayer, then generated void-and-cluster blue noise. The dissolve went from 1500 to 500 ms.
+- Art rule: the effect won't start while an img, video, iframe or canvas of at least 16 px a side shows in a window's content.
+  - Minimized windows and selection windows (`data-work-selector`) don't count.
+  - Art appearing mid-run releases the run with no release delay, so what's out dissolves naturally.
+  - A per-pixel art mask came first. It was replaced because movement still showed over art and frames dropped.
+- Live wallpaper: it settles while art is up. Nothing moves or falls, and every region heals back to the icon.
+- Settings row renamed "Mouse glitches". The panel's saved tuning moved to a v2 key.
 
 ## Found
 
-- The live wallpaper needed `preserveDrawingBuffer: true` to show up in the capture. p5 1.x WebGL canvases already default to it (Maurer's reads true).
-- The first capture is slow (about 1.1 s) because snapdom loads and embeds the fonts. Later captures take 0.2 to 0.5 s.
-- The pull model smears the content at the cursor itself, since the pixels nearest the center keep pulling from the far side. In flow this reads as a flat blob at the center.
-- Sliders can't be tuned during a natural idle run without Hold: reaching the panel moves the mouse across the desktop, and that dissolves the effect.
-- The panel is taller than the space above the taskbar at 800 px high, so its last rows scroll.
-- If promoted: the panel, the Hold box, the two unused methods and the `data-*` debug attributes go, and the copied values become the defaults.
+- The live wallpaper needed `preserveDrawingBuffer: true` to show in the capture.
+- The first snapdom capture of a page load takes about 1.1 s (fonts embed). Later ones take 0.07 to 0.5 s. The main-thread recaptures during a press are the one visible cost (press p95 33 ms).
+- Instant-vanish bug:
+  - Cause: a tuning saved before Life existed (dissolve 2500 against a 2500 Life) hid about half the released pixels at once, in clump-noise shapes.
+  - Fix: a released life now starts at or above the drop-out share, and the saved tuning moved to a new key.
+  - A real build should version its stored params.
+- A visually hidden 1 px thumbnail on work pages counted as art until the 16 px floor was added.
+- Each state gets 127 levels of alpha. At 30 sim fps with a 2500 ms life, that is about 1.7 levels a step. Rounding is stochastic but shared by every pixel, so equal lives stay equal.
+- If promoted:
+  - These go: the panel, Keep running, the fps readout and the `data-*` debug attributes.
+  - The tuned values become the defaults.
+  - The wallpaper settle change carries SCOTT-1077's shader and engine with it.
 
 ## Decisions
 
-- Elevated: unmoved pixels show the live page, not a frozen copy. Chose alpha 0 for unmoved pixels so animations under the overlay keep playing. Reverse: write alpha 1 everywhere inside the mask.
-- Decided for you: storage key `ev3-p95-idle-effect`, default On during the spike, row "Idle effect" under Background
-- Decided for you: the panel's values persist under `ev3-p95-idle-melt-tune`, with Reset to the defaults
-- Decided for you: starting values: a 3333 ms delay, a 40 px start radius, 60 px/s growth, a max radius of 100% of the diagonal, and a 2.5 s dissolve
-- Decided for you: activity means pointer, wheel, key or touch on `window`; `(hover: none)` and reduced motion never start it; the tab being hidden pauses it
-- Decided for you: the canvas exposes `data-state`, `data-uniforms`, `data-radius` and `data-capture-ms` for checking
-- Decided for you: My Computer grows from 280 to 330 px tall for the fourth row
-- Decided for you: noise is computed inline per pixel, with no block pre-pass
-- Decided for you: a "Hold (ignore activity)" checkbox, and events inside the panel never count as activity
-- Decided for you: the sim freezes while dissolving
-- Decided for you: values paste back through a text box and Apply, since reading the clipboard prompts for permission
+- Elevated: unmoved pixels show the live page, not a frozen copy. Chose alpha 0 for unmoved pixels so animations under the overlay keep playing. Reverse: write alpha 1 everywhere inside the area.
+- Elevated: the live wallpaper (SCOTT-1077, already on main) gets a settle mode while art is up. A `u_settle` uniform stops moves and falls and heals every region. It checks the shared `artShowing` every 250 ms. Chose this because Scott asked for the background movement to stop the same way, and it touches SCOTT-1077's shader and engine. Reverse: drop `u_settle` and the `settle` argument.
+- Decided for you: setting key `ev3-p95-idle-effect`, default On during the spike. Only the label changed to "Mouse glitches".
+- Decided for you: panel values persist under `ev3-p95-idle-melt-tune-v2`, with Reset. The old key is left unread.
+- Decided for you: defaults are idle delay 5000 ms, start radius 40, growth 60 px/s, speed 1.5, life 2500 ms, release delay 250 ms, spawn stagger 0.6, dissolve 500 ms, clump 0.6 at 12 px, edge rough 0.6 at 16 px, coverage 0.5 (press 0.6), 4 captures/s.
+- Decided for you: activity means pointer, wheel, key or touch on `window`. `(hover: none)` and reduced motion never start it, and a hidden tab pauses it.
+- Decided for you: a press counts on the desktop, its icons and a window's title bar, buttons, frame and status row. It does not count on the taskbar, a window's content or its menu row.
+- Decided for you: a press recaptures only while it runs, never overlapping. A press during a run carries on with no new capture.
+- Decided for you: the effect ends at release delay + 1.1 lives after a release.
+- Decided for you: the vanish causes were read from the code, not judged in the browser. Browser checks were limited to states, values and console errors, at Scott's word.
+- Decided for you: art is checked every 250 ms while running. Only new starts are blocked.
+- Decided for you: values paste back through a text box and Apply, since reading the clipboard prompts.
+- Decided for you: My Computer grows from 280 to 330 px tall for the settings row.
 
 ## Asks
 
@@ -48,7 +72,8 @@ Verdict: keep, if one of the methods looks right to Scott. Every criterion I can
 
 ## Not verified
 
-- How each method looks and moves, left to Scott's check.
-- Frame times on a weaker GPU: the only measurement was on an M1 Max, where both runs hit the 60 Hz cap.
-- Same-origin iframes (on being human, remember.exe) and the MediaWindow HTML pieces: the stand-in logic is the same as for Techtonic, but these weren't opened.
-- Full check: a spike runs none (`tsc --noEmit` passed).
+- How it looks and moves: Scott's eye.
+- Frame times on a weaker GPU. The only measurement was on an M1 Max, where the idle run hit the 60 Hz cap.
+- Same-origin iframes (on being human, remember.exe) and the MediaWindow HTML pieces in the capture: the stand-in logic is shared, but these pages weren't opened.
+- The wallpaper's settle and heal look: only `data-settle` was checked.
+- Full check: a spike runs none (`tsc --noEmit` and `yarn test` passed at the last change).

@@ -85,6 +85,7 @@ Not verified: how each method looks and moves, left to Scott's check.
 - 2026-12-09 follow-up: Release delay 600 → 400 ms; press trigger gets its own Coverage (default 0.6, idle stays 0.5); Idle delay 10000 → 5000 ms; the Settings row reads "Mouse glitches"; the live wallpaper settles while art is up: nothing moves and every region heals back to the icon at its own heal rate; the art check moves to `lib/art.ts`, shared; "reduce the buffer time a little more and make movement a little bit more likely (for click and drag only)" / "decrease the time till the idle ,movement triggers (5 seconds)" / "rename \"idle effect\" with \"mouse glitches\"" / "in the same way we naturally stop this triggered movement effect lets stop the background movement effect when an art piece is in view"
 - 2026-12-09 follow-up: Release delay default 400 → 300 ms; "make the release delay 300 ms"
 - 2026-12-09 follow-up: Release delay default 300 → 250 ms; "make it 250ms and then we are done"
+- 2026-12-09 follow-up: report refreshed
 ## Decisions
 
 - Normal: storage key `ev3-p95-idle-effect`, values `on` | `off`, default `on` during the spike, row label "Idle effect" (On / Off) under Background, because it follows `ev3-p95-wallpaper`. Reverse: rename the key or flip the default.
