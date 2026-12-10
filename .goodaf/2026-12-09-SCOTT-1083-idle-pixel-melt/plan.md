@@ -93,6 +93,7 @@ Not verified: how the effect looks, feels and moves (Scott's check), and how a t
 - 2026-12-09 follow-up: report refreshed
 - 2026-12-09 promoted: Standard · spike · visual → Standard · visual: shaders only; checks 1–4 added
 - 2026-12-10 tuning panel removed with everything only it used (Keep running, Trigger now, readout, saved tuning, `SLIDERS`, `mergeParams`, `parseParams`, the panel's activity exemption, `data-uniforms`, `data-radius`, `data-capture-ms`); `DEFAULT_PARAMS` read directly; checks —
+- 2026-12-10 touch press: `onPointerDown` no longer bails on `(hover: none)`; `#window-container` gets `touch-none`. Repro (browser, 390x844 touch): a 100 px touch drag on the desktop and on a title bar fired `pointercancel` and the press went `dissolving` mid-drag; after, both stay `running` through the drag, no `pointercancel`, and Find's list still scrolls by touch (0 → 259 px); checks 1, 2
 ## Decisions
 
 - Normal: storage key `ev3-p95-idle-effect`, values `on` | `off`, default `on` during the spike, row label "Idle effect" (On / Off) under Background, because it follows `ev3-p95-wallpaper`. Reverse: rename the key or flip the default.
@@ -159,5 +160,7 @@ Not verified: how the effect looks, feels and moves (Scott's check), and how a t
 - Normal: Release delay defaults to 250 ms. Reverse: set `releaseDelay` in `DEFAULT_PARAMS` back to 300.
 - Normal: after promotion the overlay keeps `data-state` and `data-trigger`, and the wallpaper `data-settle`, as hooks for the browser checks; `data-uniforms`, `data-radius` and `data-capture-ms` go with the panel. Reverse: drop the remaining assignments.
 - Normal: the visual tag covers only the two shader files; the state machine, capture race and art rule are logic, so review runs the full panel with Codex. Reverse: set `Tags: visual: all`.
+- Elevated: `touch-action: none` sits on all of `#window-container` (desktop, icons, windows), not on the title bar and desktop alone, since an ancestor's `none` covers its descendants anyway and the desktop's own hit element is the container. Window content still scrolls by touch in its own scroller (checked in Find). The trade-off: pinch-zoom no longer starts over the desktop or window chrome, nor over window content with no scroller between it and the container. The other option, a non-passive `touchmove` listener cancelling the pan only during a press, makes every touch scroll on the page wait on the main thread. Reverse: drop `touch-none` in `components/Desktop.tsx` (touch drags then cancel the press).
+- Normal: a touch press runs with the same rules as a mouse press (desktop and chrome only, not with art up or reduced motion); only the idle trigger checks `(hover: none)`. Reverse: put `noHover.matches` back in `onPointerDown`.
 
 ## Parked asks

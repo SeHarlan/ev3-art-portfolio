@@ -254,8 +254,9 @@ const IdleMeltOverlay = () => {
       if (state === "idle") schedule(p.idleDelay)
     }
 
+    // Touch presses too: only the idle trigger needs a hovering pointer.
     const onPointerDown = (e: PointerEvent) => {
-      if (e.button !== 0 || !pushesAt(e.target) || noHover.matches || reducedMotion.matches || artShowing()) return
+      if (e.button !== 0 || !pushesAt(e.target) || reducedMotion.matches || artShowing()) return
       pressed = true
       center = { x: e.clientX, y: e.clientY }
       if (!pressStarting) startPress()

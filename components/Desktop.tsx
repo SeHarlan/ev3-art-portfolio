@@ -36,7 +36,9 @@ export default function Desktop({ children }: { children: ReactNode }) {
       {children}
       <main className='h-screen grid grid-rows-[1fr_auto]'>
         <IconFilters />
-        <div id="window-container" className='relative bg-windowsBG' >
+        {/* touch-none: a touch drag on the desktop or a title bar stays a mouse-glitches press instead of
+            a pan that cancels it (SCOTT-1083); window content scrolls in its own scroller. */}
+        <div id="window-container" className='relative bg-windowsBG touch-none' >
           <Wallpaper />
           <Icons />
           {openMap[WINDOWS.HOME] ? <HomeWindow /> : null}
