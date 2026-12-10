@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review SCOTT-1083</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e6; --panel: #f6f6f8;
+  --accent: #2856d8; --bad: #b3261e; --bad-bg: #fdecea; --ok: #1e7b34; --ok-bg: #e7f4ea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --fg: #e8e8ea; --muted: #a0a0a8; --line: #2e2e33; --panel: #1f1f23;
+    --accent: #8aa8ff; --bad: #ff8a80; --bad-bg: #3a1d1b; --ok: #7fd18f; --ok-bg: #18301e; --warn: #f0c060; --warn-bg: #352b14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.status { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.status p { margin: 2px 0; }
+.verdict { font-weight: 600; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.ask { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.ask.must { border-left-color: var(--bad); }
+.ask p { margin: 4px 0; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: var(--panel); color: var(--muted); margin-right: 6px; }
+.tag.must { background: var(--bad-bg); color: var(--bad); }
+.rec { font-weight: 600; }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+.elevated { background: var(--warn-bg); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.elevated p { margin: 3px 0; }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.wide { overflow-x: auto; }
+ul { padding-left: 20px; }
+.muted { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SCOTT-1083 Spike: idle cursor pixel-melt overlay</h1>
+<div class="status">
+  <p class="verdict bad">1 must-fix ask open</p>
+  <p>Built on <code>goodaf/SCOTT-1083-idle-pixel-melt</code>, not merged · reviewed commit <code>fcecb1c</code>, final <code>cdf44d1</code> · ticket In Review</p>
+  <p>Review: general reviewer, Codex, optimization pass (Fable branch-performance reviewer with Fable verifiers, Opus codebase pass) · 1 fix round</p>
+  <p>Running at <a href="http://localhost:3083">http://localhost:3083</a></p>
+</div>
+
+<h2>Asks</h2>
+<p class="muted">The recommendation happens unless you say otherwise.</p>
+<div class="ask must">
+  <p><span class="tag must">A1 · must-fix</span><strong>The press still hitches 4 times a second. Which trade-off do you want?</strong></p>
+  <p>If left, holding a press stutters about 4 times a second for as long as it's held, plus about 3 s after release. Each recapture is a 50–74 ms main-thread task. No fix that keeps the look identical gets under the budget: taking the wallpaper out of the capture only brings captures to 50–57 ms, because Welcome's blinking cursor animation keeps snapdom from reusing anything.</p>
+  <p class="rec">Recommend: change — try snapdom <code>fast: false</code> first (same pixels; each capture lands 1–3 frames later), re-measure, and stop there if it passes. If it doesn't, come back with numbers before changing the capture rate (4 → 2 a second: half the hitches; dead pixels can lag by up to 500 ms), the capture size (about 4× less work; softer melting pixels) or a capture clipped around the cursor (a fast drag can outrun it).</p>
+  <details><summary>Where</summary><p><code>components/IdleMelt.tsx:233</code> — a full snapdom capture of <code>&lt;main&gt;</code> every 250 ms while pressing; time-weighted press p95 53.9–66.7 ms against main's 9.4–10.2 (at 60 Hz: 49.9–50.0 against a 33.5 limit).</p></details>
+</div>
+<div class="ask">
+  <p><span class="tag">A2 · look-changing optimization</span><strong>Stop recapturing during the dissolve?</strong></p>
+  <p>If left, every release is followed by about 3 s of the same hitches as the press (about 10 more 50–70 ms tasks), though nothing captured then is ever shown. The only visible change: a new press during a dissolve starts from the release-time capture, up to 3 s old, until its next recapture lands (about 250–320 ms).</p>
+  <p class="rec">Recommend: change — skip recaptures while dissolving.</p>
+  <details><summary>Where</summary><p><code>components/IdleMelt.tsx:233</code> — the recapture condition has no state check, so it runs while <code>dissolving</code> too.</p></details>
+</div>
+<div class="ask">
+  <p><span class="tag">A3 · look-changing optimization</span><strong>Cut high-DPI work?</strong></p>
+  <p>If left, visitors on 2× screens pay a device-size PNG encode of the wallpaper on every capture (about 4× a 1× capture) and a device-size overlay fill. A CSS-size wallpaper stand-in would save about three quarters of that encode, and a CSS-size overlay with pixelated scaling 75% of its fill. Neither is measured, and either may differ by a level at fractional pixel ratios. 1× screens see no difference.</p>
+  <p class="rec">Recommend: leave — unmeasured, and only your eye can check the look; worth a try only if A1's fix doesn't land.</p>
+  <details><summary>Where</summary><p><code>lib/idleMelt/capture.ts:42</code>, <code>lib/idleMelt/engine.ts:100</code> — capture at 1 CSS px a pixel against a device-size wallpaper canvas; overlay canvas at device size.</p></details>
+</div>
+<div class="ask">
+  <p><span class="tag">A4 · look-changing optimization</span><strong>Warm up the capture after load?</strong></p>
+  <p>If left, the first press of a visit waits on a cold capture, about 216 ms in one block. A warm-up when the page goes idle would make that press about 150 ms quicker, but every visitor would pay a 216 ms task after load, including those who never press.</p>
+  <p class="rec">Recommend: leave — it costs every visitor to help one press.</p>
+  <details><summary>Where</summary><p><code>components/IdleMelt.tsx:184</code> — the first press awaits a full capture.</p></details>
+</div>
+
+<h2>Worth checking by hand</h2>
+<ul>
+  <li>Press and hold on the desktop with Welcome open, then let go → a small stutter about 4 times a second while held and for about 3 s after; that's A1 and A2.</li>
+</ul>
+
+<h2>Outcome</h2>
+<div class="wide"><table>
+  <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
+  <tr><td>1</td><td>On by default: 5 s still or a press starts it, activity or release dissolves it, Off stops both, no panel</td><td class="pass">pass</td><td>Browser check, 1280x800, production build, on <code>fcecb1c</code> and <code>cdf44d1</code> → idle run 5 s after the move; <code>idle</code> about 3000 ms after activity or release (limit 3500); content press stays <code>idle</code>; Off: no overlay; no panel; only console error the analytics 404 main also has</td></tr>
+  <tr><td>2</td><td>Touch press runs through a drag, lifting dissolves it, no idle trigger</td><td class="pass">pass</td><td>390x844 with touch → desktop and title bar <code>running</code>/<code>press</code> through a 100 px drag, 0 <code>pointercancel</code>; <code>dissolving</code> about 55 ms after lifting; untouched 7 s stays <code>idle</code></td></tr>
+  <tr><td>3</td><td>Art up blocks the effect and the wallpaper's movement; minimizing frees both</td><td class="pass">pass</td><td>Path Ten open → <code>data-settle=true</code>, overlay <code>idle</code> through the wait and a press; minimized → <code>data-settle=false</code>, idle and press both run; restored mid-run → <code>dissolving</code> within one poll</td></tr>
+  <tr><td>4</td><td>Budget: medians within 2 ms of off, press p95 within one frame of off</td><td class="fail">fail</td><td>Medians pass (7.7–8.3 everywhere). Press p95 by frame count passes only because this display drew 120–128 Hz; the same 50–74 ms captures give a time-weighted press p95 of 53.9–66.7 ms against main's 9.4–10.2. At 60 Hz it was 49.9–50.0 against 33.5</td></tr>
+  <tr><td>—</td><td>Full check</td><td class="pass">pass</td><td><code>yarn test</code> → 0 (96 tests), <code>npx tsc --noEmit</code> → 0, <code>yarn build</code> → 0, on both commits</td></tr>
+</table></div>
+
+<h2>Deviations from the spec</h2>
+<ul>
+  <li>The Budget's press p95 isn't met (A1). The medians are.</li>
+  <li>Of the performance review's branch findings, five were applied without asking: three look-identical optimizations (an early exit in the live-area shader test, the wallpaper writing <code>data-settle</code> only when it changes, the overlay hidden while idle) and two defect fixes (work stopping when Mouse glitches goes Off, a failed capture no longer retrying every frame). The rest change the look or timing and are A2–A4, or are tracked.</li>
+</ul>
+
+<h2>Elevated decisions</h2>
+<div class="elevated">
+  <p><strong>Unmoved pixels under the running effect stay transparent</strong></p>
+  <p>Options: transparent outside moved pixels, or show the whole capture while running</p>
+  <p>Chose: transparent, so animations under the overlay keep playing; the whole capture would freeze anything animated inside the radius</p>
+  <p>Reverse: write alpha 1 everywhere inside the mask</p>
+</div>
+<div class="elevated">
+  <p><strong>The live wallpaper (SCOTT-1077's, on main) gets a settle mode while art is up</strong></p>
+  <p>Options: settle the wallpaper with art up, or leave it moving</p>
+  <p>Chose: a <code>u_settle</code> uniform turns off every move and fall and heals every region back to the still icon at its usual heal rate, then holds; it resumes when the art goes. This touches SCOTT-1077's shader and engine (see T2: on about 1 visit in 33, some pixels never heal while art is up)</p>
+  <p>Reverse: drop <code>u_settle</code> and the <code>settle</code> argument</p>
+</div>
+<div class="elevated">
+  <p><strong><code>touch-action: none</code> on all of <code>#window-container</code></strong></p>
+  <p>Options: <code>touch-none</code> on the container; or a non-passive <code>touchmove</code> listener cancelling the pan only during a press</p>
+  <p>Chose: the container, since an ancestor's <code>none</code> covers its descendants anyway and the listener would make every touch scroll wait on the main thread. Window content still scrolls by touch in its own scroller. Trade-off: pinch-zoom no longer starts over the desktop or window chrome</p>
+  <p>Reverse: drop <code>touch-none</code> in <code>components/Desktop.tsx</code> (touch drags then cancel the press)</p>
+</div>
+<div class="elevated">
+  <p><strong>Check 4 runs on the default page, not with Noise open</strong></p>
+  <p>Options: time it with Noise open as written, with Noise minimized, or on the default page</p>
+  <p>Chose: the default page (Welcome open, Background Live), since Noise's canvas is art and the effect can't start with it up; main runs from a <code>git archive</code> copy</p>
+  <p>Reverse: time it with Noise minimized</p>
+</div>
+
+<h2>Decided for you</h2>
+<details><summary>26 decisions in force</summary>
+<ul>
+  <li>Setting: stored under <code>ev3-p95-idle-effect</code> (<code>on</code> | <code>off</code>), default on; the row reads "Mouse glitches"; My Computer grows 280 → 330 px for the row</li>
+  <li>Activity: <code>pointermove</code>, <code>pointerdown</code>, <code>wheel</code>, <code>keydown</code>, <code>touchstart</code> on window; reduced motion never starts; the loop pauses while the tab is hidden</li>
+  <li>Idle delay 5000 ms; Release delay 250 ms; the effect ends Release delay + 1.1 lives after release</li>
+  <li>One effect, two triggers: run (pixels move, lives on hold), release (lives tick down, dithered drop-out)</li>
+  <li>Techtonic is the only movement; maze and flow removed</li>
+  <li>The live area's edge is cut ragged in blocks (Edge rough 0.6, Edge block 16 px)</li>
+  <li>A press holds its start radius; only the idle trigger widens (Growth, Max radius)</li>
+  <li>Running moves every pixel; the radius only sets which pixels come live; every dead pixel in the area is caught</li>
+  <li>Press-only Coverage 0.6; idle Coverage 0.5</li>
+  <li>Pixels drop out in the order they came live (Spawn stagger 0.6), age held in the 8-bit alpha</li>
+  <li>Held and released share the alpha, 127 levels each, so a released pixel keeps its countdown through a later press</li>
+  <li>A released life is spread so no pixel drops out the moment it's let go</li>
+  <li>The drop-out is the 1 px Bayer mixed with clump noise (Clump 0.6, Clump px 12), Drop-out dissolve 500 ms, Life 2500 ms</li>
+  <li>Every moved pixel shares one life, so a batch sent out together runs out together</li>
+  <li>A press during a run carries on from what's there, with no new capture</li>
+  <li>Art: img, video, iframe or canvas with a size inside a window's content, excluding <code>WorkSelector</code> thumbs, anything under 16 px a side, and minimized windows; checked every 250 ms</li>
+  <li>With art up nothing starts; art coming up mid-run releases it with the release delay skipped</li>
+  <li>Push areas: desktop, its icons, and a window's title bar, buttons, frame and status row; not the taskbar, menu row or content</li>
+  <li>Captures run at 4 a second only while a press is running or dissolving; a press reuses a capture fresher than that interval</li>
+  <li>A touch press follows the same rules as a mouse press; only the idle trigger checks <code>(hover: none)</code></li>
+  <li>The sim computes its noise inline per pixel (T3 tracks the cost)</li>
+  <li>Browser-check hooks kept: <code>data-state</code>, <code>data-trigger</code>, <code>data-idle-melt</code> on the overlay, <code>data-settle</code> on the wallpaper</li>
+  <li>The tuning panel and everything only it used are gone; <code>DEFAULT_PARAMS</code> is read directly; the old saved-tuning keys are left in visitors' storage, unread</li>
+  <li>The visual tag covers only the two shader files, so review ran the full panel with Codex</li>
+  <li>No screenshots or pixel reads to judge the effect, at your word</li>
+  <li>Review: a failed capture now counts toward the capture interval, and a press never starts from a capture older than that</li>
+</ul>
+</details>
+
+<h2>Not verified or skipped</h2>
+<ul>
+  <li>How the effect looks, feels and moves, and how a touch drag feels on a real phone: your check. Touch was emulated at 390x844.</li>
+  <li>That the shader early exit and the hidden idle overlay render exactly as before on a real GPU: argued from the code (the re-reviewer and fixer agree), not compared, since pixel reads are ruled out.</li>
+  <li>Check 4 at 60 Hz: this machine drew 120–128 Hz and no flag forced 60, so the budget was also read by time-weighted p95. The 60 Hz numbers come from plan.md (2026-12-10).</li>
+  <li>High-DPI costs (A3) and the savings of the tracked items: estimates from the code, not measured.</li>
+  <li>The 12 codebase findings (SCOTT-1090 to SCOTT-1101) had no verifier; by the Hard rule they were filed as Backlog tickets, each saying how to confirm it.</li>
+  <li>The optimization pass wasn't run through a separate Fable orchestrator agent: the review session dispatched the Fable branch-performance reviewer and the Opus codebase reviewer directly, and ran the performance findings' verifiers on Fable.</li>
+  <li>The warm capture time can't be read any more (<code>data-capture-ms</code> went with the panel); per-capture long-task durations stand in for it.</li>
+</ul>
+
+<h2>Review</h2>
+<p>5 fixed · 18 tracked · 0 dropped · 4 asks</p>
+<details><summary>Fixed</summary>
+<ul>
+  <li>F3 After Mouse glitches went Off, a pending press capture started a render loop on the disposed canvas that never stopped, and a dissolve's recapture hit a deleted texture — <code>1b3b143</code></li>
+  <li>F5 The live-area test ran its edge noise for every dead pixel; it now exits early on distance, with the same result — <code>c41d8a9</code></li>
+  <li>F7 The wallpaper rewrote <code>data-settle</code> every 250 ms; it now writes only on change — <code>ba45e3c</code></li>
+  <li>F12 A failed capture retried every frame for the rest of a press; it now waits out the capture interval — <code>62c466c</code></li>
+  <li>F13 The cleared overlay stayed a composited full-screen layer while idle; it's now hidden while idle and capturing — <code>cdf44d1</code></li>
+</ul>
+</details>
+<details><summary>Dropped</summary>
+<ul>
+  <li>None.</li>
+</ul>
+</details>
+
+<h2>Tracked follow-ups</h2>
+<p class="muted">Not done unless you pull one in. T7–T18 are filed as Backlog tickets, as the plan's Hard rule says; T1–T6 aren't.</p>
+<h3>This branch</h3>
+<ul>
+  <li>T1 A press whose capture is in flight when art opens starts anyway and is released on its first frame, so a 40 px patch moves over the art for about 2.75 s; one art check after the capture would stop it</li>
+  <li>T2 With art up, the wallpaper's heal draw repeats every 30 steps, so on about 1 visit in 33 about 13% of displaced pixels never heal until the art goes; a one-line seed change fixes it without changing the normal look</li>
+  <li>T3 The sim runs per-cell noise per pixel; an exact per-cell pre-pass would cut about 98% of it but adds a pass, texture and framebuffer</li>
+  <li>T4 With art up the wallpaper keeps stepping after healing; stopping it isn't provably identical (see T2)</li>
+  <li>T5 The wallpaper's <code>preserveDrawingBuffer</code> costs every Background Live visitor a buffer copy per frame</li>
+  <li>T6 Every idle pointermove resets the idle timer (microseconds)</li>
+</ul>
+<h3>Codebase (Backlog tickets)</h3>
+<ul>
+  <li>T7 SCOTT-1090 Pause p5 sketches while their window is minimized or off the sketch view (DUET's music would pause too)</li>
+  <li>T8 SCOTT-1091 Stop re-uploading static p5.Graphics textures every frame (Maurer, STEV3)</li>
+  <li>T9 SCOTT-1092 WorkDetails' screen-reader image downloads the full-size still on every work window</li>
+  <li>T10 SCOTT-1093 The Google Fonts stylesheet blocks first paint but is only used inside art</li>
+  <li>T11 SCOTT-1094 <code>loadLargeImage</code> requests each RMX image twice</li>
+  <li>T12 SCOTT-1095 Maurer leaks a tab listener and its whole sketch on every Refresh</li>
+  <li>T13 SCOTT-1096 The taskbar clock re-renders the whole taskbar every second</li>
+  <li>T14 SCOTT-1097 The live wallpaper's rAF loop keeps spinning with nothing to draw</li>
+  <li>T15 SCOTT-1098 Window drag and resize force a layout on every mousemove</li>
+  <li>T16 SCOTT-1099 The WindowsContext value changes every render, re-rendering every window on focus</li>
+  <li>T17 SCOTT-1100 RMX sketches allocate two unused full-size buffers</li>
+  <li>T18 SCOTT-1101 Image work windows request images at 100vw, about 2× the bytes needed</li>
+</ul>
+
+<footer>
+  <p>Answer in the review session, one line: "A1 leave, T2 in", "all as recommended", or a bug you found.</p>
+  <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1083-idle-pixel-melt/.goodaf/2026-12-09-SCOTT-1083-idle-pixel-melt/review.md</code></p>
+</footer>
+
+</main>
+</body>
+</html>
