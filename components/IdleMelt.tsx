@@ -117,6 +117,8 @@ const IdleMeltOverlay = () => {
     // Seconds since the reset (the noise's time), and since running started (the radius's).
     let runTime = 0
     let activeTime = 0
+    // Sim seconds since running started: the age order's clock.
+    let holdTime = 0
     let frame = 0
     let releasedAt = 0
     // The pointer is down; the start radius still to come live; a press waiting on its capture.
@@ -196,6 +198,7 @@ const IdleMeltOverlay = () => {
       canvas.dataset.trigger = kind
       center = at
       activeTime = 0
+      holdTime = 0
       emitPending = true
       setState("running")
       startLoop()
@@ -249,11 +252,12 @@ const IdleMeltOverlay = () => {
         carry -= stepMs
         const emit = emitPending
         emitPending = false
-        gl.step(p, { mode, cursor: center, radius, wrap: true, emit, decay: stepMs / p.life, time: runTime, frame })
+        gl.step(p, { mode, cursor: center, radius, wrap: true, emit, decay: stepMs / p.life, holdTime, stepTime: stepMs / 1000, time: runTime, frame })
+        if (mode === 0) holdTime += stepMs / 1000
         frame++
         stepped = true
       }
-      if (stepped) gl.render(p)
+      if (stepped) gl.render(p, mode)
       if (trigger === "press" && state === "running" && !pressed) release()
       if (state === "dissolving" && now - releasedAt > p.life * RELEASE_TAIL) {
         toIdle()

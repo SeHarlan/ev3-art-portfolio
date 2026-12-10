@@ -2,12 +2,13 @@
 // The sim runs one sim pixel per CSS pixel over a ping-pong pair; rgb holds captured content,
 // alpha a pixel's life, 0 for one that hasn't moved, so the live page shows through it. Two
 // phases:
-// - running (mode 0): every pixel moves; those within the radius come live with a full life,
-//   which doesn't tick yet.
+// - running (mode 0): every pixel moves; a dead one within the radius comes live. Nothing dies:
+//   a live pixel's life holds its place in the order it came live, the first at 1 − stagger,
+//   the newest at 1, rescaled each step as the run lengthens.
 // - released (mode 1): every pixel keeps moving and a live one loses the same life a step, so
-//   pixels sent out together run out together; at 0 it's back to the capture, transparent.
-// A live pixel under a full life is released whatever the mode, so a press during a release
-// leaves the pixels already on their way going.
+//   pixels drop out in the order they came live, and those that came live together run out
+//   together; at 0 it's back to the capture, transparent.
+// A press during a release holds every live pixel again, as older than any it catches.
 // Edges wrap: distance and sampling run on a torus.
 
 import { NOISE3D } from "@/lib/wallpaper/shaders"
@@ -27,8 +28,9 @@ void main() {
  * flows outward, along Techtonic's movement mask cut to the block's outward directions: the
  * outward horizontal and vertical each move where their own drifting noise is low.
  * Every pixel moves, taking what's behind it, live or dead, so a patch empties from the inside
- * as it goes. Running, a pixel inside the live area comes live at full life. A released one
- * loses u_decay a step. u_emit makes every pixel inside the start area live where it stands.
+ * as it goes. Running, a dead pixel inside the live area comes live at full life and every
+ * live one ages in the order. Released, a live one loses u_decay a step. u_emit makes every
+ * pixel inside the start area live where it stands.
  * Both areas are discs with a ragged edge cut in blocks.
  */
 export const SIM_FRAG = `#version 300 es
@@ -43,6 +45,9 @@ uniform float u_radius;
 uniform bool u_emit;
 uniform float u_emitRadius;
 uniform float u_decay;
+uniform float u_holdTime;
+uniform float u_stepTime;
+uniform float u_spawnStagger;
 uniform float u_frame;
 uniform float u_time;
 uniform float u_speed;
@@ -110,27 +115,34 @@ void main() {
     vec2 uv = (p - d) / u_resolution;
     if (u_wrap) uv = fract(uv);
     c = texture(u_prev, uv);
-    if (u_mode == 0 && inArea(p, u_radius)) c.a = 1.0;
+    if (u_mode == 0 && c.a <= 0.0 && inArea(p, u_radius)) c.a = 1.0;
   }
   // Dead pixels follow the latest capture, so the next one moved is current.
   if (c.a <= 0.0) { fragColor = vec4(capture, 0.0); return; }
-  if (u_mode == 1 || c.a < 1.0) {
-    // Life is 8-bit: a decay that isn't whole levels a step rounds the same way for every
-    // pixel, so equal lives stay equal.
-    c.a -= floor(u_decay * 255.0 + random3D(vec3(0.0, 0.0, u_frame + 0.5))) / 255.0;
+  // Life is 8-bit: a change that isn't whole levels a step rounds the same way for every pixel,
+  // so equal lives stay equal.
+  float r = random3D(vec3(0.0, 0.0, u_frame + 0.5));
+  if (u_mode == 0) {
+    // Age as a share of the run so far, 0 just come live, 1 live from the start, a step on.
+    float age = u_spawnStagger > 0.0 ? (1.0 - c.a) / u_spawnStagger : 0.0;
+    age = (age * u_holdTime + u_stepTime) / (u_holdTime + u_stepTime);
+    c.a = max(1.0, floor((1.0 - u_spawnStagger * age) * 255.0 + r)) / 255.0;
+  } else {
+    c.a -= floor(u_decay * 255.0 + r) / 255.0;
     if (c.a <= 0.0) { fragColor = vec4(capture, 0.0); return; }
   }
   fragColor = c;
 }`
 
 /**
- * To the canvas, premultiplied. A live pixel at full life shows; a released one drops out once
+ * To the canvas, premultiplied. Running, every live pixel shows. Released, one drops out once
  * its life falls under its own threshold, the 8×8 Bayer value mixed with clump noise, scaled by
  * u_fizzle, the share of a life the drop-out takes.
  */
 export const OUTPUT_FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D u_sim;
+uniform int u_mode;
 uniform vec2 u_simResolution;
 uniform float u_fizzle;
 uniform float u_bayer[64];
@@ -142,7 +154,7 @@ ${NOISE3D}
 void main() {
   vec4 c = texture(u_sim, v_texCoord);
   float a = c.a > 0.0 ? 1.0 : 0.0;
-  if (a > 0.0 && c.a < 1.0) {
+  if (a > 0.0 && u_mode == 1) {
     vec2 sp = floor(v_texCoord * u_simResolution);
     int x = int(sp.x);
     int y = int(u_simResolution.y - 1.0 - sp.y);

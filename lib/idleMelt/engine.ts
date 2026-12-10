@@ -24,6 +24,10 @@ export interface StepState {
   emit: boolean;
   /** Released: life lost a step, 0–1. */
   decay: number;
+  /** Running: seconds of sim time since it started, before this step. */
+  holdTime: number;
+  /** Seconds of sim time a step. */
+  stepTime: number;
   /** Seconds the effect has run. */
   time: number;
   /** Steps taken since the reset. */
@@ -38,8 +42,8 @@ export interface IdleMeltEngine {
   /** Fills the feedback with the capture, nothing moved, under a new noise seed. */
   reset: () => void;
   step: (params: IdleMeltParams, state: StepState) => void;
-  /** Draws the feedback; released pixels drop out over the end of their lives. */
-  render: (params: IdleMeltParams) => void;
+  /** Draws the feedback; released, pixels drop out over the end of their lives. */
+  render: (params: IdleMeltParams, mode: Mode) => void;
   clear: () => void;
   dispose: () => void;
 }
@@ -144,6 +148,9 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.uniform1i(u("u_emit"), state.emit ? 1 : 0)
     gl.uniform1f(u("u_emitRadius"), params.startRadius)
     gl.uniform1f(u("u_decay"), state.decay)
+    gl.uniform1f(u("u_holdTime"), state.holdTime)
+    gl.uniform1f(u("u_stepTime"), state.stepTime)
+    gl.uniform1f(u("u_spawnStagger"), params.spawnStagger)
     gl.uniform1f(u("u_frame"), state.frame)
     gl.uniform1f(u("u_time"), state.time)
     gl.uniform1f(u("u_speed"), params.speed)
@@ -159,13 +166,14 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     current = next
   }
 
-  const render = (params: IdleMeltParams) => {
+  const render = (params: IdleMeltParams, mode: Mode) => {
     if (!feedback.length) return
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.useProgram(outProg)
     gl.uniform1i(outU("u_sim"), 0)
     gl.uniform2f(outU("u_simResolution"), simW, simH)
+    gl.uniform1i(outU("u_mode"), mode)
     // A released pixel drops out over the last dissolveMs of its life.
     gl.uniform1f(outU("u_fizzle"), Math.min(1, params.dissolveMs / params.life))
     gl.uniform1fv(outU("u_bayer"), BAYER_THRESHOLDS)

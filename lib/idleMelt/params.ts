@@ -30,8 +30,10 @@ export interface IdleMeltParams {
   edgeRough: number;
   /** CSS px of a block of the live area's edge. */
   edgeBlock: number;
-  /** Ms a moved pixel lives once released; pixels sent out together run out together. */
+  /** Ms the newest pixel lives once released; pixels that came live together run out together. */
   life: number;
+  /** Share of a life the first pixels caught go before the newest, so they drop out in the order they came live; under 1. */
+  spawnStagger: number;
   /** Ms over the end of its life a released pixel drops out across. */
   dissolveMs: number;
   /** Drop-out: 0 an even Bayer dither, 1 clumps only. */
@@ -56,6 +58,7 @@ export const DEFAULT_PARAMS: IdleMeltParams = {
   edgeRough: 0.6,
   edgeBlock: 16,
   life: 2500,
+  spawnStagger: 0.6,
   dissolveMs: 500,
   clump: 0.6,
   clumpSize: 12,
@@ -73,6 +76,7 @@ export const SLIDERS: SliderSpec[] = [
   { key: "growth", label: "Growth px/s", min: 0, max: 600, step: 1 },
   { key: "maxRadiusPct", label: "Max radius %", min: 5, max: 100, step: 1 },
   { key: "life", label: "Life ms", min: 100, max: 10000, step: 10 },
+  { key: "spawnStagger", label: "Spawn stagger", min: 0, max: 0.9, step: 0.01 },
   { key: "dissolveMs", label: "Drop-out dissolve ms", min: 100, max: 8000, step: 10 },
   { key: "clump", label: "Clump", min: 0, max: 1, step: 0.01 },
   { key: "clumpSize", label: "Clump px", min: 1, max: 64, step: 1 },
