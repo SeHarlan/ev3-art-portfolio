@@ -40,12 +40,28 @@ export interface IdleMeltStats {
 const pushesAt = (target: EventTarget | null): boolean =>
   target instanceof Element && !!target.closest("#window-container") && !target.closest("[data-window-part]")
 
+/** The art on screen: every image, video, iframe and canvas in a window's content, cut to it. */
+const artRects = () => {
+  const rects: { left: number; top: number; right: number; bottom: number }[] = []
+  document.querySelectorAll('main [data-window-part="content"]').forEach(content => {
+    const box = content.getBoundingClientRect()
+    content.querySelectorAll("img, video, iframe, canvas").forEach(el => {
+      const r = el.getBoundingClientRect()
+      const rect = { left: Math.max(r.left, box.left), top: Math.max(r.top, box.top), right: Math.min(r.right, box.right), bottom: Math.min(r.bottom, box.bottom) }
+      if (rect.right > rect.left && rect.bottom > rect.top) rects.push(rect)
+    })
+  })
+  return rects
+}
+
 /**
  * The idle pixel melt (SCOTT-1083 spike): one effect, two triggers. After the idle delay with
  * no activity, or on a press on the desktop or a window's chrome, a capture of the desktop whose
  * pixels move outward from the focal point over a widening radius, wrapping round the edges.
  * Activity (idle) or letting go (press) releases them: each drops out by the end of its life.
- * A press recaptures at the set rate while it runs, and its focal point follows the pointer. A
+ * Nothing new comes live over art. A press recaptures at the set rate while it runs, and its
+ * focal point follows the pointer; a press during a release leaves the released pixels
+ * dissolving. A
  * fixed canvas over everything, outside <main>, so the capture never sees it, nor the panel.
  */
 const IdleMeltOverlay = () => {
@@ -245,9 +261,16 @@ const IdleMeltOverlay = () => {
       const stepMs = 1000 / p.simFps
       carry = Math.min(carry + dt, stepMs * MAX_STEPS_PER_FRAME)
       const diagonal = Math.hypot(canvas.clientWidth, canvas.clientHeight)
-      const radius = Math.min(p.startRadius + p.growth * activeTime, (diagonal * p.maxRadiusPct) / 100)
+      // A press holds its start radius; only the idle trigger widens.
+      const radius = trigger === "press" ? p.startRadius : Math.min(p.startRadius + p.growth * activeTime, (diagonal * p.maxRadiusPct) / 100)
       canvas.dataset.radius = String(Math.round(radius))
       let stepped = false
+      // Windows move and scroll: the art is found again each frame that can catch pixels.
+      if (carry >= stepMs && (mode === 0 || emitPending)) {
+        const art = artRects()
+        gl.setArt(art)
+        canvas.dataset.art = String(art.length)
+      }
       while (carry >= stepMs) {
         carry -= stepMs
         const emit = emitPending
@@ -257,7 +280,7 @@ const IdleMeltOverlay = () => {
         frame++
         stepped = true
       }
-      if (stepped) gl.render(p, mode)
+      if (stepped) gl.render(p)
       if (trigger === "press" && state === "running" && !pressed) release()
       if (state === "dissolving" && now - releasedAt > p.life * RELEASE_TAIL) {
         toIdle()

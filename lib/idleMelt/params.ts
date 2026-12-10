@@ -10,9 +10,9 @@ export interface IdleMeltParams {
   idleDelay: number;
   /** CSS px around the focal point that come live at the start. */
   startRadius: number;
-  /** CSS px a second the area that comes live widens by while running. */
+  /** Idle trigger: CSS px a second the area that comes live widens by while running; a press holds its start radius. */
   growth: number;
-  /** The widest the area that comes live gets, as a % of the viewport diagonal. */
+  /** Idle trigger: the widest the area that comes live gets, as a % of the viewport diagonal. */
   maxRadiusPct: number;
   /** CSS px a moving pixel steps per sim step; fractions step on some frames only. */
   speed: number;
@@ -73,8 +73,6 @@ export interface SliderSpec { key: NumericKey; label: string; min: number; max: 
 export const SLIDERS: SliderSpec[] = [
   { key: "speed", group: "Effect", label: "Speed px/step", min: 0.1, max: 12, step: 0.1 },
   { key: "startRadius", label: "Start radius px", min: 1, max: 400, step: 1 },
-  { key: "growth", label: "Growth px/s", min: 0, max: 600, step: 1 },
-  { key: "maxRadiusPct", label: "Max radius %", min: 5, max: 100, step: 1 },
   { key: "life", label: "Life ms", min: 100, max: 10000, step: 10 },
   { key: "spawnStagger", label: "Spawn stagger", min: 0, max: 0.9, step: 0.01 },
   { key: "dissolveMs", label: "Drop-out dissolve ms", min: 100, max: 8000, step: 10 },
@@ -88,6 +86,8 @@ export const SLIDERS: SliderSpec[] = [
   { key: "edgeRough", label: "Edge rough", min: 0, max: 1, step: 0.01 },
   { key: "edgeBlock", label: "Edge block px", min: 1, max: 96, step: 1 },
   { key: "idleDelay", group: "Idle trigger", label: "Idle delay ms", min: 500, max: 30000, step: 10 },
+  { key: "growth", label: "Growth px/s", min: 0, max: 600, step: 1 },
+  { key: "maxRadiusPct", label: "Max radius %", min: 5, max: 100, step: 1 },
   { key: "captureHz", group: "Press trigger", label: "Captures /s", min: 0.5, max: 30, step: 0.5 },
 ]
 

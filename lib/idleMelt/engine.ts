@@ -42,8 +42,10 @@ export interface IdleMeltEngine {
   /** Fills the feedback with the capture, nothing moved, under a new noise seed. */
   reset: () => void;
   step: (params: IdleMeltParams, state: StepState) => void;
-  /** Draws the feedback; released, pixels drop out over the end of their lives. */
-  render: (params: IdleMeltParams, mode: Mode) => void;
+  /** The rects of art, CSS px from the top-left, where nothing new comes live; up to 32. */
+  setArt: (rects: { left: number; top: number; right: number; bottom: number }[]) => void;
+  /** Draws the feedback; released pixels drop out over the end of their lives. */
+  render: (params: IdleMeltParams) => void;
   clear: () => void;
   dispose: () => void;
 }
@@ -79,6 +81,9 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
   let simH = 1
   let feedback: Target[] = []
   let current = 0
+  const MAX_ART = 32
+  const art = new Float32Array(MAX_ART * 4)
+  let artCount = 0
 
   const freeTargets = () => {
     for (const t of feedback) {
@@ -130,6 +135,12 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.uniform3f(outU("u_seedOffset"), ...seed)
   }
 
+  // GL's y runs up from the bottom.
+  const setArt = (rects: { left: number; top: number; right: number; bottom: number }[]) => {
+    artCount = Math.min(rects.length, MAX_ART)
+    for (let i = 0; i < artCount; i++) art.set([rects[i].left, simH - rects[i].bottom, rects[i].right, simH - rects[i].top], i * 4)
+  }
+
   const step = (params: IdleMeltParams, state: StepState) => {
     if (!feedback.length) return
     const next = 1 - current
@@ -160,20 +171,21 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.uniform1f(u("u_noiseSpeed"), params.noiseSpeed)
     gl.uniform1f(u("u_edgeRough"), params.edgeRough)
     gl.uniform1f(u("u_edgeBlock"), params.edgeBlock)
+    gl.uniform4fv(u("u_art"), art)
+    gl.uniform1i(u("u_artCount"), artCount)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, feedback[current].tex)
     draw()
     current = next
   }
 
-  const render = (params: IdleMeltParams, mode: Mode) => {
+  const render = (params: IdleMeltParams) => {
     if (!feedback.length) return
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.useProgram(outProg)
     gl.uniform1i(outU("u_sim"), 0)
     gl.uniform2f(outU("u_simResolution"), simW, simH)
-    gl.uniform1i(outU("u_mode"), mode)
     // A released pixel drops out over the last dissolveMs of its life.
     gl.uniform1f(outU("u_fizzle"), Math.min(1, params.dissolveMs / params.life))
     gl.uniform1fv(outU("u_bayer"), BAYER_THRESHOLDS)
@@ -198,5 +210,5 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     for (const p of [resetProg, simProg, outProg]) gl.deleteProgram(p)
   }
 
-  return { resize, setCapture, reset, step, render, clear, dispose }
+  return { resize, setCapture, reset, step, setArt, render, clear, dispose }
 }
