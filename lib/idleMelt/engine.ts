@@ -3,7 +3,7 @@
 // an output pass that drops them out.
 import { THRESHOLDS } from "@/data/dither"
 import { link, target, Target, texture } from "@/lib/wallpaper/engine"
-import { IdleMeltParams, METHODS } from "./params"
+import { IdleMeltParams } from "./params"
 import { OUTPUT_FRAG, RESET_FRAG, SIM_FRAG } from "./shaders"
 
 const BAYER_THRESHOLDS = new Float32Array(THRESHOLDS)
@@ -144,7 +144,6 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.uniform1i(u("u_emit"), state.emit ? 1 : 0)
     gl.uniform1f(u("u_emitRadius"), params.startRadius)
     gl.uniform1f(u("u_decay"), state.decay)
-    gl.uniform1i(u("u_method"), METHODS.indexOf(params.method))
     gl.uniform1f(u("u_frame"), state.frame)
     gl.uniform1f(u("u_time"), state.time)
     gl.uniform1f(u("u_speed"), params.speed)
@@ -152,7 +151,8 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.uniform1f(u("u_coverage"), params.coverage)
     gl.uniform1f(u("u_noiseScale"), params.noiseScale)
     gl.uniform1f(u("u_noiseSpeed"), params.noiseSpeed)
-    gl.uniform1f(u("u_deflect"), (params.deflect * Math.PI) / 180)
+    gl.uniform1f(u("u_edgeRough"), params.edgeRough)
+    gl.uniform1f(u("u_edgeBlock"), params.edgeBlock)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, feedback[current].tex)
     draw()

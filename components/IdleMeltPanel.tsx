@@ -1,6 +1,6 @@
 import clsx from "clsx"
 import { forwardRef, MutableRefObject, useEffect, useState } from "react"
-import { DEFAULT_PARAMS, IdleMeltParams, METHODS, parseParams, SLIDERS } from "@/lib/idleMelt/params"
+import { DEFAULT_PARAMS, IdleMeltParams, parseParams, SLIDERS } from "@/lib/idleMelt/params"
 import Button from "./Button"
 import type { IdleMeltStats } from "./IdleMelt"
 
@@ -96,18 +96,6 @@ const IdleMeltPanel = forwardRef<HTMLDivElement, IdleMeltPanelProps>(({ params, 
       </div>
       {open && (
         <div className="p-2 flex flex-col gap-1.5 max-h-[64vh] overflow-y-auto">
-          <div className="flex gap-1" role="group" aria-label="Method">
-            {METHODS.map(method => (
-              <Button
-                key={method}
-                className={clsx("h-[20px] px-1.5 flex-1", { active: params.method === method })}
-                aria-pressed={params.method === method}
-                onClick={() => onChange({ ...params, method })}
-              >
-                <span>{method}</span>
-              </Button>
-            ))}
-          </div>
           {SLIDERS.map(s => (
             <label key={s.key} className="grid grid-cols-[1fr_auto] gap-x-2 items-center">
               {s.group && <span className="col-span-2 font-bold pt-1">{s.group}</span>}

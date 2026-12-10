@@ -1,16 +1,11 @@
 // The idle melt's tunable parameters (SCOTT-1083 spike): the tuning panel's sliders, their
 // defaults, and the JSON its "Copy values" writes and "Apply" reads back.
 
-/** How a moving pixel picks its outward step. */
-export const METHODS = ["maze", "flow", "techtonic"] as const
-export type Method = typeof METHODS[number]
-
 /**
  * One effect, two triggers: the idle delay, or a press on the desktop or a window's chrome. All
  * but the delay and the capture rate apply to both.
  */
 export interface IdleMeltParams {
-  method: Method;
   /** Idle trigger: ms without activity before the effect starts. */
   idleDelay: number;
   /** CSS px around the focal point that come live at the start. */
@@ -23,7 +18,7 @@ export interface IdleMeltParams {
   speed: number;
   /** Sim steps a second. */
   simFps: number;
-  /** CSS px of a block: the unit that moves together (maze, techtonic) and the gate's cell. */
+  /** CSS px of a block: the unit that moves together and the gate's cell. */
   blockSize: number;
   /** Share of the area moving at a time, 0–1. */
   coverage: number;
@@ -31,8 +26,10 @@ export interface IdleMeltParams {
   noiseScale: number;
   /** How fast the noise field changes. */
   noiseSpeed: number;
-  /** Flow only: the most a pixel's heading turns from straight out, degrees (under 90). */
-  deflect: number;
+  /** How ragged the live area's edge is: 0 a circle, 1 blocks cut anywhere down to the focal point. */
+  edgeRough: number;
+  /** CSS px of a block of the live area's edge. */
+  edgeBlock: number;
   /** Ms a moved pixel lives once released; pixels sent out together run out together. */
   life: number;
   /** Ms over the end of its life a released pixel drops out across. */
@@ -46,7 +43,6 @@ export interface IdleMeltParams {
 }
 
 export const DEFAULT_PARAMS: IdleMeltParams = {
-  method: "maze",
   idleDelay: 10000,
   startRadius: 40,
   growth: 60,
@@ -57,7 +53,8 @@ export const DEFAULT_PARAMS: IdleMeltParams = {
   coverage: 0.5,
   noiseScale: 0.15,
   noiseSpeed: 0.3,
-  deflect: 60,
+  edgeRough: 0.6,
+  edgeBlock: 16,
   life: 2500,
   dissolveMs: 1500,
   clump: 0.6,
@@ -65,7 +62,7 @@ export const DEFAULT_PARAMS: IdleMeltParams = {
   captureHz: 4,
 }
 
-export type NumericKey = Exclude<keyof IdleMeltParams, "method">
+export type NumericKey = keyof IdleMeltParams
 
 /** One panel slider; `group` starts a new heading in the panel. */
 export interface SliderSpec { key: NumericKey; label: string; min: number; max: number; step: number; group?: string }
@@ -84,7 +81,8 @@ export const SLIDERS: SliderSpec[] = [
   { key: "coverage", label: "Coverage", min: 0, max: 1, step: 0.01 },
   { key: "noiseScale", label: "Noise scale", min: 0.01, max: 1, step: 0.01 },
   { key: "noiseSpeed", label: "Noise speed", min: 0, max: 3, step: 0.01 },
-  { key: "deflect", label: "Flow deflect °", min: 0, max: 89, step: 1 },
+  { key: "edgeRough", label: "Edge rough", min: 0, max: 1, step: 0.01 },
+  { key: "edgeBlock", label: "Edge block px", min: 1, max: 96, step: 1 },
   { key: "idleDelay", group: "Idle trigger", label: "Idle delay ms", min: 500, max: 30000, step: 10 },
   { key: "captureHz", group: "Press trigger", label: "Captures /s", min: 0.5, max: 30, step: 0.5 },
 ]
@@ -93,13 +91,12 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 
 /**
  * `base` with every valid key of `value` (a parsed object) over it: numbers clamped to their
- * slider's range, an unknown method or key ignored.
+ * slider's range, an unknown key ignored.
  */
 export const mergeParams = (base: IdleMeltParams, value: unknown): IdleMeltParams => {
   if (!value || typeof value !== "object") return base
   const v = value as Record<string, unknown>
   const next = { ...base }
-  if (METHODS.includes(v.method as Method)) next.method = v.method as Method
   for (const s of SLIDERS) {
     const n = v[s.key]
     if (typeof n === "number" && Number.isFinite(n)) next[s.key] = clamp(n, s.min, s.max)

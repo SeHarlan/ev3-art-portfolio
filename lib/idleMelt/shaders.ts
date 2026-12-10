@@ -24,16 +24,12 @@ void main() {
 
 /**
  * One step. A moving pixel pulls from the pixel one step closer to the focal point, so content
- * flows outward. The step is never a straight ray:
- * - 0 maze: each block steps along one of its two outward axes, a hash picking which,
- *   weighted toward the axis it lies along, re-picked a few times a second.
- * - 1 flow: the outward heading turned by a noise field, at most u_deflect either way,
- *   rounded to whole pixels by a hash per block and step.
- * - 2 techtonic: Techtonic's movement mask cut to the block's outward directions: the
- *   outward horizontal and vertical each move where their own drifting noise is low.
+ * flows outward, along Techtonic's movement mask cut to the block's outward directions: the
+ * outward horizontal and vertical each move where their own drifting noise is low.
  * Every pixel moves, taking what's behind it, live or dead, so a patch empties from the inside
- * as it goes. Running, a pixel inside u_radius comes live at full life. A released one loses
- * u_decay a step. u_emit makes every pixel within u_emitRadius live where it stands.
+ * as it goes. Running, a pixel inside the live area comes live at full life. A released one
+ * loses u_decay a step. u_emit makes every pixel inside the start area live where it stands.
+ * Both areas are discs with a ragged edge cut in blocks.
  */
 export const SIM_FRAG = `#version 300 es
 precision highp float;
@@ -47,7 +43,6 @@ uniform float u_radius;
 uniform bool u_emit;
 uniform float u_emitRadius;
 uniform float u_decay;
-uniform int u_method;
 uniform float u_frame;
 uniform float u_time;
 uniform float u_speed;
@@ -55,7 +50,8 @@ uniform float u_blockSize;
 uniform float u_coverage;
 uniform float u_noiseScale;
 uniform float u_noiseSpeed;
-uniform float u_deflect;
+uniform float u_edgeRough;
+uniform float u_edgeBlock;
 in vec2 v_texCoord;
 out vec4 fragColor;
 ${NOISE3D}
@@ -72,37 +68,33 @@ vec2 wrapOffset(vec2 o) {
   return u_wrap ? o - u_resolution * floor(o / u_resolution + 0.5) : o;
 }
 
-// Whether the pixel at p, offset o from the focal point, moves this step, and by how much.
-bool moveStep(vec2 p, vec2 o, out vec2 d) {
+// Whether p lies within radius r of the focal point, the edge ragged in blocks: an edge block is
+// in when its centre is within r cut short by up to u_edgeRough, by noise and a hash per block.
+bool inArea(vec2 p, float r) {
+  vec2 cell = floor(p / u_edgeBlock);
+  vec2 co = wrapOffset((cell + 0.5) * u_edgeBlock - u_cursor);
+  float n = mix(noise3D(vec3(cell * 0.3, 5.0)), random3D(vec3(cell, 5.0)), 0.5);
+  float reach = r * (1.0 - u_edgeRough * n);
+  return dot(co, co) < reach * reach;
+}
+
+// Whether the pixel at p moves this step, and by how much.
+bool moveStep(vec2 p, out vec2 d) {
   d = vec2(0.0);
   float t = u_time * u_noiseSpeed;
   vec2 cell = floor(p / u_blockSize);
   vec2 co = wrapOffset((cell + 0.5) * u_blockSize - u_cursor);
   vec2 outward = vec2(co.x >= 0.0 ? 1.0 : -1.0, co.y >= 0.0 ? 1.0 : -1.0);
 
-  // The gate: which regions move now. Flow's is smooth per pixel, the others' per block.
-  vec2 gateSt = u_method == 1 ? p / u_blockSize : cell;
-  if (noise3D(vec3(gateSt * u_noiseScale, t)) > u_coverage) return false;
+  // The gate: which blocks move now.
+  if (noise3D(vec3(cell * u_noiseScale, t)) > u_coverage) return false;
 
   float amount = steppedShift(u_speed, u_frame);
   if (amount == 0.0) return false;
-  if (u_method == 0) {
-    float alongX = abs(co.x) / (abs(co.x) + abs(co.y) + 1e-5);
-    float pick = random3D(vec3(cell, floor(u_time * (0.5 + u_noiseSpeed * 4.0))));
-    d = pick < alongX ? vec2(outward.x, 0.0) : vec2(0.0, outward.y);
-  } else if (u_method == 1) {
-    float n = noise3D(vec3(p / u_blockSize * u_noiseScale + 37.0, t + 17.0));
-    float heading = atan(o.y, o.x) + (n * 2.0 - 1.0) * u_deflect;
-    vec2 v = vec2(cos(heading), sin(heading));
-    vec2 r = vec2(random3D(vec3(cell, u_frame)), random3D(vec3(cell + 91.0, u_frame)));
-    d = floor(v + r);
-  } else {
-    vec2 st = cell * u_noiseScale;
-    float h = noise3D(vec3(st + vec2(-outward.x * t, 0.0) + 11.31, t * 0.5 + 1.1));
-    float v = noise3D(vec3(st + vec2(0.0, -outward.y * t) + 173.29, t * 0.5 + 2.2));
-    d = vec2(h < 0.5 ? outward.x : 0.0, v < 0.5 ? outward.y : 0.0);
-  }
-  d *= amount;
+  vec2 st = cell * u_noiseScale;
+  float h = noise3D(vec3(st + vec2(-outward.x * t, 0.0) + 11.31, t * 0.5 + 1.1));
+  float v = noise3D(vec3(st + vec2(0.0, -outward.y * t) + 173.29, t * 0.5 + 2.2));
+  d = vec2(h < 0.5 ? outward.x : 0.0, v < 0.5 ? outward.y : 0.0) * amount;
   return d != vec2(0.0);
 }
 
@@ -110,16 +102,15 @@ void main() {
   vec2 p = gl_FragCoord.xy;
   vec4 self = texture(u_prev, v_texCoord);
   vec3 capture = texture(u_capture, v_texCoord).rgb;
-  vec2 o = wrapOffset(p - u_cursor);
-  if (u_emit && dot(o, o) < u_emitRadius * u_emitRadius) { fragColor = vec4(capture, 1.0); return; }
+  if (u_emit && inArea(p, u_emitRadius)) { fragColor = vec4(capture, 1.0); return; }
 
   vec4 c = self;
   vec2 d;
-  if (moveStep(p, o, d)) {
+  if (moveStep(p, d)) {
     vec2 uv = (p - d) / u_resolution;
     if (u_wrap) uv = fract(uv);
     c = texture(u_prev, uv);
-    if (u_mode == 0 && dot(o, o) <= u_radius * u_radius) c.a = 1.0;
+    if (u_mode == 0 && inArea(p, u_radius)) c.a = 1.0;
   }
   // Dead pixels follow the latest capture, so the next one moved is current.
   if (c.a <= 0.0) { fragColor = vec4(capture, 0.0); return; }
