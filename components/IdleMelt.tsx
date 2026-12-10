@@ -13,6 +13,7 @@ const MAX_STEPS_PER_FRAME = 2
 const RELEASE_TAIL = 1.1
 // Ms between checks for art while the effect runs.
 const ART_CHECK_MS = 250
+const ART_MIN_PX = 16
 const ART_SELECTOR = ["img", "video", "iframe", "canvas"].map(tag => `main [data-window-part="content"] ${tag}`).join(", ")
 
 /**
@@ -43,10 +44,14 @@ export interface IdleMeltStats {
 const pushesAt = (target: EventTarget | null): boolean =>
   target instanceof Element && !!target.closest("#window-container") && !target.closest("[data-window-part]")
 
-/** Whether art is up: an image, video, iframe or canvas with a size in a window's content. */
+/**
+ * Whether art is up: an image, video, iframe or canvas in a window's content, not a selection
+ * window's thumbs nor anything under ART_MIN_PX a side (a visually hidden image is 1 px).
+ */
 const artShowing = () => Array.from(document.querySelectorAll(ART_SELECTOR)).some(el => {
+  if (el.closest("[data-work-selector]")) return false
   const r = el.getBoundingClientRect()
-  return r.width > 0 && r.height > 0
+  return r.width >= ART_MIN_PX && r.height >= ART_MIN_PX
 })
 
 /**
