@@ -63,7 +63,7 @@ export const DEFAULT_PARAMS: IdleMeltParams = {
   edgeRough: 0.6,
   edgeBlock: 16,
   life: 2500,
-  releaseDelay: 300,
+  releaseDelay: 250,
   spawnStagger: 0.6,
   dissolveMs: 500,
   clump: 0.6,

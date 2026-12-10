@@ -84,6 +84,7 @@ Not verified: how each method looks and moves, left to Scott's check.
 - 2026-12-09 follow-up: a minimized window's art doesn't count; art coming up mid-run releases it with no release delay, so what's out dissolves, instead of clearing it; "if a window is minimized its art shouldnt count as open and the movement fx should be possible again" / "when shutting off movement for art only prevent new movement from starting and force the life count to start going down so we get a natural dissolve of any movement that was already around"
 - 2026-12-09 follow-up: Release delay 600 → 400 ms; press trigger gets its own Coverage (default 0.6, idle stays 0.5); Idle delay 10000 → 5000 ms; the Settings row reads "Mouse glitches"; the live wallpaper settles while art is up: nothing moves and every region heals back to the icon at its own heal rate; the art check moves to `lib/art.ts`, shared; "reduce the buffer time a little more and make movement a little bit more likely (for click and drag only)" / "decrease the time till the idle ,movement triggers (5 seconds)" / "rename \"idle effect\" with \"mouse glitches\"" / "in the same way we naturally stop this triggered movement effect lets stop the background movement effect when an art piece is in view"
 - 2026-12-09 follow-up: Release delay default 400 → 300 ms; "make the release delay 300 ms"
+- 2026-12-09 follow-up: Release delay default 300 → 250 ms; "make it 250ms and then we are done"
 ## Decisions
 
 - Normal: storage key `ev3-p95-idle-effect`, values `on` | `off`, default `on` during the spike, row label "Idle effect" (On / Off) under Background, because it follows `ev3-p95-wallpaper`. Reverse: rename the key or flip the default.
@@ -147,5 +148,6 @@ Not verified: how each method looks and moves, left to Scott's check.
 - Elevated: the live wallpaper (SCOTT-1077's, already on main) gets a settle mode: a `u_settle` uniform turns off every move and fall and makes every region a heal region, so with art up it heals back to the still icon over its usual per-step heal chance (about a third of the moved pixels a step on most draws, a thirtieth on the rest), then holds; it resumes when the art goes. It checks the shared `artShowing` every 250 ms. This touches SCOTT-1077's shader and engine, so a promote carries it. Reverse: drop `u_settle` and the `settle` argument.
 - Normal: the canvas of the wallpaper exposes `data-settle` for checking in the browser. Reverse: drop the assignment.
 - Normal: Release delay defaults to 300 ms. Reverse: set `releaseDelay` in `DEFAULT_PARAMS` back to 400.
+- Normal: Release delay defaults to 250 ms. Reverse: set `releaseDelay` in `DEFAULT_PARAMS` back to 300.
 
 ## Parked asks
