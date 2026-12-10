@@ -77,6 +77,7 @@ Not verified: how each method looks and moves, left to Scott's check.
 - 2026-12-09 follow-up: release fully lets go: alpha now marks a pixel held (128–255, its age) or released (1–127, its life), so a press during a release leaves the released pixels dissolving and catches only dead ones; nothing new comes live over art (images, videos, iframes and canvases in a window's content, found each frame); "when I release and then click again I'm getting the movement back at full power as if the life has been reset to full. we should be fully clearing the movement space on release" / "also I want to prevent new movement from being created over any of the art"
 - 2026-12-09 follow-up: a press holds its start radius; only the idle trigger widens, and Growth and Max radius move under Idle trigger; "lets also prevent the radius of movement from increasing for the mouse click and drag triggers"
 - 2026-12-09 follow-up: Release delay (default 1000 ms) before any life ticks after a release, pixels moving meanwhile; the effect is off while art is up (an image, video, iframe or canvas in a window's content): it won't start, and stops at once if art comes up mid-run; the per-pixel art mask removed; "increase the time between when I release a click and the first pixels start dying off" / "I'm still seeing pixel movement over art. and also droping frame rates. lets go ahead and turn all the pixel movement effects off once art is up on the page"
+- 2026-12-09 follow-up: Release delay default 1000 → 600 ms; "reduce that buffer time a little"
 ## Decisions
 
 - Normal: storage key `ev3-p95-idle-effect`, values `on` | `off`, default `on` during the spike, row label "Idle effect" (On / Off) under Background, because it follows `ev3-p95-wallpaper`. Reverse: rename the key or flip the default.
@@ -127,5 +128,6 @@ Not verified: how each method looks and moves, left to Scott's check.
 - Normal: the canvas exposes `data-art`, the count of art rects, for checking in the browser. Reverse: drop the assignment.
 - Normal: the release delay is its own slider (Release delay ms, default 1000, 0–10000) rather than a lower Spawn stagger, so the order and spread stay as tuned; it applies to both triggers, and the effect ends Release delay + 1.1 lives after a release. Reverse: set it to 0.
 - Normal: with art up, nothing starts (idle, press or Trigger now) and a run in progress is cleared at once, checked every 250 ms while running; this supersedes the per-pixel art mask decisions, and the mask's uniforms and per-frame rect reads are gone. Art is the same set as before: img, video, iframe or canvas with a size inside `[data-window-part="content"]`, so an open folder of thumbnails counts. Reverse: drop the `artShowing` checks in `IdleMelt.tsx`.
+- Normal: Release delay defaults to 600 ms. Reverse: set `releaseDelay` in `DEFAULT_PARAMS` back to 1000.
 
 ## Parked asks
