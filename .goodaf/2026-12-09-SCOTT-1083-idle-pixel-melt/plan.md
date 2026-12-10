@@ -96,6 +96,8 @@ Not verified: how the effect looks, feels and moves (Scott's check), and how a t
 - 2026-12-10 touch press: `onPointerDown` no longer bails on `(hover: none)`; `#window-container` gets `touch-none`. Repro (browser, 390x844 touch): a 100 px touch drag on the desktop and on a title bar fired `pointercancel` and the press went `dissolving` mid-drag; after, both stay `running` through the drag, no `pointercancel`, and Find's list still scrolls by touch (0 → 259 px); checks 1, 2
 - 2026-12-10 check 3 passes in the browser; check 4 on the dev server: idle-run median 16.7 vs main 16.7, press median 16.7, press p95 50.0 vs main 16.8 (over by 16.5 ms); warm capture 66–224 ms; each press recapture is a 50–70 ms long task (snapdom computed styles, wallpaper `toDataURL`, SVG serialize, texture upload); checks 1, 2, 3
 - 2026-12-10 simplify: 9 edits (wallpaper `uniforms`, `quad`, `BAYER_THRESHOLDS` and `STEPPED_SHIFT` shared rather than copied; `compile` and `PCG3D` private again; `settle` required; `ART_CHECK_MS` in `lib/art.ts`; the melt's fixed uniforms set once at creation, `step`/`render` without params; the always-on `wrap` uniform and branches dropped; the max radius worked out once a run; comments rewrapped); checks 1, 2, 3 rerun and pass
+- 2026-12-10 full check: `yarn test` → 0, `npx tsc --noEmit` → 0, `yarn build` → 0
+- 2026-12-10 check 4 on production builds (`next start`, branch and a `main` copy): main median 16.7, p95 16.8; idle run median 16.7, p95 16.8; press median 16.7, p95 49.9 and 50.0 over two runs (budget 33.5); warm capture 69 ms, first 216 ms; 14 long tasks of 50–64 ms in 5 s of press. Check 4 fails on the press p95; parked for Scott; checks 1, 2, 3
 ## Decisions
 
 - Normal: storage key `ev3-p95-idle-effect`, values `on` | `off`, default `on` during the spike, row label "Idle effect" (On / Off) under Background, because it follows `ev3-p95-wallpaper`. Reverse: rename the key or flip the default.
@@ -168,3 +170,10 @@ Not verified: how the effect looks, feels and moves (Scott's check), and how a t
 - Normal: a touch press runs with the same rules as a mouse press (desktop and chrome only, not with art up or reduced motion); only the idle trigger checks `(hover: none)`. Reverse: put `noHover.matches` back in `onPointerDown`.
 
 ## Parked asks
+
+- 2026-12-10 Budget: the press p95 is about 50 ms against main's 16.8, over the one-frame budget by about 16 ms; medians and the idle run pass. Each recapture during a press (4 a second) is a 50–64 ms main-thread task. Options:
+  - (a) Recommended: let review's Fable optimization pass try the look-preserving fixes first. These are: take the wallpaper out of the snapdom tree and composite it on the GPU (likely most of the cost, since the live canvas makes every recapture a full clone plus a PNG encode), and a cheaper upload path. Then re-measure.
+  - (b) snapdom `fast: false`: identical pixels, but each capture lands 1–3 frames later.
+  - (c) Captures a second 4 → 2: half the long tasks, and dead pixels can lag a change by up to 500 ms.
+  - (d) A smaller capture: about 4× less work, softer melting pixels.
+  - Why not (b)–(d) now: each changes how the effect looks or times, which the plan leaves to Scott.
