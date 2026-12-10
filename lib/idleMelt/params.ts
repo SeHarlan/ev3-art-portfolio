@@ -1,5 +1,4 @@
-// The idle melt's tunable parameters (SCOTT-1083 spike): the tuning panel's sliders, their
-// defaults, and the JSON its "Copy values" writes and "Apply" reads back.
+// The idle melt's parameters (SCOTT-1083), at the values tuned in the spike.
 
 /**
  * One effect, two triggers: the idle delay, or a press on the desktop or a window's chrome. All
@@ -71,62 +70,8 @@ export const DEFAULT_PARAMS: IdleMeltParams = {
   captureHz: 4,
 }
 
-export type NumericKey = keyof IdleMeltParams
-
-/** One panel slider; `group` starts a new heading in the panel. */
-export interface SliderSpec { key: NumericKey; label: string; min: number; max: number; step: number; group?: string }
-
-export const SLIDERS: SliderSpec[] = [
-  { key: "speed", group: "Effect", label: "Speed px/step", min: 0.1, max: 12, step: 0.1 },
-  { key: "startRadius", label: "Start radius px", min: 1, max: 400, step: 1 },
-  { key: "life", label: "Life ms", min: 100, max: 10000, step: 10 },
-  { key: "releaseDelay", label: "Release delay ms", min: 0, max: 10000, step: 10 },
-  { key: "spawnStagger", label: "Spawn stagger", min: 0, max: 0.9, step: 0.01 },
-  { key: "dissolveMs", label: "Drop-out dissolve ms", min: 100, max: 8000, step: 10 },
-  { key: "clump", label: "Clump", min: 0, max: 1, step: 0.01 },
-  { key: "clumpSize", label: "Clump px", min: 1, max: 64, step: 1 },
-  { key: "simFps", label: "Sim fps", min: 5, max: 60, step: 1 },
-  { key: "blockSize", label: "Block px", min: 1, max: 64, step: 1 },
-  { key: "noiseScale", label: "Noise scale", min: 0.01, max: 1, step: 0.01 },
-  { key: "noiseSpeed", label: "Noise speed", min: 0, max: 3, step: 0.01 },
-  { key: "edgeRough", label: "Edge rough", min: 0, max: 1, step: 0.01 },
-  { key: "edgeBlock", label: "Edge block px", min: 1, max: 96, step: 1 },
-  { key: "idleDelay", group: "Idle trigger", label: "Idle delay ms", min: 500, max: 30000, step: 10 },
-  { key: "coverage", label: "Coverage", min: 0, max: 1, step: 0.01 },
-  { key: "growth", label: "Growth px/s", min: 0, max: 600, step: 1 },
-  { key: "maxRadiusPct", label: "Max radius %", min: 5, max: 100, step: 1 },
-  { key: "captureHz", group: "Press trigger", label: "Captures /s", min: 0.5, max: 30, step: 0.5 },
-  { key: "pressCoverage", label: "Coverage", min: 0, max: 1, step: 0.01 },
-]
-
 /** Ms the newest released pixel lives: Life, or the drop-out dissolve when that's longer. */
 export const lifeSpan = (p: IdleMeltParams) => Math.max(p.life, p.dissolveMs)
 
 /** The share of a life span the drop-out takes. */
 export const dropOutShare = (p: IdleMeltParams) => p.dissolveMs / lifeSpan(p)
-
-const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
-
-/**
- * `base` with every valid key of `value` (a parsed object) over it: numbers clamped to their
- * slider's range, an unknown key ignored.
- */
-export const mergeParams = (base: IdleMeltParams, value: unknown): IdleMeltParams => {
-  if (!value || typeof value !== "object") return base
-  const v = value as Record<string, unknown>
-  const next = { ...base }
-  for (const s of SLIDERS) {
-    const n = v[s.key]
-    if (typeof n === "number" && Number.isFinite(n)) next[s.key] = clamp(n, s.min, s.max)
-  }
-  return next
-}
-
-/** Params from JSON text over the defaults; null when it doesn't parse. */
-export const parseParams = (text: string, base: IdleMeltParams = DEFAULT_PARAMS): IdleMeltParams | null => {
-  try {
-    return mergeParams(base, JSON.parse(text))
-  } catch (e) {
-    return null
-  }
-}

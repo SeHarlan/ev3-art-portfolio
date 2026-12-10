@@ -1,13 +1,10 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 import { useWindowsContext } from "@/context/WindowsProvider"
 import { artShowing } from "@/lib/art"
 import { captureDesktop } from "@/lib/idleMelt/capture"
 import { createIdleMeltEngine, Mode } from "@/lib/idleMelt/engine"
-import { DEFAULT_PARAMS, IdleMeltParams, lifeSpan, mergeParams } from "@/lib/idleMelt/params"
-import IdleMeltPanel from "./IdleMeltPanel"
+import { DEFAULT_PARAMS as p, lifeSpan } from "@/lib/idleMelt/params"
 
-// v2: tunings saved before Life and the release delay existed are dropped, not merged.
-const TUNE_STORAGE_KEY = "ev3-p95-idle-melt-tune-v2"
 const ACTIVITY_EVENTS = ["pointermove", "pointerdown", "wheel", "keydown", "touchstart"] as const
 // Steps a frame may catch up on after a slow frame.
 const MAX_STEPS_PER_FRAME = 2
@@ -24,19 +21,6 @@ type State = "idle" | "capturing" | "running" | "dissolving"
 /** What started the effect: the idle delay, or a press. */
 type Trigger = "idle" | "press"
 
-/** What the panel can do to the running effect. */
-export interface IdleMeltControls {
-  trigger: () => void;
-}
-
-/** Capture timings for the panel's readout. */
-export interface IdleMeltStats {
-  /** Ms the last capture took. */
-  captureMs: number;
-  /** When each capture of the last 2 s finished, performance.now() ms. */
-  captureTimes: number[];
-}
-
 /**
  * Whether a press here pushes: the desktop and a window's chrome (title bar, its buttons, frame,
  * status row), never a window's menu row or content, nor the taskbar.
@@ -44,48 +28,19 @@ export interface IdleMeltStats {
 const pushesAt = (target: EventTarget | null): boolean =>
   target instanceof Element && !!target.closest("#window-container") && !target.closest("[data-window-part]")
 
-
 /**
- * The idle pixel melt (SCOTT-1083 spike): one effect, two triggers. After the idle delay with
+ * The idle pixel melt (SCOTT-1083): one effect, two triggers. After the idle delay with
  * no activity, or on a press on the desktop or a window's chrome, a capture of the desktop whose
  * pixels move outward from the focal point over a widening radius, wrapping round the edges.
  * Activity (idle) or letting go (press) releases them: each drops out by the end of its life.
  * Lives start Release delay after the release. Nothing starts while art is up on the page,
  * and art coming up releases a run with no delay. A
  * press recaptures at the set rate while it runs, and its focal point follows the pointer; a
- * press during a release leaves the released pixels dissolving. A fixed canvas over everything, outside <main>, so the capture never sees it, nor the panel.
+ * press during a release leaves the released pixels dissolving. A fixed canvas over everything,
+ * outside <main>, so the capture never sees it.
  */
 const IdleMeltOverlay = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
-  const [params, setParamsState] = useState<IdleMeltParams>(DEFAULT_PARAMS)
-  const paramsRef = useRef(params)
-  paramsRef.current = params
-  // While on, activity is ignored: an idle run keeps running for tuning.
-  const [hold, setHold] = useState(false)
-  const holdRef = useRef(hold)
-  holdRef.current = hold
-  const controlsRef = useRef<IdleMeltControls>({ trigger: () => {} })
-  const statsRef = useRef<IdleMeltStats>({ captureMs: 0, captureTimes: [] })
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(TUNE_STORAGE_KEY)
-      if (saved) setParamsState(mergeParams(DEFAULT_PARAMS, JSON.parse(saved)))
-    } catch (e) {}
-  }, [])
-
-  const setParams = (next: IdleMeltParams) => {
-    try {
-      localStorage.setItem(TUNE_STORAGE_KEY, JSON.stringify(next))
-    } catch (e) {}
-    setParamsState(next)
-  }
-
-  // The live values, for checking in the browser.
-  useEffect(() => {
-    if (canvasRef.current) canvasRef.current.dataset.uniforms = JSON.stringify(params)
-  }, [params])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -140,16 +95,10 @@ const IdleMeltOverlay = () => {
     let lastCaptureAt = -Infinity
     const capture = (): Promise<HTMLCanvasElement | null> => {
       if (inFlight) return inFlight
-      const t0 = performance.now()
       inFlight = captureDesktop(main)
         .then(result => {
-          const now = performance.now()
-          const stats = statsRef.current
-          stats.captureMs = Math.round(now - t0)
-          stats.captureTimes = [...stats.captureTimes.filter(t => now - t < 2000), now]
-          canvas.dataset.captureMs = String(stats.captureMs)
           lastCapture = result
-          lastCaptureAt = now
+          lastCaptureAt = performance.now()
           return result
         })
         .catch(e => {
@@ -159,7 +108,7 @@ const IdleMeltOverlay = () => {
         .finally(() => { inFlight = null })
       return inFlight
     }
-    const captureInterval = () => 1000 / paramsRef.current.captureHz
+    const captureInterval = 1000 / p.captureHz
 
     const sizeToMain = () => {
       const rect = main.getBoundingClientRect()
@@ -170,7 +119,7 @@ const IdleMeltOverlay = () => {
       window.clearTimeout(timer)
       timer = window.setTimeout(onIdle, Math.max(0, ms))
     }
-    const scheduleFromLastActivity = () => schedule(paramsRef.current.idleDelay - (performance.now() - lastActivity))
+    const scheduleFromLastActivity = () => schedule(p.idleDelay - (performance.now() - lastActivity))
 
     const onIdle = () => {
       if (state !== "idle" || !cursor || noHover.matches || reducedMotion.matches || document.hidden || artShowing()) return
@@ -232,7 +181,7 @@ const IdleMeltOverlay = () => {
       if (state === "running" || state === "dissolving") return run(null, center, "press")
       pressStarting = true
       // A capture fresher than the capture rate's interval is current enough to start at once.
-      const result = performance.now() - lastCaptureAt < captureInterval() ? lastCapture : await capture()
+      const result = performance.now() - lastCaptureAt < captureInterval ? lastCapture : await capture()
       pressStarting = false
       if (!result) return
       // An idle capture in flight gives way.
@@ -243,7 +192,6 @@ const IdleMeltOverlay = () => {
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
       if (state !== "running" && state !== "dissolving") return
-      const p = paramsRef.current
       // Art came up: nothing new moves, and lives start ticking now, so what's out dissolves.
       if (now - artCheckedAt >= ART_CHECK_MS) {
         artCheckedAt = now
@@ -263,7 +211,6 @@ const IdleMeltOverlay = () => {
       const diagonal = Math.hypot(canvas.clientWidth, canvas.clientHeight)
       // A press holds its start radius; only the idle trigger widens.
       const radius = trigger === "press" ? p.startRadius : Math.min(p.startRadius + p.growth * activeTime, (diagonal * p.maxRadiusPct) / 100)
-      canvas.dataset.radius = String(Math.round(radius))
       let stepped = false
       // Released, lives wait out the release delay before they tick.
       const decay = state === "dissolving" && now - releasedAt < p.releaseDelay ? 0 : stepMs / lifeSpan(p)
@@ -284,7 +231,7 @@ const IdleMeltOverlay = () => {
         return
       }
       // A press keeps the dead pixels current at the capture rate.
-      if (trigger === "press" && !inFlight && now - lastCaptureAt >= captureInterval()) {
+      if (trigger === "press" && !inFlight && now - lastCaptureAt >= captureInterval) {
         capture().then(result => {
           if (result && trigger === "press" && (state === "running" || state === "dissolving")) gl.setCapture(result)
         })
@@ -292,13 +239,11 @@ const IdleMeltOverlay = () => {
     }
 
     const onActivity = (e: Event) => {
-      if (e.target instanceof Node && panelRef.current?.contains(e.target)) return
       if (e instanceof PointerEvent) {
         cursor = { x: e.clientX, y: e.clientY }
         // A held press follows the pointer.
         if (pressed) center = cursor
       }
-      if (holdRef.current) return
       lastActivity = performance.now()
       if (state === "capturing") {
         token++
@@ -306,7 +251,7 @@ const IdleMeltOverlay = () => {
       } else if (state === "running" && trigger === "idle") {
         release()
       }
-      if (state === "idle") schedule(paramsRef.current.idleDelay)
+      if (state === "idle") schedule(p.idleDelay)
     }
 
     const onPointerDown = (e: PointerEvent) => {
@@ -316,13 +261,6 @@ const IdleMeltOverlay = () => {
       if (!pressStarting) startPress()
     }
     const onPointerUp = () => { pressed = false }
-
-    controlsRef.current.trigger = () => {
-      window.clearTimeout(timer)
-      token++
-      toIdle()
-      if (!artShowing()) startIdle(cursor ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 })
-    }
 
     const onVisibility = () => {
       last = performance.now()
@@ -343,7 +281,7 @@ const IdleMeltOverlay = () => {
     window.addEventListener("blur", onPointerUp)
     document.addEventListener("visibilitychange", onVisibility)
     window.addEventListener("resize", onResize)
-    schedule(paramsRef.current.idleDelay)
+    schedule(p.idleDelay)
 
     return () => {
       token++
@@ -356,29 +294,17 @@ const IdleMeltOverlay = () => {
       window.removeEventListener("blur", onPointerUp)
       document.removeEventListener("visibilitychange", onVisibility)
       window.removeEventListener("resize", onResize)
-      controlsRef.current.trigger = () => {}
       gl.dispose()
     }
   }, [])
 
   return (
-    <>
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        data-idle-melt
-        className="fixed inset-0 w-full h-full pointer-events-none z-[9998]"
-      />
-      <IdleMeltPanel
-        ref={panelRef}
-        params={params}
-        onChange={setParams}
-        hold={hold}
-        onHoldChange={setHold}
-        onTrigger={() => controlsRef.current.trigger()}
-        statsRef={statsRef}
-      />
-    </>
+    <canvas
+      ref={canvasRef}
+      aria-hidden
+      data-idle-melt
+      className="fixed inset-0 w-full h-full pointer-events-none z-[9998]"
+    />
   )
 }
 

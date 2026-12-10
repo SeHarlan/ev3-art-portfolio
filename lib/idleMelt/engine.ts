@@ -1,4 +1,4 @@
-// The idle melt's WebGL2 engine (SCOTT-1083 spike): a capture of the desktop into a ping-pong
+// The idle melt's WebGL2 engine (SCOTT-1083): a capture of the desktop into a ping-pong
 // feedback that moves pixels away from a focal point, started by the idle delay or a press, then
 // an output pass that drops them out.
 import { THRESHOLDS } from "@/data/dither"

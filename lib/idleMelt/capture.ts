@@ -1,4 +1,4 @@
-// The idle melt's desktop capture (SCOTT-1083 spike): snapdom, loaded on the client only, at one
+// The idle melt's desktop capture (SCOTT-1083): snapdom, loaded on the client only, at one
 // pixel per CSS pixel. Iframes come out blank cross-origin, so every iframe is replaced by its
 // work's still where the catalog has one, else the window's gray.
 import type { SnapdomPlugin } from "@zumer/snapdom"

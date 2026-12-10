@@ -20,7 +20,7 @@ export const WALLPAPER_OPTIONS: { value: Wallpaper, label: string }[] = [
 ]
 const isWallpaper = (value: string | null): value is Wallpaper => WALLPAPERS.includes(value as Wallpaper)
 
-/** The idle pixel-melt overlay (SCOTT-1083 spike), on or off. */
+/** The idle pixel-melt overlay (SCOTT-1083), on or off. */
 export const IDLE_EFFECTS = ["on", "off"] as const
 export type IdleEffect = typeof IDLE_EFFECTS[number]
 export const DEFAULT_IDLE_EFFECT: IdleEffect = "on"

@@ -1,4 +1,4 @@
-// GLSL for the idle melt (SCOTT-1083 spike): one effect, started by the idle delay or a press.
+// GLSL for the idle melt (SCOTT-1083): one effect, started by the idle delay or a press.
 // The sim runs one sim pixel per CSS pixel over a ping-pong pair; rgb holds captured content,
 // alpha a pixel's state in levels: 0 dead (it shows the live page, transparent), 1–127
 // released with that much of a life left, 128–255 held, its place in the order it came live.

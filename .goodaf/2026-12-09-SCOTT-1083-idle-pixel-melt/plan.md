@@ -92,6 +92,7 @@ Not verified: how the effect looks, feels and moves (Scott's check), and how a t
 - 2026-12-09 follow-up: Release delay default 300 → 250 ms; "make it 250ms and then we are done"
 - 2026-12-09 follow-up: report refreshed
 - 2026-12-09 promoted: Standard · spike · visual → Standard · visual: shaders only; checks 1–4 added
+- 2026-12-10 tuning panel removed with everything only it used (Keep running, Trigger now, readout, saved tuning, `SLIDERS`, `mergeParams`, `parseParams`, the panel's activity exemption, `data-uniforms`, `data-radius`, `data-capture-ms`); `DEFAULT_PARAMS` read directly; checks —
 ## Decisions
 
 - Normal: storage key `ev3-p95-idle-effect`, values `on` | `off`, default `on` during the spike, row label "Idle effect" (On / Off) under Background, because it follows `ev3-p95-wallpaper`. Reverse: rename the key or flip the default.

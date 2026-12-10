@@ -1,4 +1,4 @@
-// Whether art is on screen (SCOTT-1083 spike): the mouse glitches and the live wallpaper stop
+// Whether art is on screen (SCOTT-1083): the mouse glitches and the live wallpaper stop
 // their movement while it is.
 
 // Under this many CSS px a side isn't art (a visually hidden image is 1 px).
