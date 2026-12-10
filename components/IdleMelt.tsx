@@ -87,6 +87,8 @@ const IdleMeltOverlay = () => {
     let pressed = false
     let emitPending = false
     let pressStarting = false
+    // Unmounted (Mouse glitches set Off): a capture landing after it starts nothing.
+    let disposed = false
 
     // One capture at a time: a second request shares the one running.
     let inFlight: Promise<HTMLCanvasElement | null> | null = null
@@ -183,7 +185,7 @@ const IdleMeltOverlay = () => {
       // A capture fresher than the capture rate's interval is current enough to start at once.
       const result = performance.now() - lastCaptureAt < captureInterval ? lastCapture : await capture()
       pressStarting = false
-      if (!result) return
+      if (disposed || !result) return
       // An idle capture in flight gives way.
       token++
       run(result, center, "press")
@@ -232,7 +234,7 @@ const IdleMeltOverlay = () => {
       // A press keeps the dead pixels current at the capture rate.
       if (trigger === "press" && !inFlight && now - lastCaptureAt >= captureInterval) {
         capture().then(result => {
-          if (result && trigger === "press" && (state === "running" || state === "dissolving")) gl.setCapture(result)
+          if (!disposed && result && trigger === "press" && (state === "running" || state === "dissolving")) gl.setCapture(result)
         })
       }
     }
@@ -284,6 +286,7 @@ const IdleMeltOverlay = () => {
     schedule(p.idleDelay)
 
     return () => {
+      disposed = true
       token++
       stopLoop()
       window.clearTimeout(timer)
