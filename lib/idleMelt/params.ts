@@ -20,8 +20,10 @@ export interface IdleMeltParams {
   simFps: number;
   /** CSS px of a block: the unit that moves together and the gate's cell. */
   blockSize: number;
-  /** Share of the area moving at a time, 0–1. */
+  /** Idle trigger: share of the area moving at a time, 0–1. */
   coverage: number;
+  /** Press trigger: share of the area moving at a time, 0–1. */
+  pressCoverage: number;
   /** Noise frequency per block: lower makes larger moving regions. */
   noiseScale: number;
   /** How fast the noise field changes. */
@@ -47,7 +49,7 @@ export interface IdleMeltParams {
 }
 
 export const DEFAULT_PARAMS: IdleMeltParams = {
-  idleDelay: 10000,
+  idleDelay: 5000,
   startRadius: 40,
   growth: 60,
   maxRadiusPct: 100,
@@ -55,12 +57,13 @@ export const DEFAULT_PARAMS: IdleMeltParams = {
   simFps: 30,
   blockSize: 8,
   coverage: 0.5,
+  pressCoverage: 0.6,
   noiseScale: 0.15,
   noiseSpeed: 0.3,
   edgeRough: 0.6,
   edgeBlock: 16,
   life: 2500,
-  releaseDelay: 600,
+  releaseDelay: 400,
   spawnStagger: 0.6,
   dissolveMs: 500,
   clump: 0.6,
@@ -84,15 +87,16 @@ export const SLIDERS: SliderSpec[] = [
   { key: "clumpSize", label: "Clump px", min: 1, max: 64, step: 1 },
   { key: "simFps", label: "Sim fps", min: 5, max: 60, step: 1 },
   { key: "blockSize", label: "Block px", min: 1, max: 64, step: 1 },
-  { key: "coverage", label: "Coverage", min: 0, max: 1, step: 0.01 },
   { key: "noiseScale", label: "Noise scale", min: 0.01, max: 1, step: 0.01 },
   { key: "noiseSpeed", label: "Noise speed", min: 0, max: 3, step: 0.01 },
   { key: "edgeRough", label: "Edge rough", min: 0, max: 1, step: 0.01 },
   { key: "edgeBlock", label: "Edge block px", min: 1, max: 96, step: 1 },
   { key: "idleDelay", group: "Idle trigger", label: "Idle delay ms", min: 500, max: 30000, step: 10 },
+  { key: "coverage", label: "Coverage", min: 0, max: 1, step: 0.01 },
   { key: "growth", label: "Growth px/s", min: 0, max: 600, step: 1 },
   { key: "maxRadiusPct", label: "Max radius %", min: 5, max: 100, step: 1 },
   { key: "captureHz", group: "Press trigger", label: "Captures /s", min: 0.5, max: 30, step: 0.5 },
+  { key: "pressCoverage", label: "Coverage", min: 0, max: 1, step: 0.01 },
 ]
 
 /** Ms the newest released pixel lives: Life, or the drop-out dissolve when that's longer. */

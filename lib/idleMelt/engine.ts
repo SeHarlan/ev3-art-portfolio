@@ -28,6 +28,8 @@ export interface StepState {
   holdTime: number;
   /** Seconds of sim time a step. */
   stepTime: number;
+  /** Share of the area moving at a time, 0–1: the trigger's coverage. */
+  coverage: number;
   /** Seconds the effect has run. */
   time: number;
   /** Steps taken since the reset. */
@@ -156,7 +158,7 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.uniform1f(u("u_time"), state.time)
     gl.uniform1f(u("u_speed"), params.speed)
     gl.uniform1f(u("u_blockSize"), params.blockSize)
-    gl.uniform1f(u("u_coverage"), params.coverage)
+    gl.uniform1f(u("u_coverage"), state.coverage)
     gl.uniform1f(u("u_noiseScale"), params.noiseScale)
     gl.uniform1f(u("u_noiseSpeed"), params.noiseSpeed)
     gl.uniform1f(u("u_edgeRough"), params.edgeRough)

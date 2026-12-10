@@ -52,7 +52,7 @@ const SettingsWindow: FC = () => {
         <OptionRow label="Group by" options={GROUP_BY_OPTIONS} value={groupBy} onChange={setGroupBy} />
         <OptionRow label="Color palette" options={PALETTES} value={theme} onChange={setTheme} />
         <OptionRow label="Background" options={WALLPAPER_OPTIONS} value={wallpaper} onChange={setWallpaper} />
-        <OptionRow label="Idle effect" options={IDLE_EFFECT_OPTIONS} value={idleEffect} onChange={setIdleEffect} />
+        <OptionRow label="Mouse glitches" options={IDLE_EFFECT_OPTIONS} value={idleEffect} onChange={setIdleEffect} />
       </div>
     </Window>
   )

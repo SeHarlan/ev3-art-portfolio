@@ -2,9 +2,12 @@ import { useEffect, useRef } from "react"
 import { useWindowsContext, wallpaperWindowOf } from "@/context/WindowsProvider"
 import { Theme, useThemeContext } from "@/context/ThemeProvider"
 import { iconFor } from "@/data/groups"
+import { artShowing } from "@/lib/art"
 import { createWallpaperEngine, OutputMode, SIM_FPS } from "@/lib/wallpaper/engine"
 import { randomSeed, wallpaperParams } from "@/lib/wallpaper/params"
 
+// Ms between checks for art on screen.
+const ART_CHECK_MS = 250
 // The icon fits in this share of the desktop, centered, the plain color around it.
 const ICON_SCALE = 0.8
 
@@ -78,6 +81,9 @@ const LiveWallpaper = () => {
     let last = performance.now()
     let carry = 0
     let raf = 0
+    // Art is up: the movement stops and the icon heals back (SCOTT-1083).
+    let settle = false
+    let artCheckedAt = -Infinity
 
     let deskW = 1
     let deskH = 1
@@ -132,13 +138,18 @@ const LiveWallpaper = () => {
         return
       }
 
+      if (now - artCheckedAt >= ART_CHECK_MS) {
+        artCheckedAt = now
+        settle = artShowing()
+        canvas.dataset.settle = String(settle)
+      }
       const due = carry >= 1000 / SIM_FPS
       const still = reducedMotion.matches && !pendingReset
       let stepped = false
       if ((due || pendingReset) && !still) {
         carry = due ? carry - 1000 / SIM_FPS : carry
         if (showIcon(windowKey)) {
-          gl.step(pendingReset)
+          gl.step(pendingReset, settle)
           pendingReset = false
           stepped = true
         }

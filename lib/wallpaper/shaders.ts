@@ -156,6 +156,8 @@ uniform float u_shouldFallThreshold;
 uniform float u_extraMoveShapeThreshold;
 uniform float u_extraFallShapeThreshold;
 uniform float u_resetThreshold;
+// Settling: nothing moves and every region heals back to the icon (SCOTT-1083: art is up).
+uniform bool u_settle;
 uniform float u_resetThresholdVariance;
 uniform float u_movementThresholdVariance;
 // The whole frame becomes the source: the first frame, and each change of active window.
@@ -229,7 +231,7 @@ void main() {
     inExtraMove, inExtraFall, extraDirection, extraFallDirection);
 
   // 3. The reset field.
-  bool willReset = texture(u_blockNoiseTex, blockCellUV).r < u_resetThreshold * u_resetThresholdVariance;
+  bool willReset = u_settle || texture(u_blockNoiseTex, blockCellUV).r < u_resetThreshold * u_resetThresholdVariance;
 
   // 4. Movement offset + edge wrapping.
   float moveTime = u_time * 2.;
@@ -237,6 +239,7 @@ void main() {
   if (extraMoves && !shouldMove) direction = extraDirection;
   bool extraFall = random(floor(orgSt * u_extraFallStutterScale) + moveTime + 2.) < u_extraFallStutterThreshold && inExtraFall;
   if (extraFall && !shouldFall) fallDirection = extraFallDirection;
+  if (u_settle) shouldMove = shouldFall = extraMoves = extraFall = false;
 
   float texelRate = u_moveSpeed * MOVE_RATE_BASE_PX * (u_resolution.y / BG_BASE_HEIGHT) * 2.;
 

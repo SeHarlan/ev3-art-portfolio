@@ -40,8 +40,11 @@ export interface WallpaperEngine {
    * color shows. Uploads only a new image, nearest-neighbor filtered; false while it hasn't loaded.
    */
   setIcon: (icon: HTMLImageElement, width: number, height: number) => boolean;
-  /** One sim step; with `fullReset`, the whole feedback becomes the source. */
-  step: (fullReset: boolean) => void;
+  /**
+   * One sim step; with `fullReset`, the whole feedback becomes the source. With `settle`, nothing
+   * moves and every region heals back to the icon.
+   */
+  step: (fullReset: boolean, settle?: boolean) => void;
   /** Draws the feedback to the canvas with the palette treatment. */
   render: (mode: OutputMode) => void;
   /** Clears the canvas to transparent, so the plain color shows. */
@@ -258,7 +261,7 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
 
   const draw = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
 
-  const step = (fullReset: boolean) => {
+  const step = (fullReset: boolean, settle = false) => {
     if (!noise || !shape) return
     const time = frame / SIM_FPS
 
@@ -296,6 +299,7 @@ export const createWallpaperEngine = (canvas: HTMLCanvasElement, params: Wallpap
     gl.uniform1f(u("u_resetThresholdVariance"), varianceAt(time, params.resetVarianceStart, params.resetVarianceEnd))
     gl.uniform1f(u("u_movementThresholdVariance"), varianceAt(time, params.movementVarianceStart, params.movementVarianceEnd))
     gl.uniform1i(u("u_fullReset"), fullReset ? 1 : 0)
+    gl.uniform1i(u("u_settle"), settle ? 1 : 0)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, feedback[current].tex)
     draw()

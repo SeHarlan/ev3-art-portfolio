@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { useWindowsContext } from "@/context/WindowsProvider"
+import { artShowing } from "@/lib/art"
 import { captureDesktop } from "@/lib/idleMelt/capture"
 import { createIdleMeltEngine, Mode } from "@/lib/idleMelt/engine"
 import { DEFAULT_PARAMS, IdleMeltParams, lifeSpan, mergeParams } from "@/lib/idleMelt/params"
@@ -14,8 +15,6 @@ const MAX_STEPS_PER_FRAME = 2
 const RELEASE_TAIL = 1.1
 // Ms between checks for art while the effect runs.
 const ART_CHECK_MS = 250
-const ART_MIN_PX = 16
-const ART_SELECTOR = ["img", "video", "iframe", "canvas"].map(tag => `main [data-window-part="content"] ${tag}`).join(", ")
 
 /**
  * idle: waiting out the delay; capturing: the idle trigger's capture running; running: pixels
@@ -45,16 +44,6 @@ export interface IdleMeltStats {
 const pushesAt = (target: EventTarget | null): boolean =>
   target instanceof Element && !!target.closest("#window-container") && !target.closest("[data-window-part]")
 
-/**
- * Whether art is up: an image, video, iframe or canvas in a window's content, not in a
- * minimized window (inert) nor a selection window's thumbs, nor under ART_MIN_PX a side (a
- * visually hidden image is 1 px).
- */
-const artShowing = () => Array.from(document.querySelectorAll(ART_SELECTOR)).some(el => {
-  if (el.closest("[inert], [data-work-selector]")) return false
-  const r = el.getBoundingClientRect()
-  return r.width >= ART_MIN_PX && r.height >= ART_MIN_PX
-})
 
 /**
  * The idle pixel melt (SCOTT-1083 spike): one effect, two triggers. After the idle delay with
@@ -282,7 +271,7 @@ const IdleMeltOverlay = () => {
         carry -= stepMs
         const emit = emitPending
         emitPending = false
-        gl.step(p, { mode, cursor: center, radius, wrap: true, emit, decay, holdTime, stepTime: stepMs / 1000, time: runTime, frame })
+        gl.step(p, { mode, cursor: center, radius, wrap: true, emit, decay, holdTime, stepTime: stepMs / 1000, coverage: trigger === "press" ? p.pressCoverage : p.coverage, time: runTime, frame })
         if (mode === 0) holdTime += stepMs / 1000
         frame++
         stepped = true
