@@ -74,9 +74,12 @@ vec2 wrapOffset(vec2 o) {
 bool inArea(vec2 p, float r) {
   vec2 cell = floor(p / u_edgeBlock);
   vec2 co = wrapOffset((cell + 0.5) * u_edgeBlock - u_cursor);
+  float d2 = dot(co, co);
+  // reach never exceeds r (n and u_edgeRough within 0–1): past r, skip the noise.
+  if (d2 >= r * r) return false;
   float n = mix(noise3D(vec3(cell * 0.3, 5.0)), random3D(vec3(cell, 5.0)), 0.5);
   float reach = r * (1.0 - u_edgeRough * n);
-  return dot(co, co) < reach * reach;
+  return d2 < reach * reach;
 }
 
 // Whether the pixel at p moves this step, and by how much.
