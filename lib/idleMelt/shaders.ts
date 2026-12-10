@@ -3,8 +3,7 @@
 // alpha a pixel's state in levels: 0 dead (it shows the live page, transparent), 1–127
 // released with that much of a life left, 128–255 held, its place in the order it came live.
 // Two phases:
-// - running (mode 0): every pixel moves; a dead one within the radius, not over art, comes
-//   live and held. Nothing held dies: its level holds its age as a share of the run, the first
+// - running (mode 0): every pixel moves; a dead one within the radius comes live and held. Nothing held dies: its level holds its age as a share of the run, the first
 //   caught at 1 − stagger, the newest at 1, rescaled each step as the run lengthens.
 // - released (mode 1): every held pixel turns released with the life its age left it, so
 //   pixels drop out in the order they came live, and those that came live together run out
@@ -30,9 +29,9 @@ void main() {
  * flows outward, along Techtonic's movement mask cut to the block's outward directions: the
  * outward horizontal and vertical each move where their own drifting noise is low.
  * Every pixel moves, taking what's behind it, live or dead, so a patch empties from the inside
- * as it goes. Running, a dead pixel inside the live area and off the art comes live and held,
- * and every held one ages in the order. A released one loses u_decay of a life a step. u_emit
- * makes every pixel inside the start area and off the art live where it stands.
+ * as it goes. Running, a dead pixel inside the live area comes live and held, and every held
+ * one ages in the order. A released one loses u_decay of a life a step. u_emit makes every
+ * pixel inside the start area live where it stands.
  * Both areas are discs with a ragged edge cut in blocks.
  */
 export const SIM_FRAG = `#version 300 es
@@ -59,9 +58,6 @@ uniform float u_noiseScale;
 uniform float u_noiseSpeed;
 uniform float u_edgeRough;
 uniform float u_edgeBlock;
-// Rects of art, x0 y0 x1 y1 in sim px, where nothing new comes live.
-uniform vec4 u_art[32];
-uniform int u_artCount;
 in vec2 v_texCoord;
 out vec4 fragColor;
 ${NOISE3D}
@@ -88,15 +84,6 @@ bool inArea(vec2 p, float r) {
   return dot(co, co) < reach * reach;
 }
 
-bool overArt(vec2 p) {
-  for (int i = 0; i < 32; i++) {
-    if (i >= u_artCount) break;
-    vec4 r = u_art[i];
-    if (p.x >= r.x && p.x < r.z && p.y >= r.y && p.y < r.w) return true;
-  }
-  return false;
-}
-
 // Whether the pixel at p moves this step, and by how much.
 bool moveStep(vec2 p, out vec2 d) {
   d = vec2(0.0);
@@ -121,7 +108,7 @@ void main() {
   vec2 p = gl_FragCoord.xy;
   vec4 self = texture(u_prev, v_texCoord);
   vec3 capture = texture(u_capture, v_texCoord).rgb;
-  if (u_emit && inArea(p, u_emitRadius) && !overArt(p)) { fragColor = vec4(capture, 1.0); return; }
+  if (u_emit && inArea(p, u_emitRadius)) { fragColor = vec4(capture, 1.0); return; }
 
   vec4 c = self;
   vec2 d;
@@ -129,7 +116,7 @@ void main() {
     vec2 uv = (p - d) / u_resolution;
     if (u_wrap) uv = fract(uv);
     c = texture(u_prev, uv);
-    if (u_mode == 0 && c.a <= 0.0 && inArea(p, u_radius) && !overArt(p)) c.a = 1.0;
+    if (u_mode == 0 && c.a <= 0.0 && inArea(p, u_radius)) c.a = 1.0;
   }
   // Dead pixels follow the latest capture, so the next one moved is current.
   if (c.a <= 0.0) { fragColor = vec4(capture, 0.0); return; }

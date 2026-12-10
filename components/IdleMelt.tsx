@@ -9,8 +9,11 @@ const TUNE_STORAGE_KEY = "ev3-p95-idle-melt-tune"
 const ACTIVITY_EVENTS = ["pointermove", "pointerdown", "wheel", "keydown", "touchstart"] as const
 // Steps a frame may catch up on after a slow frame.
 const MAX_STEPS_PER_FRAME = 2
-// A release ends this long after it, in pixel lives: a margin over the 8-bit decay's rounding.
+// A release ends this long after its lives start, in lives: a margin over the 8-bit rounding.
 const RELEASE_TAIL = 1.1
+// Ms between checks for art while the effect runs.
+const ART_CHECK_MS = 250
+const ART_SELECTOR = ["img", "video", "iframe", "canvas"].map(tag => `main [data-window-part="content"] ${tag}`).join(", ")
 
 /**
  * idle: waiting out the delay; capturing: the idle trigger's capture running; running: pixels
@@ -40,29 +43,20 @@ export interface IdleMeltStats {
 const pushesAt = (target: EventTarget | null): boolean =>
   target instanceof Element && !!target.closest("#window-container") && !target.closest("[data-window-part]")
 
-/** The art on screen: every image, video, iframe and canvas in a window's content, cut to it. */
-const artRects = () => {
-  const rects: { left: number; top: number; right: number; bottom: number }[] = []
-  document.querySelectorAll('main [data-window-part="content"]').forEach(content => {
-    const box = content.getBoundingClientRect()
-    content.querySelectorAll("img, video, iframe, canvas").forEach(el => {
-      const r = el.getBoundingClientRect()
-      const rect = { left: Math.max(r.left, box.left), top: Math.max(r.top, box.top), right: Math.min(r.right, box.right), bottom: Math.min(r.bottom, box.bottom) }
-      if (rect.right > rect.left && rect.bottom > rect.top) rects.push(rect)
-    })
-  })
-  return rects
-}
+/** Whether art is up: an image, video, iframe or canvas with a size in a window's content. */
+const artShowing = () => Array.from(document.querySelectorAll(ART_SELECTOR)).some(el => {
+  const r = el.getBoundingClientRect()
+  return r.width > 0 && r.height > 0
+})
 
 /**
  * The idle pixel melt (SCOTT-1083 spike): one effect, two triggers. After the idle delay with
  * no activity, or on a press on the desktop or a window's chrome, a capture of the desktop whose
  * pixels move outward from the focal point over a widening radius, wrapping round the edges.
  * Activity (idle) or letting go (press) releases them: each drops out by the end of its life.
- * Nothing new comes live over art. A press recaptures at the set rate while it runs, and its
- * focal point follows the pointer; a press during a release leaves the released pixels
- * dissolving. A
- * fixed canvas over everything, outside <main>, so the capture never sees it, nor the panel.
+ * Lives start Release delay after the release. Nothing runs while art is up on the page. A
+ * press recaptures at the set rate while it runs, and its focal point follows the pointer; a
+ * press during a release leaves the released pixels dissolving. A fixed canvas over everything, outside <main>, so the capture never sees it, nor the panel.
  */
 const IdleMeltOverlay = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -137,6 +131,7 @@ const IdleMeltOverlay = () => {
     let holdTime = 0
     let frame = 0
     let releasedAt = 0
+    let artCheckedAt = 0
     // The pointer is down; the start radius still to come live; a press waiting on its capture.
     let pressed = false
     let emitPending = false
@@ -181,7 +176,7 @@ const IdleMeltOverlay = () => {
     const scheduleFromLastActivity = () => schedule(paramsRef.current.idleDelay - (performance.now() - lastActivity))
 
     const onIdle = () => {
-      if (state !== "idle" || !cursor || noHover.matches || reducedMotion.matches || document.hidden) return
+      if (state !== "idle" || !cursor || noHover.matches || reducedMotion.matches || document.hidden || artShowing()) return
       startIdle(cursor)
     }
 
@@ -251,6 +246,15 @@ const IdleMeltOverlay = () => {
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
       if (state !== "running" && state !== "dissolving") return
+      // Art came up: the effect stops at once.
+      if (now - artCheckedAt >= ART_CHECK_MS) {
+        artCheckedAt = now
+        if (artShowing()) {
+          toIdle()
+          scheduleFromLastActivity()
+          return
+        }
+      }
       const p = paramsRef.current
       // Hidden tabs get no frames; a long gap doesn't become a burst.
       const dt = Math.min(now - last, 100)
@@ -265,24 +269,20 @@ const IdleMeltOverlay = () => {
       const radius = trigger === "press" ? p.startRadius : Math.min(p.startRadius + p.growth * activeTime, (diagonal * p.maxRadiusPct) / 100)
       canvas.dataset.radius = String(Math.round(radius))
       let stepped = false
-      // Windows move and scroll: the art is found again each frame that can catch pixels.
-      if (carry >= stepMs && (mode === 0 || emitPending)) {
-        const art = artRects()
-        gl.setArt(art)
-        canvas.dataset.art = String(art.length)
-      }
+      // Released, lives wait out the release delay before they tick.
+      const decay = state === "dissolving" && now - releasedAt < p.releaseDelay ? 0 : stepMs / p.life
       while (carry >= stepMs) {
         carry -= stepMs
         const emit = emitPending
         emitPending = false
-        gl.step(p, { mode, cursor: center, radius, wrap: true, emit, decay: stepMs / p.life, holdTime, stepTime: stepMs / 1000, time: runTime, frame })
+        gl.step(p, { mode, cursor: center, radius, wrap: true, emit, decay, holdTime, stepTime: stepMs / 1000, time: runTime, frame })
         if (mode === 0) holdTime += stepMs / 1000
         frame++
         stepped = true
       }
       if (stepped) gl.render(p)
       if (trigger === "press" && state === "running" && !pressed) release()
-      if (state === "dissolving" && now - releasedAt > p.life * RELEASE_TAIL) {
+      if (state === "dissolving" && now - releasedAt > p.releaseDelay + p.life * RELEASE_TAIL) {
         toIdle()
         scheduleFromLastActivity()
         return
@@ -314,7 +314,7 @@ const IdleMeltOverlay = () => {
     }
 
     const onPointerDown = (e: PointerEvent) => {
-      if (e.button !== 0 || !pushesAt(e.target) || noHover.matches || reducedMotion.matches) return
+      if (e.button !== 0 || !pushesAt(e.target) || noHover.matches || reducedMotion.matches || artShowing()) return
       pressed = true
       center = { x: e.clientX, y: e.clientY }
       if (!pressStarting) startPress()
@@ -325,7 +325,7 @@ const IdleMeltOverlay = () => {
       window.clearTimeout(timer)
       token++
       toIdle()
-      startIdle(cursor ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 })
+      if (!artShowing()) startIdle(cursor ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 })
     }
 
     const onVisibility = () => {
