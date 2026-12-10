@@ -171,6 +171,7 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.uniform1fv(outU("u_bayer"), BAYER_THRESHOLDS)
     gl.uniform1f(outU("u_clump"), params.clump)
     gl.uniform1f(outU("u_clumpSize"), params.clumpSize)
+    gl.uniform1f(outU("u_ditherPx"), params.ditherPx)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, feedback[current].tex)
     draw()

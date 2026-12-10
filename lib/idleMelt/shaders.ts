@@ -125,8 +125,8 @@ void main() {
 
 /**
  * To the canvas, premultiplied. A live pixel at full life shows; a released one drops out once
- * its life falls under its own threshold, the 8×8 Bayer value mixed with clump noise, scaled by
- * u_fizzle, the share of a life the drop-out takes.
+ * its life falls under its own threshold, the 8×8 Bayer value at u_ditherPx a cell mixed with
+ * clump noise, scaled by u_fizzle, the share of a life the drop-out takes.
  */
 export const OUTPUT_FRAG = `#version 300 es
 precision highp float;
@@ -136,6 +136,7 @@ uniform float u_fizzle;
 uniform float u_bayer[64];
 uniform float u_clump;
 uniform float u_clumpSize;
+uniform float u_ditherPx;
 in vec2 v_texCoord;
 out vec4 fragColor;
 ${NOISE3D}
@@ -144,8 +145,8 @@ void main() {
   float a = c.a > 0.0 ? 1.0 : 0.0;
   if (a > 0.0 && c.a < 1.0) {
     vec2 sp = floor(v_texCoord * u_simResolution);
-    int x = int(sp.x);
-    int y = int(u_simResolution.y - 1.0 - sp.y);
+    int x = int(sp.x / u_ditherPx);
+    int y = int((u_simResolution.y - 1.0 - sp.y) / u_ditherPx);
     float bayer = u_bayer[(y % 8) * 8 + (x % 8)];
     float threshold = mix(bayer, noise3D(vec3(sp / u_clumpSize, 3.0)), u_clump);
     a = c.a > threshold * u_fizzle ? 1.0 : 0.0;

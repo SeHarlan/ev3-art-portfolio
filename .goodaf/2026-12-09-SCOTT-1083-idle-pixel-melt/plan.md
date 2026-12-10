@@ -69,6 +69,7 @@ Not verified: how each method looks and moves, left to Scott's check.
 
 - 2026-12-09 follow-up: every pixel moves while running, not just inside the radius; the radius now only sets which pixels come live, and lives still wait for the release; "the pixels should all still move as the mouse is held, just dont start counting down the life counter till its released"
 - 2026-12-09 follow-up: techtonic locked in, maze and flow (and Flow deflect) removed with the method buttons; the live area and the start area get a ragged edge cut in blocks (Edge rough, Edge block px), so a press or idle start opens in a blocky noise shape instead of a disc; "lets lock in the techtonic pattern, remove the two other flow types" / "is there a way to go straight into the noise shape? if not then lets change the edges of the circle to be chunky and blocky in random ways"
+- 2026-12-09 follow-up: the drop-out is a plain Bayer dither by default (Clump 0) with its cells scaled up by a new Dither px slider (default 4), so a batch dithers out in a visible ordered pattern; "I want a more interseting pattern for the dissolve/reset somethike like a bayer dither"
 ## Decisions
 
 - Normal: storage key `ev3-p95-idle-effect`, values `on` | `off`, default `on` during the spike, row label "Idle effect" (On / Off) under Background, because it follows `ev3-p95-wallpaper`. Reverse: rename the key or flip the default.
@@ -106,5 +107,6 @@ Not verified: how each method looks and moves, left to Scott's check.
 - Normal: running moves every pixel, as releasing does; the radius only decides which pixels come live at full life, so pixels carried past it keep going rather than stopping at its edge. Applies to the idle trigger too. Reverse: gate the move by the radius in mode 0 of `SIM_FRAG`.
 - Normal: techtonic is the only movement; `method` and `deflect` are gone from the params, and a saved tuning or pasted values with them are ignored. The gate is per block, as techtonic's was. Reverse: restore the maze and flow branches in `moveStep` from git history.
 - Normal: the circle came from the live area itself, so its edge is now the noise: an edge block (Edge block px, default 16) is in when its centre is within the radius cut short by up to Edge rough (default 0.6), by a smooth noise mixed half and half with a hash per block. It's fixed in screen space for a run and new each run. Edge rough 0 gives the disc back. Reverse: set Edge rough to 0, or drop `inArea` for the distance test.
+- Normal: the drop-out defaults to the 8×8 Bayer alone (Clump 0, was 0.6) at 4 CSS px a cell (Dither px, 1–32); since a batch shares one life, it steps through the Bayer order together. Clump still mixes noise in. Reverse: set Clump back to 0.6 and Dither px to 1.
 
 ## Parked asks
