@@ -104,6 +104,9 @@ const IdleMeltOverlay = () => {
         })
         .catch(e => {
           console.error("Idle melt capture failed", e)
+          // A failure waits out the capture rate too, and leaves no capture to start a press from.
+          lastCapture = null
+          lastCaptureAt = performance.now()
           return null
         })
         .finally(() => { inFlight = null })
