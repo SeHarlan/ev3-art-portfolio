@@ -209,11 +209,13 @@ const IdleMeltOverlay = () => {
       let stepped = false
       // Released, lives wait out the release delay before they tick.
       const decay = state === "dissolving" && now - releasedAt < p.releaseDelay ? 0 : stepMs / lifeSpan(p)
+      // Released, the middle stops refilling after the center feed time, so the pixels leave a ring.
+      const feed = state !== "dissolving" || now - releasedAt < p.centerFeedMs
       while (carry >= stepMs) {
         carry -= stepMs
         const emit = emitPending
         emitPending = false
-        gl.step({ mode, cursor: center, radius, emit, decay, holdTime, stepTime: stepMs / 1000, coverage: trigger === "press" ? p.pressCoverage : p.coverage, time: runTime, frame })
+        gl.step({ mode, cursor: center, radius, emit, decay, feed, holdTime, stepTime: stepMs / 1000, coverage: trigger === "press" ? p.pressCoverage : p.coverage, time: runTime, frame })
         if (mode === 0) holdTime += stepMs / 1000
         frame++
         stepped = true

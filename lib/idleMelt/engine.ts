@@ -19,6 +19,8 @@ export interface StepState {
   emit: boolean;
   /** Released: life lost a step, 0–1. */
   decay: number;
+  /** Pixels may still be pulled across the focal point; false once a release's center feed time is up. */
+  feed: boolean;
   /** Running: seconds of sim time since it started, before this step. */
   holdTime: number;
   /** Seconds of sim time a step. */
@@ -152,6 +154,7 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
     gl.uniform1f(simU("u_radius"), state.radius)
     gl.uniform1i(simU("u_emit"), state.emit ? 1 : 0)
     gl.uniform1f(simU("u_decay"), state.decay)
+    gl.uniform1i(simU("u_feed"), state.feed ? 1 : 0)
     gl.uniform1f(simU("u_holdTime"), state.holdTime)
     gl.uniform1f(simU("u_stepTime"), state.stepTime)
     gl.uniform1f(simU("u_frame"), state.frame)

@@ -35,6 +35,11 @@ export interface IdleMeltParams {
   life: number;
   /** Ms after a release before any life starts ticking; pixels keep moving meanwhile. */
   releaseDelay: number;
+  /**
+   * Ms after a release the middle keeps refilling (blocks either side of the focal point pull
+   * from each other); after it the middle clears and the pixels move off as a ring.
+   */
+  centerFeedMs: number;
   /** Share of a life the first pixels caught go before the newest, so they drop out in the order they came live; under 1. */
   spawnStagger: number;
   /** Ms over the end of its life a released pixel drops out across. */
@@ -61,7 +66,8 @@ export const DEFAULT_PARAMS: IdleMeltParams = {
   edgeBlock: 16,
   life: 2500,
   releaseDelay: 250,
-  spawnStagger: 0.6,
+  centerFeedMs: 0,
+  spawnStagger: 1.,
   dissolveMs: 500,
   clump: 0.6,
   clumpSize: 12,

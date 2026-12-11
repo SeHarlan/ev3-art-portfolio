@@ -11,6 +11,9 @@
 //   together.
 // A released pixel loses the same life a step in either phase: a press during a release
 // leaves it dissolving and catches only dead pixels.
+// The center feeds: blocks either side of the focal point pull across it from each other, so
+// the middle keeps refilling. Center feed ms after a release that stops, and the middle clears
+// so the pixels move off as a ring.
 // Edges wrap: distance and sampling run on a torus.
 
 import { NOISE3D, STEPPED_SHIFT } from "@/lib/wallpaper/shaders"
@@ -46,6 +49,8 @@ uniform float u_radius;
 uniform bool u_emit;
 uniform float u_emitRadius;
 uniform float u_decay;
+// False once a release's center feed time is up: nothing is pulled across the focal point.
+uniform bool u_feed;
 uniform float u_holdTime;
 uniform float u_stepTime;
 uniform float u_spawnStagger;
@@ -82,13 +87,18 @@ bool inArea(vec2 p, float r) {
   return d2 < reach * reach;
 }
 
+// The block at p's directions away from the focal point, ±1 on each axis.
+vec2 outwardAt(vec2 p) {
+  vec2 co = wrapOffset((floor(p / u_blockSize) + 0.5) * u_blockSize - u_cursor);
+  return vec2(co.x >= 0.0 ? 1.0 : -1.0, co.y >= 0.0 ? 1.0 : -1.0);
+}
+
 // Whether the pixel at p moves this step, and by how much.
 bool moveStep(vec2 p, out vec2 d) {
   d = vec2(0.0);
   float t = u_time * u_noiseSpeed;
   vec2 cell = floor(p / u_blockSize);
-  vec2 co = wrapOffset((cell + 0.5) * u_blockSize - u_cursor);
-  vec2 outward = vec2(co.x >= 0.0 ? 1.0 : -1.0, co.y >= 0.0 ? 1.0 : -1.0);
+  vec2 outward = outwardAt(p);
 
   // The gate: which blocks move now.
   if (noise3D(vec3(cell * u_noiseScale, t)) > u_coverage) return false;
@@ -111,7 +121,8 @@ void main() {
   vec4 c = self;
   vec2 d;
   if (moveStep(p, d)) {
-    c = texture(u_prev, fract((p - d) / u_resolution));
+    // Past the center feed time, a pull from across the focal point brings nothing.
+    c = !u_feed && outwardAt(p - d) != outwardAt(p) ? vec4(0.0) : texture(u_prev, fract((p - d) / u_resolution));
   }
   // Every dead pixel in the area, moving or not, so no gap is left there for a moving pixel to
   // pull once released.
