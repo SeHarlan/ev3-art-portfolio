@@ -32,9 +32,10 @@ const pushesAt = (target: EventTarget | null): boolean =>
  * pixels move outward from the focal point over a widening radius, wrapping round the edges.
  * Activity (idle) or letting go (press) releases them: each drops out by the end of its life.
  * Lives start Release delay after the release. Nothing starts while art is up on the page, and
- * art coming up releases a run with no delay. Each trigger captures once, when it starts, and
- * nothing is captured again until the next start. A press's focal point follows the pointer; a
- * press during a release leaves the released pixels dissolving. A fixed canvas over everything,
+ * art coming up releases a run with no delay. Every start captures afresh, every press included,
+ * so the capture is never older than the last start. A press's focal point follows the pointer; a
+ * press while running or released carries on at once on the capture it has, then restarts on its
+ * own capture when that lands. A fixed canvas over everything,
  * outside <main>, so the capture never sees it.
  */
 const IdleMeltOverlay = () => {
@@ -174,8 +175,8 @@ const IdleMeltOverlay = () => {
     }
 
     const startPress = async () => {
-      // Already moving: the press carries on from there, on the capture it has.
-      if (state === "running" || state === "dissolving") return run(null, center, "press")
+      // Already moving: the press carries on from there at once, on the capture it has, until its own lands.
+      if (state === "running" || state === "dissolving") run(null, center, "press")
       pressStarting = true
       const result = await capture()
       pressStarting = false

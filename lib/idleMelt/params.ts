@@ -51,7 +51,7 @@ export interface IdleMeltParams {
 }
 
 export const DEFAULT_PARAMS: IdleMeltParams = {
-  idleDelay: 5000,
+  idleDelay: 10000,
   startRadius: 40,
   growth: 60,
   maxRadiusPct: 100,
@@ -64,11 +64,11 @@ export const DEFAULT_PARAMS: IdleMeltParams = {
   noiseSpeed: 0.3,
   edgeRough: 0.6,
   edgeBlock: 16,
-  life: 2500,
-  releaseDelay: 250,
-  centerFeedMs: 10,
-  spawnStagger: 1.,
-  dissolveMs: 500,
+  life: 1500,
+  releaseDelay: 50,
+  centerFeedMs: 0,
+  spawnStagger: .5,
+  dissolveMs: 333,
   clump: 0.6,
   clumpSize: 12,
 }
