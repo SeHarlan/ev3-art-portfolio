@@ -19,26 +19,24 @@ const GLYPHS = {
   cascade: ["k...", "kk..", "kkk.", "kkkk", "kkk.", "kk..", "k..."],
   // Win95's menu bullet beside the checked one-of-many choice.
   radio: [".kkk.", "kkkkk", "kkkkk", "kkkkk", ".kkk."],
-  // Win95's size grip: three embossed diagonal ridges.
+  // Win95's size grip: embossed diagonal ridges. 15 tall plus the grip's 1px
+  // bottom margin matches the 16px status panes, so their tops line up.
   grip: [
-    ".................w",
-    "................wg",
-    "...............wgg",
-    "..............wgg.",
-    ".............wgg.w",
-    "............wgg.wg",
-    "...........wgg.wgg",
-    "..........wgg.wgg.",
-    ".........wgg.wgg.w",
-    "........wgg.wgg.wg",
-    ".......wgg.wgg.wgg",
-    "......wgg.wgg.wgg.",
-    ".....wgg.wgg.wgg.w",
-    "....wgg.wgg.wgg.wg",
-    "...wgg.wgg.wgg.wgg",
-    "..wgg.wgg.wgg.wgg.",
-    ".wgg.wgg.wgg.wgg.w",
-    "wgg.wgg.wgg.wgg.wg",
+    "..............w",
+    ".............wg",
+    "............wgg",
+    "...........wgg.",
+    "..........wgg.w",
+    ".........wgg.wg",
+    "........wgg.wgg",
+    ".......wgg.wgg.",
+    "......wgg.wgg.w",
+    ".....wgg.wgg.wg",
+    "....wgg.wgg.wgg",
+    "...wgg.wgg.wgg.",
+    "..wgg.wgg.wgg.w",
+    ".wgg.wgg.wgg.wg",
+    "wgg.wgg.wgg.wgg",
   ],
 }
 

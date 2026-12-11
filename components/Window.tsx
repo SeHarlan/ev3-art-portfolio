@@ -173,7 +173,9 @@ const Window: FC<WindowProps> = ({ children, initPosition, windowKey, title, bar
 
   const grip = (
     <div
-      className={bare ? "absolute right-px bottom-px flex select-none" : "flex flex-none mr-px mb-px select-none"}
+      // In the status row: pt-0.5 leaves a 2px gap above the panes (the row is the grip's height),
+      // and -ml-0.5 leaves 2px between the last pane and the grip.
+      className={bare ? "absolute right-px bottom-px flex select-none" : "flex flex-none -ml-0.5 mr-px mb-px pt-0.5 select-none"}
       ref={gripRef}
     >
       <PixelGlyph name="grip" className="cursor-grab active:cursor-grabbing" />
