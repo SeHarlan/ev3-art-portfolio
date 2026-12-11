@@ -32,9 +32,10 @@ const pushesAt = (target: EventTarget | null): boolean =>
  * pixels move outward from the focal point over a widening radius, wrapping round the edges.
  * Activity (idle) or letting go (press) releases them: each drops out by the end of its life.
  * Lives start Release delay after the release. Nothing starts while art is up on the page, and
- * art coming up releases a run with no delay. A press recaptures at the set rate while it runs,
- * and its focal point follows the pointer; a press during a release leaves the released pixels
- * dissolving. A fixed canvas over everything, outside <main>, so the capture never sees it.
+ * art coming up releases a run with no delay. Each trigger captures once, when it starts, and
+ * nothing is captured again until the next start. A press's focal point follows the pointer; a
+ * press during a release leaves the released pixels dissolving. A fixed canvas over everything,
+ * outside <main>, so the capture never sees it.
  */
 const IdleMeltOverlay = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -94,27 +95,16 @@ const IdleMeltOverlay = () => {
 
     // One capture at a time: a second request shares the one running.
     let inFlight: Promise<HTMLCanvasElement | null> | null = null
-    let lastCapture: HTMLCanvasElement | null = null
-    let lastCaptureAt = -Infinity
     const capture = (): Promise<HTMLCanvasElement | null> => {
       if (inFlight) return inFlight
       inFlight = captureDesktop(main)
-        .then(result => {
-          lastCapture = result
-          lastCaptureAt = performance.now()
-          return result
-        })
         .catch(e => {
           console.error("Idle melt capture failed", e)
-          // A failure waits out the capture rate too, and leaves no capture to start a press from.
-          lastCapture = null
-          lastCaptureAt = performance.now()
           return null
         })
         .finally(() => { inFlight = null })
       return inFlight
     }
-    const captureInterval = 1000 / p.captureHz
 
     const sizeToMain = () => {
       const rect = main.getBoundingClientRect()
@@ -184,11 +174,10 @@ const IdleMeltOverlay = () => {
     }
 
     const startPress = async () => {
-      // Already moving: the press carries on from there.
+      // Already moving: the press carries on from there, on the capture it has.
       if (state === "running" || state === "dissolving") return run(null, center, "press")
       pressStarting = true
-      // A capture fresher than the capture rate's interval is current enough to start at once.
-      const result = performance.now() - lastCaptureAt < captureInterval ? lastCapture : await capture()
+      const result = await capture()
       pressStarting = false
       if (disposed || !result) return
       // An idle capture in flight gives way.
@@ -235,12 +224,6 @@ const IdleMeltOverlay = () => {
         toIdle()
         scheduleFromLastActivity()
         return
-      }
-      // A press keeps the dead pixels current at the capture rate.
-      if (trigger === "press" && !inFlight && now - lastCaptureAt >= captureInterval) {
-        capture().then(result => {
-          if (!disposed && result && trigger === "press" && (state === "running" || state === "dissolving")) gl.setCapture(result)
-        })
       }
     }
 

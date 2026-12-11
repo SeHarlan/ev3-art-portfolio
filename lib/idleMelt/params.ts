@@ -1,8 +1,8 @@
 // The idle melt's parameters (SCOTT-1083), at the values tuned in the spike.
 
 /**
- * One effect, two triggers: the idle delay, or a press on the desktop or a window's chrome. All
- * but the delay and the capture rate apply to both.
+ * One effect, two triggers: the idle delay, or a press on the desktop or a window's chrome. Each
+ * trigger's own values are marked; the rest apply to both.
  */
 export interface IdleMeltParams {
   /** Idle trigger: ms without activity before the effect starts. */
@@ -43,8 +43,6 @@ export interface IdleMeltParams {
   clump: number;
   /** Drop-out: CSS px of a clump. */
   clumpSize: number;
-  /** Press trigger: screenshots a second until it has dispersed; a capture never overlaps the last. */
-  captureHz: number;
 }
 
 export const DEFAULT_PARAMS: IdleMeltParams = {
@@ -67,7 +65,6 @@ export const DEFAULT_PARAMS: IdleMeltParams = {
   dissolveMs: 500,
   clump: 0.6,
   clumpSize: 12,
-  captureHz: 4,
 }
 
 /** Ms the newest released pixel lives: Life, or the drop-out dissolve when that's longer. */
