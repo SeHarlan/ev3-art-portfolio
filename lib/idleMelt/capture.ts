@@ -1,6 +1,7 @@
 // The idle melt's desktop capture (SCOTT-1083): snapdom, loaded on the client only, at one
 // pixel per CSS pixel. Iframes come out blank cross-origin, so every iframe is replaced by its
-// work's still where the catalog has one, else the window's gray.
+// work's still where the catalog has one, else the window's gray. The live wallpaper goes in at
+// its CSS size, so a high-DPI screen doesn't PNG-encode it at device size.
 import type { SnapdomPlugin } from "@zumer/snapdom"
 import { titleId } from "@/components/AboutPanel"
 import { WORKS } from "@/data/works"
@@ -36,9 +37,30 @@ const iframeStandIns: SnapdomPlugin = {
   },
 }
 
+const wallpaperStandIn: SnapdomPlugin = {
+  name: "idle-melt-wallpaper",
+  resolveNode(node) {
+    if (node.tagName !== "CANVAS" || !node.hasAttribute("data-wallpaper")) return undefined
+    const canvas = node as HTMLCanvasElement
+    const { width, height } = canvas.getBoundingClientRect()
+    const w = Math.max(1, Math.round(width))
+    const h = Math.max(1, Math.round(height))
+    // Already at CSS size (a 1× screen): snapdom's own copy costs the same.
+    if (canvas.width <= w && canvas.height <= h) return undefined
+    const small = document.createElement("canvas")
+    small.width = w
+    small.height = h
+    small.getContext("2d")?.drawImage(canvas, 0, 0, w, h)
+    const img = document.createElement("img")
+    img.src = small.toDataURL("image/png")
+    Object.assign(img.style, { display: "block", width: `${width}px`, height: `${height}px` })
+    return img
+  },
+}
+
 /** `el` as a canvas at its CSS size, one pixel per CSS pixel. */
 export const captureDesktop = async (el: HTMLElement): Promise<HTMLCanvasElement> => {
   const { snapdom } = await import("@zumer/snapdom")
-  const result = await snapdom(el, { dpr: 1, scale: 1, plugins: [iframeStandIns] })
+  const result = await snapdom(el, { dpr: 1, scale: 1, plugins: [iframeStandIns, wallpaperStandIn] })
   return result.toCanvas({ dpr: 1 })
 }

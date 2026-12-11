@@ -108,7 +108,7 @@ const IdleMeltOverlay = () => {
 
     const sizeToMain = () => {
       const rect = main.getBoundingClientRect()
-      gl.resize(rect.width, rect.height, window.devicePixelRatio || 1)
+      gl.resize(rect.width, rect.height)
     }
 
     const schedule = (ms: number) => {
@@ -294,7 +294,7 @@ const IdleMeltOverlay = () => {
       ref={canvasRef}
       aria-hidden
       data-idle-melt
-      className="fixed inset-0 w-full h-full pointer-events-none z-[9998]"
+      className="fixed inset-0 w-full h-full pointer-events-none z-[9998] [image-rendering:pixelated]"
     />
   )
 }

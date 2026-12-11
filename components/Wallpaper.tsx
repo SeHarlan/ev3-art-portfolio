@@ -176,6 +176,7 @@ const LiveWallpaper = () => {
     <canvas
       ref={canvasRef}
       aria-hidden
+      data-wallpaper
       className="absolute inset-0 w-full h-full pointer-events-none z-0"
     />
   )

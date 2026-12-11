@@ -32,8 +32,11 @@ export interface StepState {
 }
 
 export interface IdleMeltEngine {
-  /** Sizes the canvas to the viewport and the sim to its CSS size, one sim pixel per CSS pixel. */
-  resize: (cssWidth: number, cssHeight: number, dpr: number) => void;
+  /**
+   * Sizes the canvas and the sim to the viewport's CSS size, one pixel per CSS pixel; the browser
+   * scales the canvas up to device pixels, pixelated (its CSS says so).
+   */
+  resize: (cssWidth: number, cssHeight: number) => void;
   /** Uploads a capture: the source for resets, dead pixels and emits. */
   setCapture: (capture: TexImageSource) => void;
   /** Fills the feedback with the capture, nothing moved, under a new noise seed. */
@@ -96,13 +99,11 @@ export const createIdleMeltEngine = (canvas: HTMLCanvasElement): IdleMeltEngine 
 
   const draw = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
 
-  const resize = (cssWidth: number, cssHeight: number, dpr: number) => {
-    const deviceW = Math.max(1, Math.round(cssWidth * dpr))
-    const deviceH = Math.max(1, Math.round(cssHeight * dpr))
-    if (canvas.width !== deviceW) canvas.width = deviceW
-    if (canvas.height !== deviceH) canvas.height = deviceH
+  const resize = (cssWidth: number, cssHeight: number) => {
     const w = Math.max(1, Math.round(cssWidth))
     const h = Math.max(1, Math.round(cssHeight))
+    if (canvas.width !== w) canvas.width = w
+    if (canvas.height !== h) canvas.height = h
     if (w !== simW || h !== simH || !feedback.length) {
       simW = w
       simH = h
