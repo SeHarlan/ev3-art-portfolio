@@ -93,7 +93,7 @@ const IdleMeltOverlay = () => {
     // Unmounted (Mouse glitches set Off): a capture landing after it starts nothing.
     let disposed = false
 
-    // One capture at a time: a second request shares the one running.
+    // Never two screenshots at once: a press during the idle trigger's capture shares it.
     let inFlight: Promise<HTMLCanvasElement | null> | null = null
     const capture = (): Promise<HTMLCanvasElement | null> => {
       if (inFlight) return inFlight

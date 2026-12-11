@@ -92,7 +92,7 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
 
 ## Bug notes
 
-none
+- B1. [change] 2026-12-11 "yah one screen shot is fine, get rid of any code for the multiple screenshot mechanics we had."
 
 ## Follow-ups
 

@@ -116,7 +116,7 @@ void main() {
   // Every dead pixel in the area, moving or not, so no gap is left there for a moving pixel to
   // pull once released.
   if (u_mode == 0 && c.a <= 0.0 && inArea(p, u_radius)) c.a = 1.0;
-  // Dead pixels follow the latest capture, so the next one moved is current.
+  // Dead pixels hold the capture, so one that comes live shows what was under it.
   if (c.a <= 0.0) { fragColor = vec4(capture, 0.0); return; }
   // A change that isn't whole levels a step rounds the same way for every pixel, so equal
   // lives stay equal.
