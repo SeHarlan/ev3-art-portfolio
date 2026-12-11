@@ -177,3 +177,7 @@ Not verified: how the effect looks, feels and moves (Scott's check), and how a t
   - (c) Captures a second 4 → 2: half the long tasks, and dead pixels can lag a change by up to 500 ms.
   - (d) A smaller capture: about 4× less work, softer melting pixels.
   - Why not (b)–(d) now: each changes how the effect looks or times, which the plan leaves to Scott.
+
+## Follow-up 1
+
+Base: aab1175
