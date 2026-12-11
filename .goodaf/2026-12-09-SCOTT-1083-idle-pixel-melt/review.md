@@ -94,6 +94,7 @@ Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/
 
 - B1. [change] 2026-12-11 "yah one screen shot is fine, get rid of any code for the multiple screenshot mechanics we had."
 - B2. [change] 2026-12-11 "After I release the mouse new movement keeps getting spawned in, I'd like to control how long that is ... Just the beginning of the movements life cycle needs to be adjusted, how things end is perfect as is" / "I only want pixels around the mouse to stop moving outward. right now clicking once creates a filled circle, but what I want is a ring with a center thats clean"
+- B3. [change] 2026-12-11 "Where are the Constants for the settings of the mouse trigger? I want to adjust some things by hand" (Scott's own edits to `DEFAULT_PARAMS`: Spawn stagger 0.6 → 1, Center feed ms 0 → 10)
 
 ## Follow-ups
 
