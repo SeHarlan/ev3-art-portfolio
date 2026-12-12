@@ -25,8 +25,8 @@ const GLYPH = [
 ]
 const GLYPH_W = GLYPH[0].length
 const GLYPH_H = GLYPH.length
-// Art px of room round the glyph for the jitter, a row shift and the split together.
-const PAD = p.jitter + p.rowShift + p.splitOffset
+// Art px of room round the glyph for the jitter and a row shift together.
+const PAD = p.jitter + p.rowShift
 const FINE = "(hover: hover) and (pointer: fine)"
 // Into a cross-origin iframe Chromium sends the page no pointerout, so a pointer that stops moving
 // this many ms after heading into one is taken to be inside it.
@@ -36,10 +36,6 @@ const IFRAME_WATCH_MS = 50
 const IFRAME_REACH = 6
 // On <html> once a mouse has moved: the CSS hides the native cursor where the arrow shows.
 const ARMED_CLASS = "ev3-glitch-cursor"
-// Where the page used to show the pointer hand (Tailwind's preflight on buttons, the browser on
-// links, Maurer's own controls), and on clickable icons: the arrow splits into red, green and
-// blue there instead.
-const POINTER_TARGETS = "a:any-link, button:not(:disabled), [role='button'], .custom-checkbox, #tabs label, .ev3-icon"
 
 /** A glitch's current roll: a whole-glyph offset, each row's sideways shift and the pixels dropped. */
 type Glitch = { dx: number; dy: number; rows: number[]; drop: boolean[] }
@@ -63,21 +59,11 @@ const wantsArrow = (el: Element | null) =>
   !!el && !(el instanceof HTMLIFrameElement) && getComputedStyle(el).cursor === "none"
 
 /**
- * Whether this element is somewhere the pointer hand used to show, or a clickable icon. Of the
- * targets that kept the arrow (`.custom-cursor`), only those holding an icon image split: desktop
- * and folder icons, not Start menu entries.
- */
-const wantsSplit = (el: Element | null) => {
-  const target = el?.closest(POINTER_TARGETS)
-  return !!target && (!target.matches(".custom-cursor") || !!target.querySelector("img"))
-}
-
-/**
  * The glitch cursor (SCOTT-1112, spike): the desktop's arrow drawn by the page at 2×, its fill
  * inverting what it passes over (a canvas under mix-blend-mode difference) under an unblended black
- * outline (a second canvas), so it reads on any palette. Glitches every few seconds shift its rows,
- * jitter it and drop pixels; over buttons and links, where the pointer hand used to show, the fill
- * eases apart into red, green and blue, and a press closes it again. Each canvas is its own fixed layer, so the fill's blend reaches the page rather than a
+ * outline (a second canvas), so it reads on any palette. Glitches shift its rows, jitter it and drop
+ * pixels: one every few seconds, one on every press, and one running for as long as a drag moves.
+ * Each canvas is its own fixed layer, so the fill's blend reaches the page rather than a
  * transparent container. Shown only for a mouse, where the page's cursor is none; the native cursor
  * stays wherever another one wins (resize edges, title bars, text fields), over iframes and off the
  * page. Outside <main>, so the idle melt's capture never sees it: the melt stamps it into its capture
@@ -101,14 +87,8 @@ const GlitchCursorLayers = () => {
     // any scale and DPR.
     let padDev = 0
     let glitch: Glitch | null = null
-    // Over a pointer target; a mouse button down; how far the split is open, 0–1, easing toward
-    // open while hovering and not pressed, closed otherwise.
-    let hover = false
+    // A mouse button is down: moves are a drag.
     let pressed = false
-    let splitAmount = 0
-    let splitRaf = 0
-    let splitLast = 0
-    let splitClosing = false
     // A position seen; the last pointer was a mouse; the pointer is off the page or in an iframe;
     // the element under it wants the arrow.
     let placed = false
@@ -118,9 +98,11 @@ const GlitchCursorLayers = () => {
     // The idle melt is showing it: hidden until the next mouse move.
     let melted = false
     let lastTarget: Element | null = null
-    // The wait for the next glitch, then the running glitch's end; its re-rolls.
-    let glitchTimer = 0
+    // The wait for the next random glitch; the running glitch's re-rolls, end and when it ends.
+    let waitTimer = 0
     let glitchStep = 0
+    let endTimer = 0
+    let glitchEnd = 0
     let recheckTimer = 0
     let iframeTimer = 0
     // The last move's position and step, CSS px.
@@ -132,29 +114,16 @@ const GlitchCursorLayers = () => {
     const drawLayer = (ctx: CanvasRenderingContext2D, kind: "#" | "o") => {
       ctx.globalCompositeOperation = "source-over"
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-      // Whole device pixels apart. Opening eases out (quadratic): it moves from the first frame and
-      // settles slowly; closing is linear, so it snaps shut from the first frame too.
-      const eased = splitClosing ? splitAmount : 1 - (1 - splitAmount) ** 2
-      const offset = Math.round(eased * p.splitOffset * p.scale * dpr)
-      const passes: [string, number][] = kind === "#"
-        ? [["#000", 0]]
-        : offset
-          ? [["#f00", -offset], ["#0f0", 0], ["#00f", offset]]
-          : [["#fff", 0]]
-      // The split's copies add up to white where they overlap, so the fill inverts there as usual.
-      if (passes.length > 1) ctx.globalCompositeOperation = "lighter"
-      for (const [color, shift] of passes) {
-        ctx.fillStyle = color
-        for (let y = 0; y < GLYPH_H; y++) {
-          for (let x = 0; x < GLYPH_W; x++) {
-            if (GLYPH[y][x] !== kind || glitch?.drop[y * GLYPH_W + x]) continue
-            const ax = x + (glitch ? glitch.dx + glitch.rows[y] : 0)
-            const ay = y + (glitch ? glitch.dy : 0)
-            // Whole device pixels, so blocks stay crisp at any DPR.
-            const x0 = padDev + Math.round(ax * p.scale * dpr)
-            const y0 = padDev + Math.round(ay * p.scale * dpr)
-            ctx.fillRect(x0 + shift, y0, padDev + Math.round((ax + 1) * p.scale * dpr) - x0, padDev + Math.round((ay + 1) * p.scale * dpr) - y0)
-          }
+      ctx.fillStyle = kind === "#" ? "#000" : "#fff"
+      for (let y = 0; y < GLYPH_H; y++) {
+        for (let x = 0; x < GLYPH_W; x++) {
+          if (GLYPH[y][x] !== kind || glitch?.drop[y * GLYPH_W + x]) continue
+          const ax = x + (glitch ? glitch.dx + glitch.rows[y] : 0)
+          const ay = y + (glitch ? glitch.dy : 0)
+          // Whole device pixels, so blocks stay crisp at any DPR.
+          const x0 = padDev + Math.round(ax * p.scale * dpr)
+          const y0 = padDev + Math.round(ay * p.scale * dpr)
+          ctx.fillRect(x0, y0, padDev + Math.round((ax + 1) * p.scale * dpr) - x0, padDev + Math.round((ay + 1) * p.scale * dpr) - y0)
         }
       }
     }
@@ -162,7 +131,6 @@ const GlitchCursorLayers = () => {
       drawLayer(fillCtx, "o")
       drawLayer(outlineCtx, "#")
       fill.dataset.glitch = glitch ? "on" : "off"
-      fill.dataset.split = splitAmount > 0 ? "on" : "off"
     }
     const sizeToDpr = () => {
       if (window.devicePixelRatio === dpr) return
@@ -189,55 +157,46 @@ const GlitchCursorLayers = () => {
     update()
 
     const stopGlitch = () => {
-      window.clearTimeout(glitchTimer)
+      window.clearTimeout(waitTimer)
+      window.clearTimeout(endTimer)
       window.clearInterval(glitchStep)
+      glitchStep = 0
+      glitchEnd = 0
       glitch = null
     }
     const scheduleGlitch = () => {
-      window.clearTimeout(glitchTimer)
+      window.clearTimeout(waitTimer)
       if (reducedMotion.matches) return
-      glitchTimer = window.setTimeout(startGlitch, randInt(p.glitchGapMin, p.glitchGapMax))
+      waitTimer = window.setTimeout(() => glitchFor(randInt(p.glitchMin, p.glitchMax)), randInt(p.glitchGapMin, p.glitchGapMax))
     }
-    const startGlitch = () => {
-      glitch = rollGlitch()
+    const endGlitch = () => {
+      stopGlitch()
       draw()
-      glitchStep = window.setInterval(() => {
+      scheduleGlitch()
+    }
+    /** Glitches for at least `ms` from now: starts one, or carries the running one on that long. */
+    const glitchFor = (ms: number) => {
+      if (reducedMotion.matches) return
+      window.clearTimeout(waitTimer)
+      if (!glitchStep) {
         glitch = rollGlitch()
         draw()
-      }, p.glitchStepMs)
-      glitchTimer = window.setTimeout(() => {
-        window.clearInterval(glitchStep)
-        glitch = null
-        draw()
-        scheduleGlitch()
-      }, randInt(p.glitchMin, p.glitchMax))
+        glitchStep = window.setInterval(() => {
+          glitch = rollGlitch()
+          draw()
+        }, p.glitchStepMs)
+      }
+      const end = performance.now() + ms
+      if (end > glitchEnd) {
+        glitchEnd = end
+        window.clearTimeout(endTimer)
+        endTimer = window.setTimeout(endGlitch, ms)
+      }
     }
     scheduleGlitch()
 
-    // Eases the split toward open or closed, a frame at a time; at once under reduced motion.
-    const splitFrame = (now: number) => {
-      const target = hover && !pressed ? 1 : 0
-      splitClosing = target < splitAmount
-      const step = reducedMotion.matches ? 1 : Math.min(now - splitLast, 100) / (splitClosing ? p.splitCloseMs : p.splitOpenMs)
-      splitLast = now
-      splitAmount = target > splitAmount ? Math.min(target, splitAmount + step) : Math.max(target, splitAmount - step)
-      draw()
-      splitRaf = splitAmount === target ? 0 : requestAnimationFrame(splitFrame)
-    }
-    const moveSplit = () => {
-      if (splitRaf || splitAmount === (hover && !pressed ? 1 : 0)) return
-      splitLast = performance.now()
-      splitFrame(splitLast)
-    }
-
-    // The arrow wants this target, and splits over it.
-    const readTarget = () => {
-      wanted = wantsArrow(lastTarget)
-      hover = wantsSplit(lastTarget)
-      moveSplit()
-    }
     const recheck = () => {
-      readTarget()
+      wanted = wantsArrow(lastTarget)
       update()
     }
 
@@ -283,12 +242,14 @@ const GlitchCursorLayers = () => {
       const target = e.target instanceof Element ? e.target : null
       if (target !== lastTarget) {
         lastTarget = target
-        readTarget()
+        wanted = wantsArrow(target)
       }
       update()
+      // A drag keeps the glitch running while it moves; it ends soon after the drag stops.
+      if (pressed) glitchFor(p.dragGlitchMs)
     }
-    // A press closes the split and a release opens it again. Either can change the cursor under a
-    // still pointer (a drag starting or ending).
+    // A press glitches. A press or release can also change the cursor under a still pointer (a drag
+    // starting or ending).
     const onButton = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") {
         mouse = false
@@ -296,7 +257,7 @@ const GlitchCursorLayers = () => {
         return
       }
       pressed = e.type === "pointerdown"
-      moveSplit()
+      if (pressed) glitchFor(randInt(p.glitchMin, p.glitchMax))
       window.clearTimeout(recheckTimer)
       recheckTimer = window.setTimeout(recheck, 0)
     }
@@ -311,7 +272,6 @@ const GlitchCursorLayers = () => {
     const onAway = () => {
       away = true
       pressed = false
-      moveSplit()
       update()
     }
     const onMotionChange = () => {
@@ -352,7 +312,6 @@ const GlitchCursorLayers = () => {
     return () => {
       setCursorHandle(null)
       stopGlitch()
-      cancelAnimationFrame(splitRaf)
       window.clearTimeout(recheckTimer)
       window.clearTimeout(iframeTimer)
       root.classList.remove(ARMED_CLASS)

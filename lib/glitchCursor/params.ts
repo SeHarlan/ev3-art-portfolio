@@ -17,12 +17,8 @@ export interface GlitchCursorParams {
   rowShift: number;
   /** Share of the glyph's pixels a glitch drops, 0–1. */
   dropRate: number;
-  /** Art px the red and blue copies sit off the green one over buttons and links. */
-  splitOffset: number;
-  /** Ms the split takes to open on hover. */
-  splitOpenMs: number;
-  /** Ms the split takes to close on a press or on leaving. */
-  splitCloseMs: number;
+  /** Ms a drag keeps the glitch running past its last move. */
+  dragGlitchMs: number;
 }
 
 export const DEFAULT_PARAMS: GlitchCursorParams = {
@@ -35,7 +31,5 @@ export const DEFAULT_PARAMS: GlitchCursorParams = {
   jitter: 1,
   rowShift: 2,
   dropRate: 0.15,
-  splitOffset: 2,
-  splitOpenMs: 700,
-  splitCloseMs: 50,
+  dragGlitchMs: 120,
 }
