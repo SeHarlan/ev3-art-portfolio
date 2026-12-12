@@ -26,7 +26,7 @@ export interface GlitchCursorParams {
 }
 
 export const DEFAULT_PARAMS: GlitchCursorParams = {
-  scale: 2,
+  scale: 1.5,
   glitchGapMin: 2000,
   glitchGapMax: 6000,
   glitchMin: 80,

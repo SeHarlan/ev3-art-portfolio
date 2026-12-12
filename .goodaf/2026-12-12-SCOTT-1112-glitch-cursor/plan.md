@@ -53,6 +53,7 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - 2026-12-12 follow-up: the hover split eases open and closed over `splitMs` (160 ms, smoothstep, in whole device pixels) instead of switching; a press closes it, a release over the target opens it again; "for the hover effect can we make it a smooth transition instead of instant. and on click I want the split to close"
 - 2026-12-12 follow-up: `splitMs` split into `splitOpenMs` 400 and `splitCloseMs` 70; "make the spreading out slower and the close in faster"
 - 2026-12-12 follow-up: the hover split and press-close also run on clickable icons: desktop icons and folder-window icons (`.ev3-icon`, and `.custom-cursor` targets holding an image); Start menu entries stay plain; "make this hover/click effect happen for icon images as well" / "clickable icon images"
+- 2026-12-12 follow-up: cursor scale 2 → 1.5 CSS px an art pixel (20×34 → 15×25.5 CSS px); the canvas box, padding and position now snap to whole device pixels, so a fractional scale stays crisp and the tip stays on the pointer; "can we reduce the size of the cursor"
 
 ## Decisions
 
@@ -77,5 +78,7 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - Normal: a window blur or leaving the page ends a press, since its release never reaches the page. Reverse: drop `pressed = false` from `onAway`.
 
 - Normal: "clickable icon images" read as the whole clickable icon (image and label), on the desktop and in folder windows; Start menu entries, which kept the arrow and have no icon image, stay plain. Reverse: drop `.ev3-icon` from `POINTER_TARGETS` and the image check from `wantsSplit`.
+
+- Normal: smaller cursor at 1.5 CSS px an art pixel: 3 device px a block on a 2× screen, crisp; on a 1× screen blocks alternate 1 and 2 px. 1 (the old native size, crisp everywhere) is the other option. Reverse: set `scale` in `lib/glitchCursor/params.ts`.
 
 ## Parked asks

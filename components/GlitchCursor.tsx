@@ -27,8 +27,6 @@ const GLYPH_W = GLYPH[0].length
 const GLYPH_H = GLYPH.length
 // Art px of room round the glyph for the jitter, a row shift and the split together.
 const PAD = p.jitter + p.rowShift + p.splitOffset
-const CSS_W = (GLYPH_W + 2 * PAD) * p.scale
-const CSS_H = (GLYPH_H + 2 * PAD) * p.scale
 const FINE = "(hover: hover) and (pointer: fine)"
 // Into a cross-origin iframe Chromium sends the page no pointerout, so a pointer that stops moving
 // this many ms after heading into one is taken to be inside it.
@@ -99,6 +97,9 @@ const GlitchCursorLayers = () => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
 
     let dpr = 0
+    // Device px of room round the glyph: whole, so the glyph's top-left lands on a device pixel at
+    // any scale and DPR.
+    let padDev = 0
     let glitch: Glitch | null = null
     // Over a pointer target; a mouse button down; how far the split is open, 0–1, easing toward
     // open while hovering and not pressed, closed otherwise.
@@ -146,12 +147,12 @@ const GlitchCursorLayers = () => {
         for (let y = 0; y < GLYPH_H; y++) {
           for (let x = 0; x < GLYPH_W; x++) {
             if (GLYPH[y][x] !== kind || glitch?.drop[y * GLYPH_W + x]) continue
-            const ax = PAD + x + (glitch ? glitch.dx + glitch.rows[y] : 0)
-            const ay = PAD + y + (glitch ? glitch.dy : 0)
+            const ax = x + (glitch ? glitch.dx + glitch.rows[y] : 0)
+            const ay = y + (glitch ? glitch.dy : 0)
             // Whole device pixels, so blocks stay crisp at any DPR.
-            const x0 = Math.round(ax * p.scale * dpr)
-            const y0 = Math.round(ay * p.scale * dpr)
-            ctx.fillRect(x0 + shift, y0, Math.round((ax + 1) * p.scale * dpr) - x0, Math.round((ay + 1) * p.scale * dpr) - y0)
+            const x0 = padDev + Math.round(ax * p.scale * dpr)
+            const y0 = padDev + Math.round(ay * p.scale * dpr)
+            ctx.fillRect(x0 + shift, y0, padDev + Math.round((ax + 1) * p.scale * dpr) - x0, padDev + Math.round((ay + 1) * p.scale * dpr) - y0)
           }
         }
       }
@@ -165,9 +166,12 @@ const GlitchCursorLayers = () => {
     const sizeToDpr = () => {
       if (window.devicePixelRatio === dpr) return
       dpr = window.devicePixelRatio || 1
+      padDev = Math.round(PAD * p.scale * dpr)
       for (const canvas of [fill, outline]) {
-        canvas.width = Math.round(CSS_W * dpr)
-        canvas.height = Math.round(CSS_H * dpr)
+        canvas.width = 2 * padDev + Math.ceil(GLYPH_W * p.scale * dpr)
+        canvas.height = 2 * padDev + Math.ceil(GLYPH_H * p.scale * dpr)
+        canvas.style.width = `${canvas.width / dpr}px`
+        canvas.style.height = `${canvas.height / dpr}px`
       }
       draw()
     }
@@ -265,8 +269,8 @@ const GlitchCursorLayers = () => {
       }
       sizeToDpr()
       // Snapped to whole device pixels; the glyph's top-left pixel sits on the pointer.
-      const x = Math.round(e.clientX * dpr) / dpr - PAD * p.scale
-      const y = Math.round(e.clientY * dpr) / dpr - PAD * p.scale
+      const x = (Math.round(e.clientX * dpr) - padDev) / dpr
+      const y = (Math.round(e.clientY * dpr) - padDev) / dpr
       const transform = `translate3d(${x}px, ${y}px, 0)`
       fill.style.transform = transform
       outline.style.transform = transform
@@ -324,9 +328,9 @@ const GlitchCursorLayers = () => {
         ctx.save()
         ctx.imageSmoothingEnabled = false
         ctx.globalCompositeOperation = "difference"
-        ctx.drawImage(fill, at.e - originX, at.f - originY, CSS_W, CSS_H)
+        ctx.drawImage(fill, at.e - originX, at.f - originY, fill.width / dpr, fill.height / dpr)
         ctx.globalCompositeOperation = "source-over"
-        ctx.drawImage(outline, at.e - originX, at.f - originY, CSS_W, CSS_H)
+        ctx.drawImage(outline, at.e - originX, at.f - originY, outline.width / dpr, outline.height / dpr)
         ctx.restore()
         return true
       },
@@ -360,7 +364,8 @@ const GlitchCursorLayers = () => {
     }
   }, [])
 
-  const style = { width: CSS_W, height: CSS_H, visibility: "hidden" as const }
+  // Sized to the device's pixels once mounted.
+  const style = { visibility: "hidden" as const }
   return (
     <>
       <canvas
