@@ -55,6 +55,7 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - 2026-12-12 follow-up: the hover split and press-close also run on clickable icons: desktop icons and folder-window icons (`.ev3-icon`, and `.custom-cursor` targets holding an image); Start menu entries stay plain; "make this hover/click effect happen for icon images as well" / "clickable icon images"
 - 2026-12-12 follow-up: cursor scale 2 → 1.5 CSS px an art pixel (20×34 → 15×25.5 CSS px); the canvas box, padding and position now snap to whole device pixels, so a fractional scale stays crisp and the tip stays on the pointer; "can we reduce the size of the cursor"
 - 2026-12-12 follow-up: split opens over 700 ms (was 400) and closes over 50 ms (was 70), the close now linear so it moves from its first frame; "make the rgb hover spread even slower, and the close in a little faster/snappier"
+- 2026-12-12 follow-up: opening eases out (quadratic) instead of smoothstep, whose slow start held the first pixel step back ~200 ms; now it moves at ~40 ms and settles by ~500 ms of the 700; "I dont want a delay in the spread, just that it takes longer to fully open, right now it seems like theres a delay, maybe thats just the easing method you chose though"
 
 ## Decisions
 
@@ -74,7 +75,7 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - Normal: the hover split's targets are where the pointer hand showed before: `a:any-link, button:not(:disabled), [role='button'], .custom-checkbox, #tabs label`, minus `.custom-cursor` (desktop icons, Start and selection items kept the arrow). Reverse: edit `POINTER_TARGETS` in `components/GlitchCursor.tsx`.
 - Elevated: the idle melt reaches the glitch cursor through a small module handle (`lib/glitchCursor/handle.ts`): it draws the cursor (fill by `difference`, outline over it) into a copy of the idle capture, and hides the live cursor after the run's first rendered frame, until the next mouse move. Only the idle trigger: a press's cursor moves with the press, so a stamped copy would leave a second arrow behind. Reverse: drop `withCursor` and `hideCursorOnRender` from `components/IdleMelt.tsx`, and the handle.
 
-- Normal: the split's ease is smoothstep, not ease-out: at 1× it travels only 4 device px, and ease-out packed all four steps into the first ~65 ms. Reverse: change `eased` in `drawLayer`.
+- Normal: the split's opening ease is quadratic ease-out: it moves from the first frame. Smoothstep (tried) read as a delay, and cubic ease-out at 160 ms packed every step into ~65 ms. Reverse: change `eased` in `drawLayer`.
 - Normal: under reduced motion the split opens and closes at once, with no ease. Reverse: drop the `reducedMotion.matches` check in `splitFrame`.
 - Normal: a window blur or leaving the page ends a press, since its release never reaches the page. Reverse: drop `pressed = false` from `onAway`.
 

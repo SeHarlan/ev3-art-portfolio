@@ -132,9 +132,9 @@ const GlitchCursorLayers = () => {
     const drawLayer = (ctx: CanvasRenderingContext2D, kind: "#" | "o") => {
       ctx.globalCompositeOperation = "source-over"
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-      // Whole device pixels apart. Opening eases in and out (smoothstep), so the few pixel steps
-      // there are spread across it; closing is linear, so it snaps shut from the first frame.
-      const eased = splitClosing ? splitAmount : splitAmount * splitAmount * (3 - 2 * splitAmount)
+      // Whole device pixels apart. Opening eases out (quadratic): it moves from the first frame and
+      // settles slowly; closing is linear, so it snaps shut from the first frame too.
+      const eased = splitClosing ? splitAmount : 1 - (1 - splitAmount) ** 2
       const offset = Math.round(eased * p.splitOffset * p.scale * dpr)
       const passes: [string, number][] = kind === "#"
         ? [["#000", 0]]
