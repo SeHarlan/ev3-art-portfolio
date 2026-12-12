@@ -108,6 +108,7 @@ const GlitchCursorLayers = () => {
     let splitAmount = 0
     let splitRaf = 0
     let splitLast = 0
+    let splitClosing = false
     // A position seen; the last pointer was a mouse; the pointer is off the page or in an iframe;
     // the element under it wants the arrow.
     let placed = false
@@ -131,9 +132,9 @@ const GlitchCursorLayers = () => {
     const drawLayer = (ctx: CanvasRenderingContext2D, kind: "#" | "o") => {
       ctx.globalCompositeOperation = "source-over"
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-      // Whole device pixels apart, eased in and out (smoothstep): the few pixel steps there are
-      // spread across the whole transition.
-      const eased = splitAmount * splitAmount * (3 - 2 * splitAmount)
+      // Whole device pixels apart. Opening eases in and out (smoothstep), so the few pixel steps
+      // there are spread across it; closing is linear, so it snaps shut from the first frame.
+      const eased = splitClosing ? splitAmount : splitAmount * splitAmount * (3 - 2 * splitAmount)
       const offset = Math.round(eased * p.splitOffset * p.scale * dpr)
       const passes: [string, number][] = kind === "#"
         ? [["#000", 0]]
@@ -216,7 +217,8 @@ const GlitchCursorLayers = () => {
     // Eases the split toward open or closed, a frame at a time; at once under reduced motion.
     const splitFrame = (now: number) => {
       const target = hover && !pressed ? 1 : 0
-      const step = reducedMotion.matches ? 1 : Math.min(now - splitLast, 100) / (target > splitAmount ? p.splitOpenMs : p.splitCloseMs)
+      splitClosing = target < splitAmount
+      const step = reducedMotion.matches ? 1 : Math.min(now - splitLast, 100) / (splitClosing ? p.splitCloseMs : p.splitOpenMs)
       splitLast = now
       splitAmount = target > splitAmount ? Math.min(target, splitAmount + step) : Math.max(target, splitAmount - step)
       draw()

@@ -36,6 +36,6 @@ export const DEFAULT_PARAMS: GlitchCursorParams = {
   rowShift: 2,
   dropRate: 0.15,
   splitOffset: 2,
-  splitOpenMs: 400,
-  splitCloseMs: 70,
+  splitOpenMs: 700,
+  splitCloseMs: 50,
 }
