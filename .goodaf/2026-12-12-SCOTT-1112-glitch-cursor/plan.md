@@ -1,0 +1,55 @@
+# Plan: SCOTT-1112 Glitch cursor: pixelated inverting fake cursor
+
+Tier: Standard · spike
+Branch: goodaf/SCOTT-1112-glitch-cursor · Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1112-glitch-cursor
+Tags: visual: the cursor's glyph, glitch and color-split drawing in the new component and its CSS
+
+## Approach
+
+A new client component, `components/GlitchCursor.tsx`, is mounted in `components/Desktop.tsx` beside `<IdleMelt />`, outside `<main>`, so the idle melt's snapdom capture of `<main>` never sees it. It's a fixed, `pointer-events: none` layer above the idle melt canvas (`z-[9998]`). The pointer position is written to its `transform` straight from the `pointermove` handler, with no rAF hop and no React state per move, since every frame of delay shows as lag.
+
+The glyph is today's `public/images/cursor.png` (10×17 art pixels), read once into an outline mask and a fill mask. Hard-code them in the component as a small bitmap, taken from the PNG. Each art pixel draws as a 2×2 CSS px block. The fill is white under `mix-blend-mode: difference`, so it inverts whatever is behind it. The outline is black, drawn without the blend. On press and on release, the fill splits into pure red, green and blue copies, offset a few px for about 150 ms. Under the same difference blend, that fringes the inverted area by color channel. Random glitches (row shifts, jitter, dropped pixels) fire about every 2–6 s and last 80–200 ms. Every timing and offset lives in `lib/glitchCursor/params.ts` as `DEFAULT_PARAMS`, the way `lib/idleMelt/params.ts` holds the melt's.
+
+Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.png), auto` on `html, body` and `.custom-cursor`. Those rules become `cursor: none` for fine hover pointers (`@media (hover: hover) and (pointer: fine)`), where the fake cursor runs. Wherever another cursor wins, such as resize zones (`EDGE_CURSOR`, inline), `body.ev3-resizing *`, title-bar `cursor-grab`/`active:cursor-grabbing`, text fields, or the menus' `cursor-default`, the native cursor stays and the fake one hides. The fake one shows only where the computed `cursor` of the pointer's target is `none`.
+
+## Watch for
+
+- Blend and stacking contexts: `position: fixed` and `transform` each make a stacking context, so `mix-blend-mode` on a child of the fixed layer blends with that transparent layer, not the page, and nothing inverts. The fill group must carry `mix-blend-mode: difference` on the element that is itself the top of the page-level stacking order, or the R/G/B copies sit inside a container that blends `difference` with the page while they combine among themselves by `screen`/`lighten`. Check that the inversion really shows over the desktop, a window and the running idle melt.
+- Outline over the fill: the outline must be its own layer above the fill group, unblended. A black outline under `difference` is a no-op and vanishes.
+- `cursor-default` menus (`MenuDropdown`, `SeedDropdown`) show a native arrow today. Decide (Normal, logged) whether they become `none` so the fake arrow shows there too. An arrow beside a different arrow in the same UI looks like a bug.
+- Iframes: once the pointer is inside an active window's iframe, the page gets no more `pointermove`, so the fake cursor would freeze at the iframe's edge. Hide it when the pointer enters an `IFRAME` (`pointerover`/`pointerout` relatedTarget), and check in both Chromium and WebKit. An inactive window's iframe has `pointer-events: none` (globals.css), so the page still gets events there and the fake cursor shows over it.
+- Leaving the page: hide on `documentElement` `mouseleave` and on window `blur`, and show again on the next `pointermove`.
+- Hybrid devices: show it only for `pointerType === "mouse"`. A pen or touch event hides it until the next mouse move.
+- Device pixels: snap the transform to whole device pixels (`devicePixelRatio`), so 2×2 blocks stay crisp at 1.5× and 2× DPR.
+- Hot spot: the PNG's hot spot is its top-left pixel. The fake cursor's tip must sit exactly on the pointer, or clicks feel off.
+- Reduced motion: `prefers-reduced-motion: reduce` turns off the glitch timer and the color split. Listen for changes, as `IdleMelt.tsx` does.
+- No position yet: before the first `pointermove` after load, the cursor stays hidden. Don't draw it at 0,0.
+- `.playwright-mcp/` stays uncommitted: never `git add -A` or `git add .`.
+
+## Keep or discard (spike, in place of Acceptance checks)
+
+| Criterion (the ticket's line, in a few words) | How it's judged |
+|---|---|
+| No noticeable lag behind the pointer | Scott's check on the real machine. Evidence: the transform is written in the `pointermove` handler itself (code read), and a 5 s rAF-interval median with the cursor moving stays within 1 ms of main at 1280x800 (browser check) |
+| Reads on every palette and over desktop, windows, running idle melt | Browser check, Chromium 1280x800: on each palette in Settings, move over the bare desktop, a window's body and the taskbar, and hold a press on the desktop to run the melt. The fill layer's computed `mix-blend-mode` is `difference`, the outline layer's is `normal`, the cursor's z-index is above the melt canvas, and `html`'s computed cursor is `none`. How it reads is Scott's check |
+| Native cursor only where another cursor wins; hidden over iframes and off-page | Browser check: over a resize edge, a title bar and a text field, the fake cursor is hidden and the computed cursor isn't `none`. Inside an active art iframe, it's hidden. After `mouseleave`, it's hidden. Back on the desktop, it's shown |
+| Glitches and press/release split read as intentional | Scott's check. Evidence: over 10 s, the glitch state attribute toggles within the 2–6 s / 80–200 ms bounds, and a press and a release each set the split state for about 150 ms. With `reducedMotion: reduce`, neither ever sets |
+| Touch keeps today's behavior | Browser check, a `hasTouch` + `isMobile` context at 390x844: no fake cursor element is shown, and nothing changes on tap |
+
+## Hard rules
+
+- Full check: `yarn test`, `npx tsc --noEmit` and `yarn build`; lint: none in this repo (`next lint` starts interactive setup)
+- No new dependency.
+- `yarn build` writes `.next`, which a dev server running from this worktree also uses: stop that server before the build and start it again after.
+
+## Progress
+
+- 2026-12-12 plan written
+
+## Decisions
+
+- Normal: params location: `lib/glitchCursor/params.ts` `DEFAULT_PARAMS`, matching `lib/idleMelt/params.ts`. Reverse: inline the constants in the component.
+- Normal: no Settings toggle; the spec doesn't ask for one. Reverse: add a row like Mouse glitches in `components/windows/Settings.tsx`.
+- Normal: fake cursor runs only under `(hover: hover) and (pointer: fine)` and for mouse pointer events; everywhere else the CSS keeps today's cursor. Reverse: widen the media query.
+
+## Parked asks
