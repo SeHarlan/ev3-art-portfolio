@@ -267,6 +267,17 @@ html, body {
 .custom-cursor {
   cursor: url(../public/images/cursor.png), auto;
 }
+/* The glitch cursor (SCOTT-1112) draws the arrow once a mouse has moved (GlitchCursor sets the
+   class): the native cursor hides where the arrow would show, menus included. Resize edges, title
+   bars, text fields and links keep their own cursors, and the arrow hides there. */
+@media (hover: hover) and (pointer: fine) {
+  html.ev3-glitch-cursor,
+  html.ev3-glitch-cursor body,
+  html.ev3-glitch-cursor .custom-cursor,
+  html.ev3-glitch-cursor .cursor-default {
+    cursor: none;
+  }
+}
 /* ---------- Scrollbars: Win95's on the palette tokens ---------- */
 
 /* Arrow glyphs (Sk3tch's up/down/left/right), black, white in 1-Bit B. */

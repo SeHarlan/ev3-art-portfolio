@@ -23,6 +23,7 @@ import FindWindow from '@/components/windows/Find'
 import IconFilters from '@/components/IconFilters'
 import Wallpaper from '@/components/Wallpaper'
 import IdleMelt from '@/components/IdleMelt'
+import GlitchCursor from '@/components/GlitchCursor'
 
 // remember.exe has its own window for its seeds; the other zeums entries share MediaWindow.
 const MEDIA_WINDOWS = (Object.keys(ZEUMS) as ZeumsKey[]).filter(key => key !== 'REMEMBER')
@@ -65,6 +66,7 @@ export default function Desktop({ children }: { children: ReactNode }) {
         <Footer />
       </main>
       <IdleMelt />
+      <GlitchCursor />
     </>
   )
 }
