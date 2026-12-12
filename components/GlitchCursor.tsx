@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { setCursorHandle } from "@/lib/glitchCursor/handle"
 import { DEFAULT_PARAMS as p } from "@/lib/glitchCursor/params"
 
 // The arrow from public/images/cursor.png, one character an art pixel: # outline, o fill. Its
@@ -37,6 +38,10 @@ const IFRAME_WATCH_MS = 50
 const IFRAME_REACH = 6
 // On <html> once a mouse has moved: the CSS hides the native cursor where the arrow shows.
 const ARMED_CLASS = "ev3-glitch-cursor"
+// Where the page used to show the pointer hand (Tailwind's preflight on buttons, the browser on
+// links, Maurer's own controls): the arrow splits into red, green and blue there instead. Desktop
+// icons and menu items like them kept the arrow, so they stay plain.
+const POINTER_TARGETS = "a:any-link, button:not(:disabled), [role='button'], .custom-checkbox, #tabs label"
 
 /** A glitch's current roll: a whole-glyph offset, each row's sideways shift and the pixels dropped. */
 type Glitch = { dx: number; dy: number; rows: number[]; drop: boolean[] }
@@ -59,15 +64,22 @@ const rollGlitch = (): Glitch => {
 const wantsArrow = (el: Element | null) =>
   !!el && !(el instanceof HTMLIFrameElement) && getComputedStyle(el).cursor === "none"
 
+/** Whether this element is somewhere the pointer hand used to show. */
+const wantsSplit = (el: Element | null) => {
+  const target = el?.closest(POINTER_TARGETS)
+  return !!target && !target.matches(".custom-cursor")
+}
+
 /**
  * The glitch cursor (SCOTT-1112, spike): the desktop's arrow drawn by the page at 2×, its fill
  * inverting what it passes over (a canvas under mix-blend-mode difference) under an unblended black
  * outline (a second canvas), so it reads on any palette. Glitches every few seconds shift its rows,
- * jitter it and drop pixels; a press and a release split the fill into red, green and blue for a
- * moment. Each canvas is its own fixed layer, so the fill's blend reaches the page rather than a
+ * jitter it and drop pixels; over buttons and links, where the pointer hand used to show, the fill
+ * splits into red, green and blue. Each canvas is its own fixed layer, so the fill's blend reaches the page rather than a
  * transparent container. Shown only for a mouse, where the page's cursor is none; the native cursor
  * stays wherever another one wins (resize edges, title bars, text fields), over iframes and off the
- * page. Outside <main>, so the idle melt's capture never sees it.
+ * page. Outside <main>, so the idle melt's capture never sees it: the melt stamps it into its capture
+ * itself and hides it until the next move, so a still cursor washes away with the desktop.
  */
 const GlitchCursorLayers = () => {
   const fillRef = useRef<HTMLCanvasElement>(null)
@@ -91,11 +103,12 @@ const GlitchCursorLayers = () => {
     let mouse = false
     let away = false
     let wanted = false
+    // The idle melt is showing it: hidden until the next mouse move.
+    let melted = false
     let lastTarget: Element | null = null
     // The wait for the next glitch, then the running glitch's end; its re-rolls.
     let glitchTimer = 0
     let glitchStep = 0
-    let splitTimer = 0
     let recheckTimer = 0
     let iframeTimer = 0
     // The last move's position and step, CSS px.
@@ -146,8 +159,9 @@ const GlitchCursorLayers = () => {
     }
     sizeToDpr()
 
+    const isShown = () => placed && mouse && !away && wanted && !melted
     const update = () => {
-      const shown = placed && mouse && !away && wanted
+      const shown = isShown()
       const visibility = shown ? "visible" : "hidden"
       fill.style.visibility = visibility
       outline.style.visibility = visibility
@@ -181,19 +195,17 @@ const GlitchCursorLayers = () => {
     }
     scheduleGlitch()
 
-    const startSplit = () => {
-      if (reducedMotion.matches) return
-      split = true
-      draw()
-      window.clearTimeout(splitTimer)
-      splitTimer = window.setTimeout(() => {
-        split = false
-        draw()
-      }, p.splitMs)
-    }
-
-    const recheck = () => {
+    // The arrow wants this target, and splits over it; a split redraws.
+    const readTarget = () => {
       wanted = wantsArrow(lastTarget)
+      const nextSplit = wantsSplit(lastTarget)
+      if (nextSplit !== split) {
+        split = nextSplit
+        draw()
+      }
+    }
+    const recheck = () => {
+      readTarget()
       update()
     }
 
@@ -235,10 +247,11 @@ const GlitchCursorLayers = () => {
       placed = true
       mouse = true
       away = false
+      melted = false
       const target = e.target instanceof Element ? e.target : null
       if (target !== lastTarget) {
         lastTarget = target
-        wanted = wantsArrow(target)
+        readTarget()
       }
       update()
     }
@@ -249,7 +262,6 @@ const GlitchCursorLayers = () => {
         update()
         return
       }
-      startSplit()
       window.clearTimeout(recheckTimer)
       recheckTimer = window.setTimeout(recheck, 0)
     }
@@ -267,13 +279,30 @@ const GlitchCursorLayers = () => {
     const onMotionChange = () => {
       if (reducedMotion.matches) {
         stopGlitch()
-        window.clearTimeout(splitTimer)
-        split = false
         draw()
       } else {
         scheduleGlitch()
       }
     }
+
+    setCursorHandle({
+      stamp: (ctx, originX, originY) => {
+        if (!isShown()) return false
+        const at = new DOMMatrix(fill.style.transform)
+        ctx.save()
+        ctx.imageSmoothingEnabled = false
+        ctx.globalCompositeOperation = "difference"
+        ctx.drawImage(fill, at.e - originX, at.f - originY, CSS_W, CSS_H)
+        ctx.globalCompositeOperation = "source-over"
+        ctx.drawImage(outline, at.e - originX, at.f - originY, CSS_W, CSS_H)
+        ctx.restore()
+        return true
+      },
+      hideUntilMove: () => {
+        melted = true
+        update()
+      },
+    })
 
     window.addEventListener("pointermove", onMove, { passive: true })
     window.addEventListener("pointerdown", onButton, { passive: true, capture: true })
@@ -283,8 +312,8 @@ const GlitchCursorLayers = () => {
     root.addEventListener("mouseleave", onAway)
     reducedMotion.addEventListener("change", onMotionChange)
     return () => {
+      setCursorHandle(null)
       stopGlitch()
-      window.clearTimeout(splitTimer)
       window.clearTimeout(recheckTimer)
       window.clearTimeout(iframeTimer)
       root.classList.remove(ARMED_CLASS)

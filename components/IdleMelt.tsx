@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 import { useWindowsContext } from "@/context/WindowsProvider"
 import { ART_CHECK_MS, artShowing } from "@/lib/art"
+import { cursorHandle } from "@/lib/glitchCursor/handle"
 import { captureDesktop } from "@/lib/idleMelt/capture"
 import { createIdleMeltEngine, Mode } from "@/lib/idleMelt/engine"
 import { DEFAULT_PARAMS as p, lifeSpan } from "@/lib/idleMelt/params"
@@ -93,6 +94,8 @@ const IdleMeltOverlay = () => {
     let pressStarting = false
     // Unmounted (Mouse glitches set Off): a capture landing after it starts nothing.
     let disposed = false
+    // An idle run's capture holds the glitch cursor: the live one hides once a frame shows it.
+    let hideCursorOnRender = false
 
     // Never two screenshots at once: a press during the idle trigger's capture shares it.
     let inFlight: Promise<HTMLCanvasElement | null> | null = null
@@ -134,6 +137,7 @@ const IdleMeltOverlay = () => {
     }
 
     const toIdle = () => {
+      hideCursorOnRender = false
       stopLoop()
       gl.clear()
       setState("idle")
@@ -164,6 +168,25 @@ const IdleMeltOverlay = () => {
       setState("dissolving")
     }
 
+    /**
+     * The idle capture with the glitch cursor drawn in where it shows, so a still cursor washes away
+     * with the desktop. On a copy: snapdom may reuse what it returned.
+     */
+    const withCursor = (result: HTMLCanvasElement): HTMLCanvasElement => {
+      const handle = cursorHandle()
+      if (!handle) return result
+      const copy = document.createElement("canvas")
+      copy.width = result.width
+      copy.height = result.height
+      const ctx = copy.getContext("2d")
+      if (!ctx) return result
+      ctx.drawImage(result, 0, 0)
+      const rect = main.getBoundingClientRect()
+      if (!handle.stamp(ctx, rect.left, rect.top)) return result
+      hideCursorOnRender = true
+      return copy
+    }
+
     const startIdle = async (at: { x: number; y: number }) => {
       const mine = ++token
       setState("capturing")
@@ -171,7 +194,7 @@ const IdleMeltOverlay = () => {
       // Activity while capturing: discard, never show a capture from before the cursor moved.
       if (mine !== token || state !== "capturing") return
       if (!result) return toIdle()
-      run(result, at, "idle")
+      run(withCursor(result), at, "idle")
     }
 
     const startPress = async () => {
@@ -221,7 +244,13 @@ const IdleMeltOverlay = () => {
         frame++
         stepped = true
       }
-      if (stepped) gl.render()
+      if (stepped) {
+        gl.render()
+        if (hideCursorOnRender) {
+          hideCursorOnRender = false
+          cursorHandle()?.hideUntilMove()
+        }
+      }
       if (trigger === "press" && state === "running" && !pressed) release()
       if (state === "dissolving" && now - releasedAt > p.releaseDelay + lifeSpan(p) * RELEASE_TAIL) {
         toIdle()
@@ -237,6 +266,7 @@ const IdleMeltOverlay = () => {
         if (pressed) center = cursor
       }
       lastActivity = performance.now()
+      hideCursorOnRender = false
       if (state === "capturing") {
         token++
         setState("idle")

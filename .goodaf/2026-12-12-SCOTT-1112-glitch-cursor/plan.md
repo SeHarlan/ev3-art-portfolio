@@ -48,6 +48,8 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - 2026-12-12 built GlitchCursor (two fixed canvases: fill under difference, outline unblended), params, CSS gated on html.ev3-glitch-cursor, mounted in Desktop; cross-origin iframe fallback added after the browser check found no pointerout into an out-of-process iframe; checks: all five keep-or-discard rows' browser evidence gathered (see report.md)
 - 2026-12-12 spike report written; verdict keep, pending Scott's feel check
 - 2026-12-12 follow-up: no pointer hand anywhere while armed; buttons, links, labels, selects, checkboxes, radios, ranges and disabled controls set to `cursor: none` so the arrow stays up on them; Maurer.css's two `cursor: pointer` rules removed; "remove or disable pointer cursors so that the custom cursor stays up on buttons"
+- 2026-12-12 follow-up: press/release split removed; the split now shows while hovering where the pointer hand used to be (enabled buttons, `[role='button']`, links, Maurer's checkboxes and tabs), not on desktop icons and menu items that kept the arrow; "remove the chromatic glitch on click/release, if possible can we try adding it when hovering over buttons and links (so it replaces the old pointer icon everywhere it was with this chromatic effect)"
+- 2026-12-12 follow-up: the idle melt stamps the glitch cursor into its capture and hides the live one after the run's first frame, until the next mouse move; the press melt is unchanged; "is it possible to make the mouse be included in the mouse pixel movement glitches? or at least the idle triggered one so the cursor starts to get washed away when its still but comes right back when moved"
 
 ## Decisions
 
@@ -62,5 +64,9 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - Normal: a glitch re-rolls its shifts and drops every 40 ms (`glitchStepMs`) while it lasts. Reverse: set `glitchStepMs` above `glitchMax`.
 - Normal: links keep their native pointer hand (the UA's `cursor: pointer` wins, as it does today) and the arrow hides there. Reverse: add `a` to the CSS rule. (Superseded by the follow-up below.)
 - Normal: the arrow stays up on every click target: while armed, `a`, `button`, `[role='button']`, `:disabled`, `label`, `select`, `summary` and checkbox, radio and range inputs get `cursor: none`; Maurer.css's `.custom-checkbox` and `#tabs label` lose `cursor: pointer` outright, since their id selector would beat the override. Reverse: trim the `:is()` list in `styles/globals.css` and restore the two Maurer.css lines.
+
+- Normal: the hover split stays on under reduced motion: it's a still state that replaces the pointer hand, not motion; glitches stay off. Reverse: return `false` from `wantsSplit` when `reducedMotion.matches`.
+- Normal: the hover split's targets are where the pointer hand showed before: `a:any-link, button:not(:disabled), [role='button'], .custom-checkbox, #tabs label`, minus `.custom-cursor` (desktop icons, Start and selection items kept the arrow). Reverse: edit `POINTER_TARGETS` in `components/GlitchCursor.tsx`.
+- Elevated: the idle melt reaches the glitch cursor through a small module handle (`lib/glitchCursor/handle.ts`): it draws the cursor (fill by `difference`, outline over it) into a copy of the idle capture, and hides the live cursor after the run's first rendered frame, until the next mouse move. Only the idle trigger: a press's cursor moves with the press, so a stamped copy would leave a second arrow behind. Reverse: drop `withCursor` and `hideCursorOnRender` from `components/IdleMelt.tsx`, and the handle.
 
 ## Parked asks
