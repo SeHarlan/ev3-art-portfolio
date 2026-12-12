@@ -39,9 +39,9 @@ const IFRAME_REACH = 6
 // On <html> once a mouse has moved: the CSS hides the native cursor where the arrow shows.
 const ARMED_CLASS = "ev3-glitch-cursor"
 // Where the page used to show the pointer hand (Tailwind's preflight on buttons, the browser on
-// links, Maurer's own controls): the arrow splits into red, green and blue there instead. Desktop
-// icons and menu items like them kept the arrow, so they stay plain.
-const POINTER_TARGETS = "a:any-link, button:not(:disabled), [role='button'], .custom-checkbox, #tabs label"
+// links, Maurer's own controls), and on clickable icons: the arrow splits into red, green and
+// blue there instead.
+const POINTER_TARGETS = "a:any-link, button:not(:disabled), [role='button'], .custom-checkbox, #tabs label, .ev3-icon"
 
 /** A glitch's current roll: a whole-glyph offset, each row's sideways shift and the pixels dropped. */
 type Glitch = { dx: number; dy: number; rows: number[]; drop: boolean[] }
@@ -64,10 +64,14 @@ const rollGlitch = (): Glitch => {
 const wantsArrow = (el: Element | null) =>
   !!el && !(el instanceof HTMLIFrameElement) && getComputedStyle(el).cursor === "none"
 
-/** Whether this element is somewhere the pointer hand used to show. */
+/**
+ * Whether this element is somewhere the pointer hand used to show, or a clickable icon. Of the
+ * targets that kept the arrow (`.custom-cursor`), only those holding an icon image split: desktop
+ * and folder icons, not Start menu entries.
+ */
 const wantsSplit = (el: Element | null) => {
   const target = el?.closest(POINTER_TARGETS)
-  return !!target && !target.matches(".custom-cursor")
+  return !!target && (!target.matches(".custom-cursor") || !!target.querySelector("img"))
 }
 
 /**

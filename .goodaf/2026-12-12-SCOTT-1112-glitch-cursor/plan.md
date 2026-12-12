@@ -52,6 +52,7 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - 2026-12-12 follow-up: the idle melt stamps the glitch cursor into its capture and hides the live one after the run's first frame, until the next mouse move; the press melt is unchanged; "is it possible to make the mouse be included in the mouse pixel movement glitches? or at least the idle triggered one so the cursor starts to get washed away when its still but comes right back when moved"
 - 2026-12-12 follow-up: the hover split eases open and closed over `splitMs` (160 ms, smoothstep, in whole device pixels) instead of switching; a press closes it, a release over the target opens it again; "for the hover effect can we make it a smooth transition instead of instant. and on click I want the split to close"
 - 2026-12-12 follow-up: `splitMs` split into `splitOpenMs` 400 and `splitCloseMs` 70; "make the spreading out slower and the close in faster"
+- 2026-12-12 follow-up: the hover split and press-close also run on clickable icons: desktop icons and folder-window icons (`.ev3-icon`, and `.custom-cursor` targets holding an image); Start menu entries stay plain; "make this hover/click effect happen for icon images as well" / "clickable icon images"
 
 ## Decisions
 
@@ -74,5 +75,7 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - Normal: the split's ease is smoothstep, not ease-out: at 1× it travels only 4 device px, and ease-out packed all four steps into the first ~65 ms. Reverse: change `eased` in `drawLayer`.
 - Normal: under reduced motion the split opens and closes at once, with no ease. Reverse: drop the `reducedMotion.matches` check in `splitFrame`.
 - Normal: a window blur or leaving the page ends a press, since its release never reaches the page. Reverse: drop `pressed = false` from `onAway`.
+
+- Normal: "clickable icon images" read as the whole clickable icon (image and label), on the desktop and in folder windows; Start menu entries, which kept the arrow and have no icon image, stay plain. Reverse: drop `.ev3-icon` from `POINTER_TARGETS` and the image check from `wantsSplit`.
 
 ## Parked asks
