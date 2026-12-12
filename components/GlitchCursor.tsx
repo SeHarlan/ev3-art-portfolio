@@ -75,7 +75,7 @@ const wantsSplit = (el: Element | null) => {
  * inverting what it passes over (a canvas under mix-blend-mode difference) under an unblended black
  * outline (a second canvas), so it reads on any palette. Glitches every few seconds shift its rows,
  * jitter it and drop pixels; over buttons and links, where the pointer hand used to show, the fill
- * splits into red, green and blue. Each canvas is its own fixed layer, so the fill's blend reaches the page rather than a
+ * eases apart into red, green and blue, and a press closes it again. Each canvas is its own fixed layer, so the fill's blend reaches the page rather than a
  * transparent container. Shown only for a mouse, where the page's cursor is none; the native cursor
  * stays wherever another one wins (resize edges, title bars, text fields), over iframes and off the
  * page. Outside <main>, so the idle melt's capture never sees it: the melt stamps it into its capture
@@ -96,7 +96,13 @@ const GlitchCursorLayers = () => {
 
     let dpr = 0
     let glitch: Glitch | null = null
-    let split = false
+    // Over a pointer target; a mouse button down; how far the split is open, 0–1, easing toward
+    // open while hovering and not pressed, closed otherwise.
+    let hover = false
+    let pressed = false
+    let splitAmount = 0
+    let splitRaf = 0
+    let splitLast = 0
     // A position seen; the last pointer was a mouse; the pointer is off the page or in an iframe;
     // the element under it wants the arrow.
     let placed = false
@@ -120,24 +126,28 @@ const GlitchCursorLayers = () => {
     const drawLayer = (ctx: CanvasRenderingContext2D, kind: "#" | "o") => {
       ctx.globalCompositeOperation = "source-over"
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
+      // Whole device pixels apart, eased in and out (smoothstep): the few pixel steps there are
+      // spread across the whole transition.
+      const eased = splitAmount * splitAmount * (3 - 2 * splitAmount)
+      const offset = Math.round(eased * p.splitOffset * p.scale * dpr)
       const passes: [string, number][] = kind === "#"
         ? [["#000", 0]]
-        : split
-          ? [["#f00", -p.splitOffset], ["#0f0", 0], ["#00f", p.splitOffset]]
+        : offset
+          ? [["#f00", -offset], ["#0f0", 0], ["#00f", offset]]
           : [["#fff", 0]]
       // The split's copies add up to white where they overlap, so the fill inverts there as usual.
       if (passes.length > 1) ctx.globalCompositeOperation = "lighter"
-      for (const [color, offset] of passes) {
+      for (const [color, shift] of passes) {
         ctx.fillStyle = color
         for (let y = 0; y < GLYPH_H; y++) {
           for (let x = 0; x < GLYPH_W; x++) {
             if (GLYPH[y][x] !== kind || glitch?.drop[y * GLYPH_W + x]) continue
-            const ax = PAD + x + offset + (glitch ? glitch.dx + glitch.rows[y] : 0)
+            const ax = PAD + x + (glitch ? glitch.dx + glitch.rows[y] : 0)
             const ay = PAD + y + (glitch ? glitch.dy : 0)
             // Whole device pixels, so blocks stay crisp at any DPR.
             const x0 = Math.round(ax * p.scale * dpr)
             const y0 = Math.round(ay * p.scale * dpr)
-            ctx.fillRect(x0, y0, Math.round((ax + 1) * p.scale * dpr) - x0, Math.round((ay + 1) * p.scale * dpr) - y0)
+            ctx.fillRect(x0 + shift, y0, Math.round((ax + 1) * p.scale * dpr) - x0, Math.round((ay + 1) * p.scale * dpr) - y0)
           }
         }
       }
@@ -146,7 +156,7 @@ const GlitchCursorLayers = () => {
       drawLayer(fillCtx, "o")
       drawLayer(outlineCtx, "#")
       fill.dataset.glitch = glitch ? "on" : "off"
-      fill.dataset.split = split ? "on" : "off"
+      fill.dataset.split = splitAmount > 0 ? "on" : "off"
     }
     const sizeToDpr = () => {
       if (window.devicePixelRatio === dpr) return
@@ -195,14 +205,26 @@ const GlitchCursorLayers = () => {
     }
     scheduleGlitch()
 
-    // The arrow wants this target, and splits over it; a split redraws.
+    // Eases the split toward open or closed, a frame at a time; at once under reduced motion.
+    const splitFrame = (now: number) => {
+      const target = hover && !pressed ? 1 : 0
+      const step = reducedMotion.matches ? 1 : Math.min(now - splitLast, 100) / p.splitMs
+      splitLast = now
+      splitAmount = target > splitAmount ? Math.min(target, splitAmount + step) : Math.max(target, splitAmount - step)
+      draw()
+      splitRaf = splitAmount === target ? 0 : requestAnimationFrame(splitFrame)
+    }
+    const moveSplit = () => {
+      if (splitRaf || splitAmount === (hover && !pressed ? 1 : 0)) return
+      splitLast = performance.now()
+      splitFrame(splitLast)
+    }
+
+    // The arrow wants this target, and splits over it.
     const readTarget = () => {
       wanted = wantsArrow(lastTarget)
-      const nextSplit = wantsSplit(lastTarget)
-      if (nextSplit !== split) {
-        split = nextSplit
-        draw()
-      }
+      hover = wantsSplit(lastTarget)
+      moveSplit()
     }
     const recheck = () => {
       readTarget()
@@ -255,13 +277,16 @@ const GlitchCursorLayers = () => {
       }
       update()
     }
-    // A press or release can change the cursor under a still pointer (a drag starting or ending).
+    // A press closes the split and a release opens it again. Either can change the cursor under a
+    // still pointer (a drag starting or ending).
     const onButton = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") {
         mouse = false
         update()
         return
       }
+      pressed = e.type === "pointerdown"
+      moveSplit()
       window.clearTimeout(recheckTimer)
       recheckTimer = window.setTimeout(recheck, 0)
     }
@@ -272,8 +297,11 @@ const GlitchCursorLayers = () => {
         update()
       }
     }
+    // A release off the page never reaches it: the press ends here.
     const onAway = () => {
       away = true
+      pressed = false
+      moveSplit()
       update()
     }
     const onMotionChange = () => {
@@ -314,6 +342,7 @@ const GlitchCursorLayers = () => {
     return () => {
       setCursorHandle(null)
       stopGlitch()
+      cancelAnimationFrame(splitRaf)
       window.clearTimeout(recheckTimer)
       window.clearTimeout(iframeTimer)
       root.classList.remove(ARMED_CLASS)

@@ -50,6 +50,7 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - 2026-12-12 follow-up: no pointer hand anywhere while armed; buttons, links, labels, selects, checkboxes, radios, ranges and disabled controls set to `cursor: none` so the arrow stays up on them; Maurer.css's two `cursor: pointer` rules removed; "remove or disable pointer cursors so that the custom cursor stays up on buttons"
 - 2026-12-12 follow-up: press/release split removed; the split now shows while hovering where the pointer hand used to be (enabled buttons, `[role='button']`, links, Maurer's checkboxes and tabs), not on desktop icons and menu items that kept the arrow; "remove the chromatic glitch on click/release, if possible can we try adding it when hovering over buttons and links (so it replaces the old pointer icon everywhere it was with this chromatic effect)"
 - 2026-12-12 follow-up: the idle melt stamps the glitch cursor into its capture and hides the live one after the run's first frame, until the next mouse move; the press melt is unchanged; "is it possible to make the mouse be included in the mouse pixel movement glitches? or at least the idle triggered one so the cursor starts to get washed away when its still but comes right back when moved"
+- 2026-12-12 follow-up: the hover split eases open and closed over `splitMs` (160 ms, smoothstep, in whole device pixels) instead of switching; a press closes it, a release over the target opens it again; "for the hover effect can we make it a smooth transition instead of instant. and on click I want the split to close"
 
 ## Decisions
 
@@ -68,5 +69,9 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - Normal: the hover split stays on under reduced motion: it's a still state that replaces the pointer hand, not motion; glitches stay off. Reverse: return `false` from `wantsSplit` when `reducedMotion.matches`.
 - Normal: the hover split's targets are where the pointer hand showed before: `a:any-link, button:not(:disabled), [role='button'], .custom-checkbox, #tabs label`, minus `.custom-cursor` (desktop icons, Start and selection items kept the arrow). Reverse: edit `POINTER_TARGETS` in `components/GlitchCursor.tsx`.
 - Elevated: the idle melt reaches the glitch cursor through a small module handle (`lib/glitchCursor/handle.ts`): it draws the cursor (fill by `difference`, outline over it) into a copy of the idle capture, and hides the live cursor after the run's first rendered frame, until the next mouse move. Only the idle trigger: a press's cursor moves with the press, so a stamped copy would leave a second arrow behind. Reverse: drop `withCursor` and `hideCursorOnRender` from `components/IdleMelt.tsx`, and the handle.
+
+- Normal: the split's ease is smoothstep, not ease-out: at 1× it travels only 4 device px, and ease-out packed all four steps into the first ~65 ms. Reverse: change `eased` in `drawLayer`.
+- Normal: under reduced motion the split opens and closes at once, with no ease. Reverse: drop the `reducedMotion.matches` check in `splitFrame`.
+- Normal: a window blur or leaving the page ends a press, since its release never reaches the page. Reverse: drop `pressed = false` from `onAway`.
 
 ## Parked asks
