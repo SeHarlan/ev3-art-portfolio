@@ -208,7 +208,7 @@ const GlitchCursorLayers = () => {
     // Eases the split toward open or closed, a frame at a time; at once under reduced motion.
     const splitFrame = (now: number) => {
       const target = hover && !pressed ? 1 : 0
-      const step = reducedMotion.matches ? 1 : Math.min(now - splitLast, 100) / p.splitMs
+      const step = reducedMotion.matches ? 1 : Math.min(now - splitLast, 100) / (target > splitAmount ? p.splitOpenMs : p.splitCloseMs)
       splitLast = now
       splitAmount = target > splitAmount ? Math.min(target, splitAmount + step) : Math.max(target, splitAmount - step)
       draw()

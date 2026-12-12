@@ -51,6 +51,7 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - 2026-12-12 follow-up: press/release split removed; the split now shows while hovering where the pointer hand used to be (enabled buttons, `[role='button']`, links, Maurer's checkboxes and tabs), not on desktop icons and menu items that kept the arrow; "remove the chromatic glitch on click/release, if possible can we try adding it when hovering over buttons and links (so it replaces the old pointer icon everywhere it was with this chromatic effect)"
 - 2026-12-12 follow-up: the idle melt stamps the glitch cursor into its capture and hides the live one after the run's first frame, until the next mouse move; the press melt is unchanged; "is it possible to make the mouse be included in the mouse pixel movement glitches? or at least the idle triggered one so the cursor starts to get washed away when its still but comes right back when moved"
 - 2026-12-12 follow-up: the hover split eases open and closed over `splitMs` (160 ms, smoothstep, in whole device pixels) instead of switching; a press closes it, a release over the target opens it again; "for the hover effect can we make it a smooth transition instead of instant. and on click I want the split to close"
+- 2026-12-12 follow-up: `splitMs` split into `splitOpenMs` 400 and `splitCloseMs` 70; "make the spreading out slower and the close in faster"
 
 ## Decisions
 

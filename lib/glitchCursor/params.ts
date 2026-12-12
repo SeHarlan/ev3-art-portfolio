@@ -19,8 +19,10 @@ export interface GlitchCursorParams {
   dropRate: number;
   /** Art px the red and blue copies sit off the green one over buttons and links. */
   splitOffset: number;
-  /** Ms the split takes to open on hover, or to close on a press or on leaving. */
-  splitMs: number;
+  /** Ms the split takes to open on hover. */
+  splitOpenMs: number;
+  /** Ms the split takes to close on a press or on leaving. */
+  splitCloseMs: number;
 }
 
 export const DEFAULT_PARAMS: GlitchCursorParams = {
@@ -34,5 +36,6 @@ export const DEFAULT_PARAMS: GlitchCursorParams = {
   rowShift: 2,
   dropRate: 0.15,
   splitOffset: 2,
-  splitMs: 160,
+  splitOpenMs: 400,
+  splitCloseMs: 70,
 }
