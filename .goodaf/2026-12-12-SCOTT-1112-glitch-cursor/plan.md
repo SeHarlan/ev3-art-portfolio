@@ -46,6 +46,7 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 
 - 2026-12-12 plan written
 - 2026-12-12 built GlitchCursor (two fixed canvases: fill under difference, outline unblended), params, CSS gated on html.ev3-glitch-cursor, mounted in Desktop; cross-origin iframe fallback added after the browser check found no pointerout into an out-of-process iframe; checks: all five keep-or-discard rows' browser evidence gathered (see report.md)
+- 2026-12-12 spike report written; verdict keep, pending Scott's feel check
 
 ## Decisions
 
