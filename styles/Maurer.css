@@ -84,7 +84,6 @@ canvas {
   filter: var(--p95-bitmap-filter);
 }
 .custom-checkbox {
-  cursor: pointer;
   display: flex;
   gap: 6px;
 }
@@ -244,7 +243,6 @@ canvas {
   text-align: center;
   background-color: var(--windowGray);
   box-shadow: var(--windowBorderNoBottom);
-  cursor: pointer;
   transition: 200ms;
 }
 

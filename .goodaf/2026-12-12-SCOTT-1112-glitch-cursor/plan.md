@@ -47,6 +47,7 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - 2026-12-12 plan written
 - 2026-12-12 built GlitchCursor (two fixed canvases: fill under difference, outline unblended), params, CSS gated on html.ev3-glitch-cursor, mounted in Desktop; cross-origin iframe fallback added after the browser check found no pointerout into an out-of-process iframe; checks: all five keep-or-discard rows' browser evidence gathered (see report.md)
 - 2026-12-12 spike report written; verdict keep, pending Scott's feel check
+- 2026-12-12 follow-up: no pointer hand anywhere while armed; buttons, links, labels, selects, checkboxes, radios, ranges and disabled controls set to `cursor: none` so the arrow stays up on them; Maurer.css's two `cursor: pointer` rules removed; "remove or disable pointer cursors so that the custom cursor stays up on buttons"
 
 ## Decisions
 
@@ -59,6 +60,7 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - Normal: the native cursor hides only after the first mouse move, by a class GlitchCursor sets on `<html>`; until then, and if the script never runs, today's PNG cursor shows. Reverse: drop the `html.ev3-glitch-cursor` qualifier from the CSS.
 - Normal: the glyph draws into two small canvases at device resolution; the split is three copies added with canvas `lighter` compositing inside the fill canvas, rather than three DOM layers blended by `screen`. Reverse: rebuild the fill as three blended elements.
 - Normal: a glitch re-rolls its shifts and drops every 40 ms (`glitchStepMs`) while it lasts. Reverse: set `glitchStepMs` above `glitchMax`.
-- Normal: links keep their native pointer hand (the UA's `cursor: pointer` wins, as it does today) and the arrow hides there. Reverse: add `a` to the CSS rule.
+- Normal: links keep their native pointer hand (the UA's `cursor: pointer` wins, as it does today) and the arrow hides there. Reverse: add `a` to the CSS rule. (Superseded by the follow-up below.)
+- Normal: the arrow stays up on every click target: while armed, `a`, `button`, `[role='button']`, `:disabled`, `label`, `select`, `summary` and checkbox, radio and range inputs get `cursor: none`; Maurer.css's `.custom-checkbox` and `#tabs label` lose `cursor: pointer` outright, since their id selector would beat the override. Reverse: trim the `:is()` list in `styles/globals.css` and restore the two Maurer.css lines.
 
 ## Parked asks
