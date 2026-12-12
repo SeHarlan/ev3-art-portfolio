@@ -57,6 +57,7 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - 2026-12-12 follow-up: split opens over 700 ms (was 400) and closes over 50 ms (was 70), the close now linear so it moves from its first frame; "make the rgb hover spread even slower, and the close in a little faster/snappier"
 - 2026-12-12 follow-up: opening eases out (quadratic) instead of smoothstep, whose slow start held the first pixel step back ~200 ms; now it moves at ~40 ms and settles by ~500 ms of the 700; "I dont want a delay in the spread, just that it takes longer to fully open, right now it seems like theres a delay, maybe thats just the easing method you chose though"
 - 2026-12-12 follow-up: hover split removed entirely (targets, easing, RGB passes, `splitOffset`/`splitOpenMs`/`splitCloseMs`); instead every mouse press starts a glitch (80–200 ms), and a drag keeps one running until 120 ms (`dragGlitchMs`) after its last move; browser check: press → on at once, held still → off by 400 ms, drag → on 20/20 samples, off 250 ms after release, reduced motion → never on; "ok I'm not loving it as the hover effect, lets revert those changes. instead lets trigger the glitch effect with every click down and during drags"
+- 2026-12-12 follow-up: report refreshed
 
 ## Decisions
 
