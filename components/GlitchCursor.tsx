@@ -262,8 +262,8 @@ const GlitchCursorLayers = ({ glitches }: { glitches: boolean }) => {
       // A drag keeps the glitch running while it moves; it ends soon after the drag stops.
       if (pressed) glitchFor(p.dragGlitchMs)
     }
-    // A press glitches. A press or release can also change the cursor under a still pointer (a drag
-    // starting or ending).
+    // A press glitches. A press, release or cancel (a native drag) can also change the cursor under a
+    // still pointer (a drag starting or ending); a cancel ends the press, with no release.
     const onButton = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") {
         mouse = false
@@ -314,6 +314,7 @@ const GlitchCursorLayers = ({ glitches }: { glitches: boolean }) => {
     window.addEventListener("pointermove", onMove, { passive: true })
     window.addEventListener("pointerdown", onButton, { passive: true, capture: true })
     window.addEventListener("pointerup", onButton, { passive: true, capture: true })
+    window.addEventListener("pointercancel", onButton, { passive: true, capture: true })
     window.addEventListener("pointerout", onOut, { passive: true })
     window.addEventListener("blur", onAway)
     root.addEventListener("mouseleave", onAway)
@@ -328,6 +329,7 @@ const GlitchCursorLayers = ({ glitches }: { glitches: boolean }) => {
       window.removeEventListener("pointermove", onMove)
       window.removeEventListener("pointerdown", onButton, { capture: true })
       window.removeEventListener("pointerup", onButton, { capture: true })
+      window.removeEventListener("pointercancel", onButton, { capture: true })
       window.removeEventListener("pointerout", onOut)
       window.removeEventListener("blur", onAway)
       root.removeEventListener("mouseleave", onAway)
