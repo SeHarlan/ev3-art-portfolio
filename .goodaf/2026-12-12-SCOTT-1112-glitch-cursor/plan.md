@@ -61,6 +61,7 @@ Not verified: how the arrow and its glitches look and feel, lag against the hard
 - 2026-12-12 follow-up: hover split removed entirely (targets, easing, RGB passes, `splitOffset`/`splitOpenMs`/`splitCloseMs`); instead every mouse press starts a glitch (80–200 ms), and a drag keeps one running until 120 ms (`dragGlitchMs`) after its last move; browser check: press → on at once, held still → off by 400 ms, drag → on 20/20 samples, off 250 ms after release, reduced motion → never on; "ok I'm not loving it as the hover effect, lets revert those changes. instead lets trigger the glitch effect with every click down and during drags"
 - 2026-12-12 follow-up: report refreshed
 - 2026-12-12 promoted: Standard · spike → Standard; checks 1–5 added
+- 2026-12-12 Mouse glitches gates the cursor's glitches (`ready && idleEffect === "on"`): Off stops a running glitch and the schedule, press and drag start none; On restarts the schedule; checks 2
 
 ## Decisions
 

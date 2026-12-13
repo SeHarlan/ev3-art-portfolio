@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { useWindowsContext } from "@/context/WindowsProvider"
 import { setCursorHandle } from "@/lib/glitchCursor/handle"
 import { DEFAULT_PARAMS as p } from "@/lib/glitchCursor/params"
 
@@ -68,10 +69,14 @@ const wantsArrow = (el: Element | null) =>
  * stays wherever another one wins (resize edges, title bars, text fields), over iframes and off the
  * page. Outside <main>, so the idle melt's capture never sees it: the melt stamps it into its capture
  * itself and hides it until the next move, so a still cursor washes away with the desktop.
+ * `glitches` is Settings' Mouse glitches: off, no glitch runs and the arrow still inverts.
  */
-const GlitchCursorLayers = () => {
+const GlitchCursorLayers = ({ glitches }: { glitches: boolean }) => {
   const fillRef = useRef<HTMLCanvasElement>(null)
   const outlineRef = useRef<HTMLCanvasElement>(null)
+  // Read inside the effect; `onGlitchesChange` applies a change to the running cursor.
+  const glitchesRef = useRef(glitches)
+  const onGlitchesChange = useRef<() => void>()
 
   useEffect(() => {
     const fill = fillRef.current
@@ -164,9 +169,11 @@ const GlitchCursorLayers = () => {
       glitchEnd = 0
       glitch = null
     }
+    // Reduced motion and Mouse glitches Off each stop every glitch.
+    const mayGlitch = () => glitchesRef.current && !reducedMotion.matches
     const scheduleGlitch = () => {
       window.clearTimeout(waitTimer)
-      if (reducedMotion.matches) return
+      if (!mayGlitch()) return
       waitTimer = window.setTimeout(() => glitchFor(randInt(p.glitchMin, p.glitchMax)), randInt(p.glitchGapMin, p.glitchGapMax))
     }
     const endGlitch = () => {
@@ -176,7 +183,7 @@ const GlitchCursorLayers = () => {
     }
     /** Glitches for at least `ms` from now: starts one, or carries the running one on that long. */
     const glitchFor = (ms: number) => {
-      if (reducedMotion.matches) return
+      if (!mayGlitch()) return
       window.clearTimeout(waitTimer)
       if (!glitchStep) {
         glitch = rollGlitch()
@@ -275,13 +282,14 @@ const GlitchCursorLayers = () => {
       update()
     }
     const onMotionChange = () => {
-      if (reducedMotion.matches) {
+      if (mayGlitch()) {
+        scheduleGlitch()
+      } else {
         stopGlitch()
         draw()
-      } else {
-        scheduleGlitch()
       }
     }
+    onGlitchesChange.current = onMotionChange
 
     setCursorHandle({
       stamp: (ctx, originX, originY) => {
@@ -310,6 +318,7 @@ const GlitchCursorLayers = () => {
     root.addEventListener("mouseleave", onAway)
     reducedMotion.addEventListener("change", onMotionChange)
     return () => {
+      onGlitchesChange.current = undefined
       setCursorHandle(null)
       stopGlitch()
       window.clearTimeout(recheckTimer)
@@ -324,6 +333,12 @@ const GlitchCursorLayers = () => {
       reducedMotion.removeEventListener("change", onMotionChange)
     }
   }, [])
+
+  useEffect(() => {
+    if (glitchesRef.current === glitches) return
+    glitchesRef.current = glitches
+    onGlitchesChange.current?.()
+  }, [glitches])
 
   // Sized to the device's pixels once mounted.
   const style = { visibility: "hidden" as const }
@@ -349,6 +364,7 @@ const GlitchCursorLayers = () => {
 
 /** The glitch cursor on a fine hover pointer (a mouse or trackpad); nothing on touch screens. */
 export default function GlitchCursor() {
+  const { idleEffect, ready } = useWindowsContext()
   const [fine, setFine] = useState(false)
   useEffect(() => {
     const query = window.matchMedia(FINE)
@@ -357,5 +373,5 @@ export default function GlitchCursor() {
     query.addEventListener("change", onChange)
     return () => query.removeEventListener("change", onChange)
   }, [])
-  return fine ? <GlitchCursorLayers /> : null
+  return fine ? <GlitchCursorLayers glitches={ready && idleEffect === "on"} /> : null
 }
