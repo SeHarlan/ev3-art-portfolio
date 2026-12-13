@@ -3,11 +3,13 @@
 
 /** What the idle melt needs of the glitch cursor. */
 export interface CursorHandle {
+  /** Whether it shows now. */
+  isShown: () => boolean;
   /**
    * Draws the cursor as it shows now into a capture at one pixel per CSS pixel, whose top-left sits
-   * at (originX, originY) in the viewport. False, drawing nothing, when it isn't showing.
+   * at (originX, originY) in the viewport.
    */
-  stamp: (ctx: CanvasRenderingContext2D, originX: number, originY: number) => boolean;
+  stamp: (ctx: CanvasRenderingContext2D, originX: number, originY: number) => void;
   /** Hides it until the next mouse move: the melt is showing it now. */
   hideUntilMove: () => void;
 }

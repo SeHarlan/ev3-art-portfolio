@@ -60,7 +60,7 @@ const wantsArrow = (el: Element | null) =>
   !!el && !(el instanceof HTMLIFrameElement) && getComputedStyle(el).cursor === "none"
 
 /**
- * The glitch cursor (SCOTT-1112, spike): the desktop's arrow drawn by the page at 2×, its fill
+ * The glitch cursor (SCOTT-1112): the desktop's arrow drawn by the page at `scale`, its fill
  * inverting what it passes over (a canvas under mix-blend-mode difference) under an unblended black
  * outline (a second canvas), so it reads on any palette. Glitches shift its rows, jitter it and drop
  * pixels: one every few seconds, one on every press, and one running for as long as a drag moves.
@@ -94,8 +94,8 @@ const GlitchCursorLayers = ({ glitches }: { glitches: boolean }) => {
     let glitch: Glitch | null = null
     // A mouse button is down: moves are a drag.
     let pressed = false
-    // A position seen; the last pointer was a mouse; the pointer is off the page or in an iframe;
-    // the element under it wants the arrow.
+    // A mouse move seen (the native cursor is hidden); the last pointer was a mouse; the pointer is
+    // off the page or in an iframe; the element under it wants the arrow.
     let placed = false
     let mouse = false
     let away = false
@@ -115,9 +115,11 @@ const GlitchCursorLayers = ({ glitches }: { glitches: boolean }) => {
     let lastY = 0
     let stepX = 0
     let stepY = 0
+    // The canvases' top-left, CSS px.
+    let left = 0
+    let top = 0
 
     const drawLayer = (ctx: CanvasRenderingContext2D, kind: "#" | "o") => {
-      ctx.globalCompositeOperation = "source-over"
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
       ctx.fillStyle = kind === "#" ? "#000" : "#fff"
       for (let y = 0; y < GLYPH_H; y++) {
@@ -151,9 +153,12 @@ const GlitchCursorLayers = ({ glitches }: { glitches: boolean }) => {
     }
     sizeToDpr()
 
-    const isShown = () => placed && mouse && !away && wanted && !melted
+    const isShown = () => mouse && !away && wanted && !melted
+    let lastShown: boolean | null = null
     const update = () => {
       const shown = isShown()
+      if (shown === lastShown) return
+      lastShown = shown
       const visibility = shown ? "visible" : "hidden"
       fill.style.visibility = visibility
       outline.style.visibility = visibility
@@ -226,31 +231,30 @@ const GlitchCursorLayers = ({ glitches }: { glitches: boolean }) => {
       if (placed) {
         stepX = e.clientX - lastX
         stepY = e.clientY - lastY
+      } else {
+        root.classList.add(ARMED_CLASS)
+        placed = true
       }
       lastX = e.clientX
       lastY = e.clientY
       window.clearTimeout(iframeTimer)
       iframeTimer = window.setTimeout(checkIframeAhead, IFRAME_WATCH_MS)
-      if (!root.classList.contains(ARMED_CLASS)) {
-        root.classList.add(ARMED_CLASS)
-        lastTarget = null
-      }
-      sizeToDpr()
-      // Snapped to whole device pixels; the glyph's top-left pixel sits on the pointer.
-      const x = (Math.round(e.clientX * dpr) - padDev) / dpr
-      const y = (Math.round(e.clientY * dpr) - padDev) / dpr
-      const transform = `translate3d(${x}px, ${y}px, 0)`
-      fill.style.transform = transform
-      outline.style.transform = transform
-      placed = true
-      mouse = true
-      away = false
-      melted = false
+      // Style read before the transform writes below.
       const target = e.target instanceof Element ? e.target : null
       if (target !== lastTarget) {
         lastTarget = target
         wanted = wantsArrow(target)
       }
+      sizeToDpr()
+      // Snapped to whole device pixels; the glyph's top-left pixel sits on the pointer.
+      left = (Math.round(e.clientX * dpr) - padDev) / dpr
+      top = (Math.round(e.clientY * dpr) - padDev) / dpr
+      const transform = `translate3d(${left}px, ${top}px, 0)`
+      fill.style.transform = transform
+      outline.style.transform = transform
+      mouse = true
+      away = false
+      melted = false
       update()
       // A drag keeps the glitch running while it moves; it ends soon after the drag stops.
       if (pressed) glitchFor(p.dragGlitchMs)
@@ -281,28 +285,22 @@ const GlitchCursorLayers = ({ glitches }: { glitches: boolean }) => {
       pressed = false
       update()
     }
-    const onMotionChange = () => {
-      if (mayGlitch()) {
-        scheduleGlitch()
-      } else {
-        stopGlitch()
-        draw()
-      }
-    }
-    onGlitchesChange.current = onMotionChange
+    // Reduced motion or Mouse glitches changed: a glitch stops, and the schedule restarts if allowed.
+    onGlitchesChange.current = endGlitch
 
     setCursorHandle({
+      isShown,
       stamp: (ctx, originX, originY) => {
-        if (!isShown()) return false
-        const at = new DOMMatrix(fill.style.transform)
+        // Both canvases share one size.
+        const w = fill.width / dpr
+        const h = fill.height / dpr
         ctx.save()
         ctx.imageSmoothingEnabled = false
         ctx.globalCompositeOperation = "difference"
-        ctx.drawImage(fill, at.e - originX, at.f - originY, fill.width / dpr, fill.height / dpr)
+        ctx.drawImage(fill, left - originX, top - originY, w, h)
         ctx.globalCompositeOperation = "source-over"
-        ctx.drawImage(outline, at.e - originX, at.f - originY, outline.width / dpr, outline.height / dpr)
+        ctx.drawImage(outline, left - originX, top - originY, w, h)
         ctx.restore()
-        return true
       },
       hideUntilMove: () => {
         melted = true
@@ -316,7 +314,7 @@ const GlitchCursorLayers = ({ glitches }: { glitches: boolean }) => {
     window.addEventListener("pointerout", onOut, { passive: true })
     window.addEventListener("blur", onAway)
     root.addEventListener("mouseleave", onAway)
-    reducedMotion.addEventListener("change", onMotionChange)
+    reducedMotion.addEventListener("change", endGlitch)
     return () => {
       onGlitchesChange.current = undefined
       setCursorHandle(null)
@@ -330,7 +328,7 @@ const GlitchCursorLayers = ({ glitches }: { glitches: boolean }) => {
       window.removeEventListener("pointerout", onOut)
       window.removeEventListener("blur", onAway)
       root.removeEventListener("mouseleave", onAway)
-      reducedMotion.removeEventListener("change", onMotionChange)
+      reducedMotion.removeEventListener("change", endGlitch)
     }
   }, [])
 

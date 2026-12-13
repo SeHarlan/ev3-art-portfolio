@@ -174,7 +174,7 @@ const IdleMeltOverlay = () => {
      */
     const withCursor = (result: HTMLCanvasElement): HTMLCanvasElement => {
       const handle = cursorHandle()
-      if (!handle) return result
+      if (!handle?.isShown()) return result
       const copy = document.createElement("canvas")
       copy.width = result.width
       copy.height = result.height
@@ -182,7 +182,7 @@ const IdleMeltOverlay = () => {
       if (!ctx) return result
       ctx.drawImage(result, 0, 0)
       const rect = main.getBoundingClientRect()
-      if (!handle.stamp(ctx, rect.left, rect.top)) return result
+      handle.stamp(ctx, rect.left, rect.top)
       hideCursorOnRender = true
       return copy
     }

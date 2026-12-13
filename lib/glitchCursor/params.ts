@@ -1,4 +1,4 @@
-// The glitch cursor's parameters (SCOTT-1112, spike): set by taste, retune freely.
+// The glitch cursor's parameters (SCOTT-1112): set by taste, retune freely.
 
 export interface GlitchCursorParams {
   /** CSS px a side of one art pixel of the glyph. */
