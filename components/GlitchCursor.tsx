@@ -207,7 +207,10 @@ const GlitchCursorLayers = ({ glitches }: { glitches: boolean }) => {
     }
     scheduleGlitch()
 
+    // The element now under the still pointer: a click can remove its own target (a window's Close,
+    // a menu item) and the page sends no move.
     const recheck = () => {
+      lastTarget = document.elementFromPoint(lastX, lastY)
       wanted = wantsArrow(lastTarget)
       update()
     }
