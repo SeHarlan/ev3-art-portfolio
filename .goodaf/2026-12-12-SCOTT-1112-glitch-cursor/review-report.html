@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review SCOTT-1112</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e6; --panel: #f6f6f8;
+  --accent: #2856d8; --bad: #b3261e; --bad-bg: #fdecea; --ok: #1e7b34; --ok-bg: #e7f4ea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618; --fg: #e8e8ea; --muted: #a0a0a8; --line: #2e2e33; --panel: #1f1f23;
+    --accent: #8aa8ff; --bad: #ff8a80; --bad-bg: #3a1d1b; --ok: #7fd18f; --ok-bg: #18301e; --warn: #f0c060; --warn-bg: #352b14;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 32px 0 10px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.status { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.status p { margin: 2px 0; }
+.verdict { font-weight: 600; }
+.verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+.ask { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.ask.must { border-left-color: var(--bad); }
+.ask p { margin: 4px 0; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: var(--panel); color: var(--muted); margin-right: 6px; }
+.tag.must { background: var(--bad-bg); color: var(--bad); }
+.rec { font-weight: 600; }
+.pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+.elevated { background: var(--warn-bg); border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.elevated p { margin: 3px 0; }
+details { margin: 6px 0; }
+summary { cursor: pointer; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+.wide { overflow-x: auto; }
+ul { padding-left: 20px; }
+.muted { color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SCOTT-1112 Glitch cursor: pixelated inverting fake cursor</h1>
+<div class="status">
+  <p class="verdict ok">Ready for your check</p>
+  <p>Built on <code>goodaf/SCOTT-1112-glitch-cursor</code>, not merged · reviewed commit <code>ba3c17c</code>, final <code>52ada3a</code> · ticket In Review</p>
+  <p>Review: general reviewer, Codex · 1 fix round</p>
+  <p>Running at <a href="http://localhost:3112">http://localhost:3112</a></p>
+</div>
+
+<h2>Asks</h2>
+<p>None.</p>
+
+<h2>Worth checking by hand</h2>
+<ul>
+  <li>With a real mouse, move into the Techtonic window's art → the arrow hides right at the iframe's edge (the real-input path; automated checks only reached the 50 ms fallback).</li>
+  <li>In Safari, drag a window by its title bar → the native cursor may show during the drag (WebKit bug 53341); at rest only one cursor should ever show.</li>
+  <li>Right-click the desktop, dismiss the menu, then move the mouse → the arrow glitches only now and then, not on every move.</li>
+  <li>Hover a window's scrollbar → only one cursor shows.</li>
+  <li>Drag a link (the taskbar Instagram link) and drop it → during the drag the fake arrow may sit frozen at the start beside the browser's drag cursor; after the drop it follows again.</li>
+</ul>
+
+<h2>Outcome</h2>
+<div class="wide"><table>
+  <tr><th>#</th><th>Done when</th><th>Result</th><th>Evidence</th></tr>
+  <tr><td>1</td><td>Arrow replaces the native cursor everywhere; hides where another cursor wins, over art iframes, off-page</td><td class="pass">pass</td><td><code>check1.js</code> (Chromium, 1280x800, 4 palettes) → exit 0; 64 show and 168 hide checks, 0 failures; fill <code>difference</code>, outline <code>normal</code>, fill z 9999 over the melt's 9998</td></tr>
+  <tr><td>2</td><td>Glitches every 2–6 s for 80–200 ms, on press, through a drag; none with reduced motion or Mouse glitches Off</td><td class="pass">pass</td><td><code>check2.js</code> → exit 0; timed 92/137/176 ms, gaps 4.0 and 3.7 s; press on at once, off at 166 ms; drag on 20/20, off 85 ms after release; reduced motion and Off: 0 on, arrow inverts; back On resumes</td></tr>
+  <tr><td>3</td><td>Idle melt washes the arrow away; the next move brings it back</td><td class="pass">pass</td><td><code>check3.js</code>, 2 runs → exit 0; live arrow hidden at the melt's first draw, arrow stamped into the capture, 0 of 87 frames with neither; visible after the move</td></tr>
+  <tr><td>4</td><td>Touch keeps today's cursor; PNG cursor before the first move and without the script</td><td class="pass">pass</td><td><code>check4.js</code> branch vs main → exit 0, (a) and (b) identical: no cursor element, PNG <code>url(...)</code>. (c) on the production build with JavaScript off → PNG <code>url(...)</code>, no cursor element</td></tr>
+  <tr><td>5</td><td>Frame time within 1 ms of main while moving</td><td class="pass">pass</td><td><code>check5.js</code>, ANGLE Metal, 3 rounds each → branch median 8.30 ms (p95 9.60), main 8.30 ms (p95 9.70), difference 0.00 ms</td></tr>
+  <tr><td>—</td><td>Full check</td><td class="pass">pass</td><td><code>yarn test</code> → 0 (9 suites, 0 fail); <code>npx tsc --noEmit</code> → 0; <code>yarn build</code> → 0</td></tr>
+</table></div>
+
+<h2>Deviations from the spec</h2>
+<p>None.</p>
+
+<h2>Elevated decisions</h2>
+<div class="elevated">
+  <p><strong>Entering a cross-origin art iframe (techtonic.ev3.art) gave the page no event in Chromium under automated input, so the arrow froze at the iframe's edge.</strong></p>
+  <p>Options: rely on <code>pointerout</code> alone (real mouse input does send it), or add a fallback.</p>
+  <p>Chose: a fallback: 50 ms after the last move, if the point about 6 px ahead along the move is an iframe, the arrow hides. Stopping within ~6 px of an iframe while moving toward it hides the arrow until the next move.</p>
+  <p>Reverse: delete <code>checkIframeAhead</code> and its timer in <code>components/GlitchCursor.tsx</code>.</p>
+</div>
+<div class="elevated">
+  <p><strong>The idle melt needed to wash the arrow away with the page.</strong></p>
+  <p>Options: stamp the cursor into every melt's capture, or only the idle one.</p>
+  <p>Chose: a small handle (<code>lib/glitchCursor/handle.ts</code>) lets the idle melt draw the cursor into its capture and hide the live one after its first frame, until the next move. Only the idle trigger: a press's cursor moves with the press, so a stamped copy would leave a second arrow behind.</p>
+  <p>Reverse: drop <code>withCursor</code> and <code>hideCursorOnRender</code> from <code>components/IdleMelt.tsx</code>, and the handle.</p>
+</div>
+
+<h2>Decided for you</h2>
+<details><summary>15 decisions</summary>
+<ul>
+  <li>Tunables location: <code>lib/glitchCursor/params.ts</code>, like the melt's params</li>
+  <li>Settings toggle: none of its own; Mouse glitches governs the cursor's glitches</li>
+  <li>Where it runs: only under <code>(hover: hover) and (pointer: fine)</code> and for mouse pointer events</li>
+  <li>Menus: <code>cursor: none</code> while armed, so the arrow shows there too</li>
+  <li>Native cursor hides only after the first mouse move, by a class on <code>&lt;html&gt;</code></li>
+  <li>Glitch shape: shifts and drops re-roll every 40 ms while a glitch lasts</li>
+  <li>Click targets: buttons, links, labels, selects, checkboxes, radios, ranges and disabled controls get <code>cursor: none</code>, so the arrow stays up and the pointer hand never shows; Maurer.css's two <code>cursor: pointer</code> rules removed</li>
+  <li>A window blur or leaving the page ends a press</li>
+  <li>Size: 1.5 CSS px an art pixel, snapped to whole device pixels</li>
+  <li>A press glitch lasts 80–200 ms; a drag keeps it running until 120 ms after its last move</li>
+  <li>A press or drag glitch restarts the 2–6 s wait for the next timed one</li>
+  <li>Press and drag glitches are off under reduced motion</li>
+  <li>Mouse glitches Off stops the cursor's glitches; the arrow and its inversion stay</li>
+  <li>Safari: your real-mouse check, no WebKit install</li>
+  <li>No pointer prediction</li>
+</ul>
+</details>
+
+<h2>Not verified or skipped</h2>
+<ul>
+  <li>How the arrow and its glitches look and feel, and lag against the hardware pointer: your check.</li>
+  <li>Safari, including the WebKit 53341 drag cursor: your check.</li>
+  <li>The real-mouse iframe path (<code>pointerout</code> into Techtonic): automated input only exercises the 50 ms fallback.</li>
+  <li>macOS right-click: Chrome may send no <code>pointerup</code> after a native context menu, which would leave the press stuck and glitch on every move, like the fixed native-drag case. Needs a real mouse.</li>
+  <li>Scrollbars: Chromium may draw its own arrow over a window's scrollbar, so two cursors could show. Needs a real mouse.</li>
+  <li>Wheel scrolling under a still pointer (bringing Find's text field or an art iframe under it): the arrow is recomputed only on a move, so two cursors or none could show until the next move.</li>
+  <li>During a native drag of a link, the fake arrow may stay frozen at the drag's start beside the browser's drag cursor.</li>
+  <li>Check 1: no button or link inside the Welcome window's content was reachable by mouse in the harness; the title-bar button and taskbar link stand in.</li>
+  <li>Check 4(c): run on the branch's production build only; main's production build wasn't built, since its root checkout was serving the comparison dev server.</li>
+</ul>
+
+<h2>Review</h2>
+<p>2 fixed · 0 tracked · 0 dropped · 0 asks</p>
+<details><summary>Fixed</summary>
+<ul>
+  <li>F1 Clicking a window's Close (or a menu item) and not moving left no cursor at all: the recheck read the removed element's cursor — <code>985f991</code></li>
+  <li>F2 After a native drag of a link, the cursor glitched on every move until the next click: no <code>pointercancel</code> listener — <code>52ada3a</code></li>
+</ul>
+</details>
+
+<h2>Tracked follow-ups</h2>
+<p>None.</p>
+
+<footer>
+  <p>Nothing needs an answer from you. Describe any bug you find in the review session.</p>
+  <p>Full record: <code>/Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1112-glitch-cursor/.goodaf/2026-12-12-SCOTT-1112-glitch-cursor/review.md</code></p>
+</footer>
+
+</main>
+</body>
+</html>
