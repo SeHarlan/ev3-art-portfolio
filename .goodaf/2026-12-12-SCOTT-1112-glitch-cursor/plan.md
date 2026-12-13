@@ -1,40 +1,42 @@
 # Plan: SCOTT-1112 Glitch cursor: pixelated inverting fake cursor
 
-Tier: Standard · spike
+Tier: Standard
 Branch: goodaf/SCOTT-1112-glitch-cursor · Worktree: /Users/scottharlan/Scottys art/ev3-art-portfolio-95/.claude/worktrees/SCOTT-1112-glitch-cursor
-Tags: visual: the cursor's glyph, glitch and color-split drawing in the new component and its CSS
+Tags: visual: the cursor's glyph and glitch drawing in `components/GlitchCursor.tsx` and its CSS
 
 ## Approach
 
-A new client component, `components/GlitchCursor.tsx`, is mounted in `components/Desktop.tsx` beside `<IdleMelt />`, outside `<main>`, so the idle melt's snapdom capture of `<main>` never sees it. It's a fixed, `pointer-events: none` layer above the idle melt canvas (`z-[9998]`). The pointer position is written to its `transform` straight from the `pointermove` handler, with no rAF hop and no React state per move, since every frame of delay shows as lag.
+The spike built the cursor; this task brings it up to the acceptance checks below. `components/GlitchCursor.tsx` mounts in `components/Desktop.tsx` beside `<IdleMelt />`, outside `<main>`. It draws today's 10×17 arrow (hard-coded `GLYPH`) into two fixed canvases at device resolution: the fill is white under `mix-blend-mode: difference`, and the outline is black and unblended. Its position is written to `transform` in the `pointermove` handler, snapped to device pixels. Tunables live in `lib/glitchCursor/params.ts` (`DEFAULT_PARAMS`). `styles/globals.css` sets `cursor: none` under `(hover: hover) and (pointer: fine)` once `html.ev3-glitch-cursor` is set (after the first mouse move), including on click targets, so the pointer hand never shows. The arrow shows where the target's computed cursor is `none`. `components/IdleMelt.tsx` stamps the cursor into its idle capture through `lib/glitchCursor/handle.ts`, and hides the live one until the next move.
 
-The glyph is today's `public/images/cursor.png` (10×17 art pixels), read once into an outline mask and a fill mask. Hard-code them in the component as a small bitmap, taken from the PNG. Each art pixel draws as a 2×2 CSS px block. The fill is white under `mix-blend-mode: difference`, so it inverts whatever is behind it. The outline is black, drawn without the blend. On press and on release, the fill splits into pure red, green and blue copies, offset a few px for about 150 ms. Under the same difference blend, that fringes the inverted area by color channel. Random glitches (row shifts, jitter, dropped pixels) fire about every 2–6 s and last 80–200 ms. Every timing and offset lives in `lib/glitchCursor/params.ts` as `DEFAULT_PARAMS`, the way `lib/idleMelt/params.ts` holds the melt's.
+Settings' Mouse glitches (`idleEffect` in `context/WindowsProvider.tsx`; `IdleMelt` unmounts its overlay when it's Off) also governs the cursor's glitches: Off stops timed, press and drag glitches, and the arrow stays and still inverts.
 
-Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.png), auto` on `html, body` and `.custom-cursor`. Those rules become `cursor: none` for fine hover pointers (`@media (hover: hover) and (pointer: fine)`), where the fake cursor runs. Wherever another cursor wins, such as resize zones (`EDGE_CURSOR`, inline), `body.ev3-resizing *`, title-bar `cursor-grab`/`active:cursor-grabbing`, text fields, or the menus' `cursor-default`, the native cursor stays and the fake one hides. The fake one shows only where the computed `cursor` of the pointer's target is `none`.
+- Research: with real mouse input, Chromium routes boundary events across frames (`RenderWidgetHostInputEventRouter::SendMouseEnterOrLeaveEvents`), so the parent gets `pointerout` with `relatedTarget` set to the `<iframe>` or null when the pointer enters a cross-origin iframe. CDP's `Input.dispatchMouseEvent`, which Playwright uses, skips that routing, which is why the spike saw no event. https://chromium.googlesource.com/chromium/src/+/main/components/input/render_widget_host_input_event_router.cc , https://chromium.googlesource.com/chromium/src/+/main/content/browser/devtools/protocol/input_handler.cc , https://github.com/web-platform-tests/wpt/pull/63991 (checked 2026-12-12)
+- Research: WebKit bug 53341 (open) — the cursor may not update while a mouse button is held, so `cursor: none` could fail to apply during a drag in Safari. https://bugs.webkit.org/show_bug.cgi?id=53341 (checked 2026-12-12)
+- Research: a DOM cursor can't catch the hardware cursor. `pointermove` already lands before rAF in Chromium, and only `getPredictedEvents()` could hide the frame; rejected for this task (Decisions). https://developer.chrome.com/blog/aligning-input-events (checked 2026-12-12)
 
 ## Watch for
 
-- Blend and stacking contexts: `position: fixed` and `transform` each make a stacking context, so `mix-blend-mode` on a child of the fixed layer blends with that transparent layer, not the page, and nothing inverts. The fill group must carry `mix-blend-mode: difference` on the element that is itself the top of the page-level stacking order, or the R/G/B copies sit inside a container that blends `difference` with the page while they combine among themselves by `screen`/`lighten`. Check that the inversion really shows over the desktop, a window and the running idle melt.
-- Outline over the fill: the outline must be its own layer above the fill group, unblended. A black outline under `difference` is a no-op and vanishes.
-- `cursor-default` menus (`MenuDropdown`, `SeedDropdown`) show a native arrow today. Decide (Normal, logged) whether they become `none` so the fake arrow shows there too. An arrow beside a different arrow in the same UI looks like a bug.
-- Iframes: once the pointer is inside an active window's iframe, the page gets no more `pointermove`, so the fake cursor would freeze at the iframe's edge. Hide it when the pointer enters an `IFRAME` (`pointerover`/`pointerout` relatedTarget), and check in both Chromium and WebKit. An inactive window's iframe has `pointer-events: none` (globals.css), so the page still gets events there and the fake cursor shows over it.
-- Leaving the page: hide on `documentElement` `mouseleave` and on window `blur`, and show again on the next `pointermove`.
-- Hybrid devices: show it only for `pointerType === "mouse"`. A pen or touch event hides it until the next mouse move.
-- Device pixels: snap the transform to whole device pixels (`devicePixelRatio`), so 2×2 blocks stay crisp at 1.5× and 2× DPR.
-- Hot spot: the PNG's hot spot is its top-left pixel. The fake cursor's tip must sit exactly on the pointer, or clicks feel off.
-- Reduced motion: `prefers-reduced-motion: reduce` turns off the glitch timer and the color split. Listen for changes, as `IdleMelt.tsx` does.
-- No position yet: before the first `pointermove` after load, the cursor stays hidden. Don't draw it at 0,0.
+- `components/GlitchCursor.tsx`: Mouse glitches isn't wired in yet. Read `idleEffect` and `ready` from `useWindowsContext()`. Turning it Off must stop a running glitch and the timed schedule, and press and drag must not start one. Turning it On restarts the schedule. Reduced motion stays a separate gate.
+- `onOut` and `checkIframeAhead`: real input takes the `pointerout` path (`relatedTarget` an iframe or null); Playwright only exercises the 50 ms fallback. Keep both, and don't read the Playwright result as proof of the real-input path.
+- Blend and stacking: each canvas must stay its own fixed, top-level stacking context. A wrapper with `transform` or `position` would make `difference` blend with a transparent layer, and nothing would invert. The outline must stay unblended (black under `difference` vanishes).
+- `styles/globals.css` `:is()` list: a click target the list misses shows its native cursor, and the arrow hides there. Maurer.css's id selectors beat the override, which is why its two `cursor: pointer` rules were removed.
+- Hybrid devices: only `pointerType === "mouse"` shows the arrow. A pen or touch event hides it until the next mouse move.
+- Hot spot and device pixels: the tip must sit on the pointer at 1× and 2× DPR. `padDev` snapping keeps the canvas box, padding and position in whole device pixels at scale 1.5.
+- Idle melt handoff: the report flagged a possible one-frame blink when the melt takes over the cursor. Check it in the browser before calling done-when 3 met.
+- Safari drags (WebKit 53341): don't work around it without evidence. It's for Scott's Safari check in review.
 - `.playwright-mcp/` stays uncommitted: never `git add -A` or `git add .`.
 
-## Keep or discard (spike, in place of Acceptance checks)
+## Acceptance checks
 
-| Criterion (the ticket's line, in a few words) | How it's judged |
-|---|---|
-| No noticeable lag behind the pointer | Scott's check on the real machine. Evidence: the transform is written in the `pointermove` handler itself (code read), and a 5 s rAF-interval median with the cursor moving stays within 1 ms of main at 1280x800 (browser check) |
-| Reads on every palette and over desktop, windows, running idle melt | Browser check, Chromium 1280x800: on each palette in Settings, move over the bare desktop, a window's body and the taskbar, and hold a press on the desktop to run the melt. The fill layer's computed `mix-blend-mode` is `difference`, the outline layer's is `normal`, the cursor's z-index is above the melt canvas, and `html`'s computed cursor is `none`. How it reads is Scott's check |
-| Native cursor only where another cursor wins; hidden over iframes and off-page | Browser check: over a resize edge, a title bar and a text field, the fake cursor is hidden and the computed cursor isn't `none`. Inside an active art iframe, it's hidden. After `mouseleave`, it's hidden. Back on the desktop, it's shown |
-| Glitches and press/release split read as intentional | Scott's check. Evidence: over 10 s, the glitch state attribute toggles within the 2–6 s / 80–200 ms bounds, and a press and a release each set the split state for about 150 ms. With `reducedMotion: reduce`, neither ever sets |
-| Touch keeps today's behavior | Browser check, a `hasTouch` + `isMobile` context at 390x844: no fake cursor element is shown, and nothing changes on tap |
+| # | Done-when (the ticket's line, in a few words) | Command | Expected result | Verified by |
+|---|---|---|---|---|
+| 1 | Arrow replaces the native cursor everywhere; hides where another cursor wins, over art iframes, off-page | Browser check, Chromium 1280x800, `http://localhost:<port>/`. On each palette (`ev3-p95-theme`: bw-dark, bw, gray, win95), move over the bare desktop, a window body, the taskbar, a button, a link, a Maurer checkbox and tab, a desktop icon and a menu, and over the running idle melt. Then move over every on-screen element whose computed cursor isn't `none` (resize edges, title bar, Find's text field). Then into an active art iframe (Techtonic). Then fire `mouseleave` on `<html>`, then move back to the desktop | First group: fill `data-visible` true, fill `mix-blend-mode` `difference`, outline `normal`, fill z-index above the melt canvas, target's computed cursor `none`. Other-cursor zones, iframe and `mouseleave`: `data-visible` false. Back on the desktop: true | browser check |
+| 2 | Glitches every 2–6 s for 80–200 ms, on every press, through a drag; none with reduced motion or Mouse glitches Off | Browser check, Chromium 1280x800. Log fill `data-glitch` changes for 12 s with the pointer still. Then press and hold still 400 ms, drag 20 moves 30 ms apart, release. Repeat in a `reducedMotion: 'reduce'` context, and again with Settings' Mouse glitches set Off (in Settings, then off again mid-glitch) | Timed runs 80–200 ms, gaps 2–6 s. Press: `on` at once, `off` by 400 ms held still. Drag: `on` in every sample, `off` within 250 ms of release. Reduced motion and Mouse glitches Off: never `on`, and `data-visible` true with `difference` blend. Mouse glitches back On: timed glitches resume | browser check |
+| 3 | Idle melt washes the arrow away; the next move brings it back | Browser check: rest the pointer on the desktop past `idleDelay` until the melt runs, sample the fill each frame across the handoff, then move the mouse once | While the melt runs, the live fill's `data-visible` is false and the capture holds the stamped arrow (no frame with neither). After the move, `data-visible` true | browser check |
+| 4 | Must stay the same: touch keeps today's cursor; PNG cursor before the first move and without the script | Browser check, this branch against main's dev server on a fresh port: (a) `hasTouch` + `isMobile` at 390x844, tap the desktop; (b) fine pointer, before any mouse move; (c) JavaScript disabled | Same on both: (a) no `[data-glitch-cursor]` element, `html` has no `ev3-glitch-cursor` class, computed cursor is the PNG `url(...)`, the tap behaves as on main. (b) and (c): `html` computed cursor is the PNG `url(...)` | browser check |
+| 5 | Budget: frame time within 1 ms of main while moving | Browser check, Chromium 1280x800: 3 s of continuous mouse moves, rAF interval median and p95, on this branch and on main's dev server, same machine | Branch median within 1 ms of main's | browser check |
+
+Not verified: how the arrow and its glitches look and feel, lag against the hardware pointer, the Safari check, and the real-mouse iframe path. All are Scott's checks in review.
 
 ## Hard rules
 
@@ -58,6 +60,7 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - 2026-12-12 follow-up: opening eases out (quadratic) instead of smoothstep, whose slow start held the first pixel step back ~200 ms; now it moves at ~40 ms and settles by ~500 ms of the 700; "I dont want a delay in the spread, just that it takes longer to fully open, right now it seems like theres a delay, maybe thats just the easing method you chose though"
 - 2026-12-12 follow-up: hover split removed entirely (targets, easing, RGB passes, `splitOffset`/`splitOpenMs`/`splitCloseMs`); instead every mouse press starts a glitch (80–200 ms), and a drag keeps one running until 120 ms (`dragGlitchMs`) after its last move; browser check: press → on at once, held still → off by 400 ms, drag → on 20/20 samples, off 250 ms after release, reduced motion → never on; "ok I'm not loving it as the hover effect, lets revert those changes. instead lets trigger the glitch effect with every click down and during drags"
 - 2026-12-12 follow-up: report refreshed
+- 2026-12-12 promoted: Standard · spike → Standard; checks 1–5 added
 
 ## Decisions
 
@@ -90,5 +93,9 @@ Native cursor: `styles/globals.css` sets `cursor: url(../public/images/cursor.pn
 - Normal: a press glitch lasts a random 80–200 ms, the same as a timed one; a press held still ends it then. A drag is any mouse move with a button down (window drags and text selection included), and each move carries the glitch on to 120 ms past it. Reverse: drop the `glitchFor` calls in `onButton` and `onMove`, or retune `dragGlitchMs`.
 - Normal: a press or drag glitch restarts the 2–6 s wait for the next timed one, so timed glitches don't land right after one. Reverse: drop `clearTimeout(waitTimer)` from `glitchFor`.
 - Normal: press and drag glitches stay off under reduced motion, like the timed ones. Reverse: drop the `reducedMotion.matches` check in `glitchFor`.
+
+- Normal: Mouse glitches Off also stops the cursor's glitches; the arrow and its inversion stay (Scott's answer at promotion). Reverse: drop the `idleEffect` gate in `components/GlitchCursor.tsx`.
+- Normal: Safari is Scott's check with a real mouse in review; no Playwright WebKit install (Scott's answer at promotion). Reverse: install WebKit (a download, needs his yes) and repeat checks 1–2 in it.
+- Normal: no pointer prediction (`getPredictedEvents()`); frame time is unchanged and prediction can overshoot on direction changes (Scott's answer at promotion). Reverse: offset the transform by the last predicted event in `onMove`.
 
 ## Parked asks
