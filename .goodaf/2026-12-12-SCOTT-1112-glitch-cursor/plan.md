@@ -62,6 +62,7 @@ Not verified: how the arrow and its glitches look and feel, lag against the hard
 - 2026-12-12 follow-up: report refreshed
 - 2026-12-12 promoted: Standard · spike → Standard; checks 1–5 added
 - 2026-12-12 Mouse glitches gates the cursor's glitches (`ready && idleEffect === "on"`): Off stops a running glitch and the schedule, press and drag start none; On restarts the schedule; checks 2
+- 2026-12-12 browser checks (Playwright Chromium 145, scripts in the session scratchpad): 1 — 4 palettes × desktop, Maurer (guide panel tabs and checkboxes), Find and Techtonic (Seed menu open): 816 points with cursor `none` all show the arrow with `difference` blend, 308 points with another cursor (grab, resize, text) all hide it; fill z 9999 over the melt's 9998; iframe and `mouseleave` hide it and the return shows it. 3 — melt `running` then the live arrow hidden at its first rendered frame (~120 ms in SwiftShader), 0 frames with neither, next move shows it. 4 (a) touch and (b) before the first move match main; (c) left for the production build (the dev server adds CSS by script, so without JS both branch and main show `auto`). 5 — Metal GPU: median 8.3 vs main 8.3 ms, p95 9.1 vs 9.1; software compositing (plain headless) 8.3 vs 8.3; SwiftShader GL 24.9 vs 8.3 (the `difference` layer is costly in emulated GL); checks 1, 3, 4a–b, 5
 
 ## Decisions
 
