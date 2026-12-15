@@ -82,7 +82,7 @@ export const homeMarkdown = (): string => [
 /** The llmstxt.org index: H1, summary, then link lists. */
 export const llmsTxt = (): string => [
   "# EV3",
-  `> I’m a creative technologist. I go by EV3 online. ${SITE_DESCRIPTION}`,
+  `> My name is Scott, I go by EV3 online. I’m a creative technologist. ${SITE_DESCRIPTION}`,
   "## Works",
   WORKS.map(work => `- ${link(work.title, `${workUrl(work)}.md`)}: ${work.description}`).join("\n"),
   "## About",

@@ -4,8 +4,8 @@ import { li, Line, p } from "./lines"
 import { WINDOWS } from "./windows"
 
 export const contentList: Line[] = [
-  p("Hello."),
-  { ...p("I’m a creative technologist. I go by EV3 online."), hold: 1800 },
+  p("Hey there."),
+  { ...p("My name is Scott, I go by EV3 online. I’m a creative technologist."), hold: 1800 },
   { ...p("I like to experiment and explore artistic expression with code."), tight: true },
   { ...p("I like falling down random tech rabbit holes and digging around, breaking things and mashing things together."), tight: true, hold: 1600 },
   { ...p("Sometimes I’ll come back up with something worth sharing."), hold: 1800 },

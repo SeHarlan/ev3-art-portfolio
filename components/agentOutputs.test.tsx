@@ -53,8 +53,8 @@ test("SCOTT-997: a work's Markdown lists its series pieces with images, its medi
 test("SCOTT-997: the home Markdown has Welcome's text and links every work's page and Markdown", () => {
   const md = homeMarkdown();
   assert.deepEqual(h1s(md), ["# EV3"]);
-  assert.ok(md.includes("Hello."));
-  assert.ok(md.includes("I’m a creative technologist. I go by EV3 online."));
+  assert.ok(md.includes("Hey there."));
+  assert.ok(md.includes("My name is Scott, I go by EV3 online. I’m a creative technologist."));
   // Welcome's in-app Sk3tch link becomes its page; the random pick and My Computer stay text.
   assert.ok(md.includes("[Sk3tch](https://www.ev3.art/work/sk3tch), an interactive glitch drawing program."));
   assert.ok(md.includes("or click here for a random piece."));
@@ -67,8 +67,8 @@ test("SCOTT-997: the home Markdown has Welcome's text and links every work's pag
 test("SCOTT-997 B2: the home Markdown and llms.txt carry main's new Welcome text", () => {
   const md = homeMarkdown();
   for (const line of [
-    "Hello.",
-    "I’m a creative technologist. I go by EV3 online.",
+    "Hey there.",
+    "My name is Scott, I go by EV3 online. I’m a creative technologist.",
     "I like to experiment and explore artistic expression with code.",
     "Sometimes I’ll come back up with something worth sharing.",
     "Sincerely,",
@@ -77,14 +77,14 @@ test("SCOTT-997 B2: the home Markdown and llms.txt carry main's new Welcome text
   assert.ok(md.includes("[Techtonic](https://www.ev3.art/work/techtonic), a long-form generative collection."));
   assert.ok(!md.includes("I explore art with code."));
   assert.ok(!md.includes("mallow.art/gumball"));
-  assert.ok(llmsTxt().split("\n")[2].startsWith("> I’m a creative technologist. I go by EV3 online. "));
+  assert.ok(llmsTxt().split("\n")[2].startsWith("> My name is Scott, I go by EV3 online. I’m a creative technologist. "));
 });
 
 test("SCOTT-997: llms.txt follows llmstxt.org: H1, a summary, then each work's Markdown with its description", () => {
   const txt = llmsTxt();
   const lines = txt.split("\n");
   assert.equal(lines[0], "# EV3");
-  assert.equal(lines[2], `> I’m a creative technologist. I go by EV3 online. Art portfolio of EV3 — generative and interactive works including techtonic, on being human, 3xGP, DUET, ITB, and R3MIX.`);
+  assert.equal(lines[2], `> My name is Scott, I go by EV3 online. I’m a creative technologist. Art portfolio of EV3 — generative and interactive works including techtonic, on being human, 3xGP, DUET, ITB, and R3MIX.`);
   assert.equal(h1s(txt).length, 1);
   assert.equal(txt.match(/\(https:\/\/www\.ev3\.art\/work\/[^)]*\.md\)/g)?.length, 19);
   for (const work of WORKS) {

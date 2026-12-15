@@ -787,8 +787,8 @@ test("Welcome types the new copy at a natural pace, with longer pauses at senten
   const plain = (markup: string) => markup.replace(/<[^>]+>/g, "");
   const final = welcome(WAITS.length - 1);
   for (const line of [
-    "Hello.",
-    "I’m a creative technologist. I go by EV3 online.",
+    "Hey there.",
+    "My name is Scott, I go by EV3 online. I’m a creative technologist.",
     "I like to experiment and explore artistic expression with code.",
     "I like falling down random tech rabbit holes and digging around, breaking things and mashing things together.",
     "Sometimes I’ll come back up with something worth sharing.",
@@ -817,12 +817,12 @@ test("Welcome types the new copy at a natural pace, with longer pauses at senten
   const key = mean((text, typed) => /[a-z]$/.test(text) && sameLine(typed));
   const sentence = mean((text, typed) => /[.:]$/.test(text) && sameLine(typed));
   const link = mean((text) => /(Sk3tch|Techtonic|click here|My Computer)$/.test(text));
-  const lineBreak = mean((text, typed) => /[.:]$/.test(text) && !sameLine(typed) && !/(online|together|sharing)\.$/.test(text));
+  const lineBreak = mean((text, typed) => /[.:]$/.test(text) && !sameLine(typed) && !/(technologist|together|sharing)\.$/.test(text));
   const hold = (end: string) => WAITS[shown.findIndex((text) => text.endsWith(end))];
   assert.ok(key < 120, `typing too slow: ${key}`);
   assert.ok(key + 200 < sentence && sentence < lineBreak, `key ${key}, sentence ${sentence}, line ${lineBreak}`);
   assert.ok(link > key + 250, `no pause after links: ${link}`);
-  for (const end of ["EV3 online.", "mashing things together.", "something worth sharing."]) assert.ok(hold(end) > lineBreak * 1.5, `no buffer after ${end}`);
+  for (const end of ["creative technologist.", "mashing things together.", "something worth sharing."]) assert.ok(hold(end) > lineBreak * 1.5, `no buffer after ${end}`);
 });
 
 test("Folders open staggered: every folder in a grouping opens at its own top/left", () => {
